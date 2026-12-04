@@ -96,6 +96,15 @@ main{padding:20px max(3vw,12px) 90px;max-width:1280px;margin:0 auto}
 .pcard .btn{background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.3);color:#fff}
 .pcard .btn.p{background:#fff;color:var(--pri)}
 @media(max-width:700px){.pcard{grid-template-columns:minmax(0,1fr)}.pcard .acts{justify-content:flex-start}}
+.dbar{position:sticky;top:var(--hh,58px);z-index:12;background:var(--bg);margin:0 calc(-1 * max(3vw,12px));padding:10px max(3vw,12px) 8px;transition:box-shadow .25s ease}
+.dbar.stuck{box-shadow:0 8px 16px rgb(11 47 58/.10);border-bottom:1px solid var(--line)}
+.dbar .dtabs{margin:0}
+.dbar.stuck .dtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dbar.stuck .dtabs::-webkit-scrollbar{display:none}.dbar.stuck .dtabs button{flex:none}
+.dname{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;max-height:0;opacity:0;overflow:hidden;transition:max-height .28s ease,opacity .2s ease,margin .28s ease}
+.dbar.stuck .dname{max-height:90px;opacity:1;margin-bottom:8px}
+.dname b{font-family:Outfit;font-size:18px;font-weight:600}.dname .tag{font-size:12px}
+.dname .al{color:var(--red);font-size:13px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.dname,.dbar{transition:none}}
 .dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
 .dtabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;min-height:40px;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink)}
 .dtabs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -416,7 +425,7 @@ function render(){if(!S.B)return;
    ${S.view.n==='dos'?'':`<nav class="tabs">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
    <main>${!ds.length&&!isAdmin()?'<div class="card empty">Aucun département ne vous est attribué. Demandez à l’administrateur de vous en attribuer un.</div>':S.view.n==='dos'?vDos():({accueil:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:vFile,tarifs:vTarifs,admin:vAdmin}[S.tab]||(()=>''))()}</main>`;
   $('#hDep')&&($('#hDep').onchange=e=>{S.dept=e.target.value;S.tab=null;S.view={n:'home'};render();scrollTo(0,0)});
-  eyes($('#vApp'));restoreDrafts();}
+  eyes($('#vApp'));restoreDrafts();requestAnimationFrame(syncBars);}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!ov.classList.contains('on')&&!document.activeElement?.closest?.('#vApp main'))render()},60));
 
 /* ---------- listes ---------- */
@@ -485,7 +494,8 @@ function vDos(){const d=S.B.dossiers[S.view.did];if(!d)return'<p class="empty">D
    <div class="meta" style="margin-top:8px">${p.sexe==='F'?'Femme':'Homme'}${p.naissance?' · '+age(p.naissance)+' (né'+(p.sexe==='F'?'e':'')+' le '+dD(p.naissance)+')':''}${p.groupe?' · groupe '+esc(p.groupe):''}${p.allergies?' · <b>allergies : '+esc(p.allergies)+'</b>':''}</div>
    <div class="meta">Ouvert le ${dT(d.ouvert)} · actuellement : ${esc(DEPTS[cur(d)].s)} · ${d.statut==='clos'?'clôturé':d.clotMed?'clôture médicale faite':'en cours'}</div></div>
    <div class="acts">${canOrient?`<button class="btn" data-a="orient">Orienter</button>`:''}${canMed?`<button class="btn" data-a="clotmed">Clôture médicale</button>`:''}${canAdm?`<button class="btn p" data-a="clotadm">Clôture administrative</button>`:''}${dep==='REC'?`<button class="btn" data-a="facture">Facture</button>`:''}${d.clotMed&&!tech&&dep!=='REC'?`<button class="btn" data-a="dlrap">Télécharger le rapport</button>`:''}</div></div>
-  <div class="dtabs">${acc.map(t=>`<button data-a="dtab" data-t="${t}" aria-pressed="${S.view.t===t}">${TABN[t]}${t==='dem'&&tech?' ('+d.demandes.filter(x=>x.to===dep&&x.statut!=='fait').length+')':''}</button>`).join('')}</div>
+  <div class="dbar${S.dstuck?' stuck':''}"><div class="dname" aria-hidden="${!S.dstuck}"><b>${esc(pname(p))}</b><span class="tag k">${esc(p.id)}</span><span class="tag k">${esc(d.id)}</span><span class="muted">${p.sexe==='F'?'F':'M'}${p.naissance?' · '+age(p.naissance):''}</span>${deptTag(cur(d))}${p.allergies?`<span class="al">Allergies : ${esc(p.allergies)}</span>`:''}</div>
+  <div class="dtabs">${acc.map(t=>`<button data-a="dtab" data-t="${t}" aria-pressed="${S.view.t===t}">${TABN[t]}${t==='dem'&&tech?' ('+d.demandes.filter(x=>x.to===dep&&x.statut!=='fait').length+')':''}</button>`).join('')}</div></div>
   ${({resume:tResume,clin:tClin,dem:tDem,fact:tFact,pay:tPay,rap:tRap}[S.view.t])(d,p)}`}
 function tResume(d,p){const dep=S.dept,full=dep==='REC'||isClin(dep);
   const prev=Object.values(S.B.dossiers).filter(x=>x.pid===p.id&&x.id!==d.id).sort((a,b)=>b.ouvert.localeCompare(a.ouvert));
@@ -694,7 +704,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='newpat')return patForm();
   if(a==='pat')return patView(b.dataset.pid);
   if(a==='editpat'){closeD();return patForm(pat(b.dataset.pid))}
-  if(a==='dos'){closeD();S.view={n:'dos',did:b.dataset.did};render();scrollTo(0,0);return}
+  if(a==='dos'){closeD();S.dstuck=false;S.view={n:'dos',did:b.dataset.did};render();scrollTo(0,0);return}
   if(a==='back'){S.view={n:'home'};render();return}
   if(a==='dtab'){S.view.t=b.dataset.t;render();return}
   if(a==='orient')return orientD();
@@ -719,7 +729,14 @@ const dk=id=>(S.view.n==='dos'?S.view.did:'-')+'|'+S.dept+'|'+id;
 function keepDraft(t){if(!t.id||NOD.has(t.id)||t.dataset.cat||t.dataset.mu||!t.closest('#vApp main'))return;S.drafts[dk(t.id)]=t.type==='checkbox'?t.checked:t.value}
 function restoreDrafts(){const pre=dk('');for(const[k,v]of Object.entries(S.drafts)){if(!k.startsWith(pre))continue;const el=document.getElementById(k.slice(pre.length));if(!el||!el.closest('#vApp main'))continue;if(el.type==='checkbox')el.checked=v;else el.value=v}}
 function askOpt(title,text,yes,no){return new Promise(res=>{openD(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="act"><button class="btn" id="aY">${esc(yes)}</button><button class="btn p" id="aN">${esc(no)}</button></div>`);$('#aN').focus();$('#aN').onclick=()=>{closeD();res(false)};$('#aY').onclick=()=>{closeD();res(true)}})}
-let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const h=$('#vApp header.top');const y=scrollY;if(!S.mini&&y>48)S.mini=true;else if(S.mini&&y<8)S.mini=false;else return;h?.classList.toggle('mini',S.mini)})},{passive:true});
+function syncBars(){const h=$('#vApp header.top');if(!h)return;const y=scrollY;
+  if(!S.mini&&y>48)S.mini=true;else if(S.mini&&y<8)S.mini=false;h.classList.toggle('mini',S.mini);
+  const hh=h.getBoundingClientRect().height;document.documentElement.style.setProperty('--hh',hh+'px');
+  const pc=$('#vApp .pcard'),bar=$('#vApp .dbar');if(!pc||!bar)return;const st=pc.getBoundingClientRect().bottom<hh+6;
+  if(st!==S.dstuck){S.dstuck=st;bar.classList.toggle('stuck',st);bar.querySelector('.dname')?.setAttribute('aria-hidden',String(!st))}}
+let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;syncBars()})},{passive:true});
+addEventListener('resize',()=>syncBars());
+document.addEventListener('transitionend',e=>{if(e.target.matches?.('#vApp header.top'))syncBars()});
 document.addEventListener('input',e=>{const t=e.target;keepDraft(t);
   if(t.id==='qP'){S.q=t.value;const qq=S.q.trim().toLowerCase(),ps=Object.values(S.B.patients);$('#pList').innerHTML=patList(qq?ps.filter(p=>(p.id+' '+pname(p)+' '+(p.tel||'')).toLowerCase().includes(qq)).slice(0,30):ps.slice(-8).reverse())}
   if(t.id==='tQ'){S.tq=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{const pos=t.selectionStart;render();const n=$('#tQ');n.focus();n.setSelectionRange(pos,pos)},250)}});

@@ -15,7 +15,7 @@
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#f2f6f7;--card:#fff;--card2:#f6fafa;--ink:#0f2a33;--mute:#5a6f77;--line:#dce7ea;--deep:#0b2f3a;--pri:#0b7a75;--pri2:#13a89e;--priS:#e3f4f2;--med:linear-gradient(135deg,#19b3a6 0%,#0b7a75 45%,#0b4f6c 100%);--red:#c62828;--org:#d97706;--grn:#15803d;--blu:#1d4ed8;--sh:0 6px 24px rgb(11 47 58/.08)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{overflow-anchor:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
 h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
@@ -54,7 +54,8 @@ label{display:block;font-size:13px;font-weight:500;margin:10px 0 4px;color:var(-
 .sso{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--pri);margin-top:12px}.sso svg{width:18px;height:18px;flex:none}
 @media(max-width:760px){.login{grid-template-columns:minmax(0,1fr)}.login .hero{padding-block:28px}.login .hero svg{width:220px}}
 /* application */
-.top{position:sticky;top:0;z-index:15;transition:padding .28s ease,row-gap .28s ease;background:var(--deep);color:#fff;padding:10px max(3vw,12px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.hsp{height:var(--hfull,58px)}
+.top{position:fixed;top:0;left:0;right:0;z-index:15;transition:padding .28s ease,row-gap .28s ease;background:var(--deep);color:#fff;padding:10px max(3vw,12px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--med)}
 .top b.brand{font-family:Outfit;font-size:19px;font-weight:600;transition:font-size .28s ease}.top .u{transition:font-size .28s ease}
 .top .hm{display:inline-block;white-space:nowrap;overflow:hidden;max-width:260px;opacity:1;transition:max-width .3s ease,opacity .2s ease,margin .3s ease}
@@ -105,6 +106,9 @@ main{padding:20px max(3vw,12px) 90px;max-width:1280px;margin:0 auto}
 .dname b{font-family:Outfit;font-size:18px;font-weight:600}.dname .tag{font-size:12px}
 .dname .al{color:var(--red);font-size:13px;font-weight:600}
 @media(prefers-reduced-motion:reduce){.dname,.dbar{transition:none}}
+@media(max-width:600px){.top.mini .r{flex-wrap:nowrap}.top.mini select{max-width:calc(100vw - 150px)}.top.mini .brand .u{display:none}
+ .it{grid-template-columns:auto minmax(0,1fr)}.it>span:last-child{grid-column:2;display:flex!important;flex-wrap:wrap;gap:6px!important;justify-items:start}
+ .dbar.stuck .dname{gap:4px 8px}.dname b{font-size:16px}}
 .dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
 .dtabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;min-height:40px;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink)}
 .dtabs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -227,6 +231,14 @@ const dek=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','dec
 async function wrapRaw(pw,raw){const salt=crypto.getRandomValues(new Uint8Array(16)),k=await derive(pw,salt),iv=crypto.getRandomValues(new Uint8Array(12));return{salt:b64(salt),wk:{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,raw))}}}
 async function rawOf(d,pw){try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.wk.iv)},await derive(pw,ub64(d.salt)),ub64(d.wk.ct)))}catch(e){throw'Mot de passe incorrect.'}}
 async function idExists(u){return(await db.doc(idP(u)).get()).exists}
+/* session SB4L : survit au rafraîchissement de l'onglet, partagée entre les applications ouvertes dans le même onglet, effacée à la déconnexion, à la fermeture de l'onglet ou après 2 h d'inactivité */
+const SESS='sb4l:session',SESS_TTL=2*3600e3;
+const ss=(()=>{try{const s=window.sessionStorage;s.setItem('sb4l:t','1');s.removeItem('sb4l:t');return s}catch(e){return null}})();
+function sessSave(u,raw){try{ss?.setItem(SESS,JSON.stringify({u,k:b64(raw),t:Date.now()}))}catch(e){}}
+function sessGet(){try{const x=JSON.parse(ss?.getItem(SESS)||'null');if(!x?.u||!x.k)return null;if(Date.now()-x.t>SESS_TTL){sessEnd();return null}return x}catch(e){return null}}
+function sessEnd(){try{if(!ss)return;for(const k of Object.keys(ss))if(k.startsWith(SESS))ss.removeItem(k)}catch(e){}}
+let sessT=0;['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!S.u||Date.now()-sessT<30e3)return;sessT=Date.now();try{const x=JSON.parse(ss?.getItem(SESS)||'null');if(x&&x.u===S.u){x.t=sessT;ss.setItem(SESS,JSON.stringify(x))}}catch(e){}},true));
+async function sessResume(){const x=sessGet();if(!x)return null;try{if(!await idExists(x.u)){sessEnd();return null}const raw=ub64(x.k);return{u:x.u,K:{key:await dek(raw),raw}}}catch(e){sessEnd();return null}}
 async function idCreate(u,pw,nom){const raw=crypto.getRandomValues(new Uint8Array(32));await db.doc(idP(u)).set({v:2,...await wrapRaw(pw,raw),nom:nom||'',cree:new Date().toISOString()});return{key:await dek(raw),raw}}
 async function idUnlock(u,pw){const d=(await db.doc(idP(u)).get()).data();if(!d?.wk)return null;const raw=await rawOf(d,pw);return{key:await dek(raw),raw}}
 async function idRewrap(u,raw,pw){const d=(await db.doc(idP(u)).get()).data();await db.doc(idP(u)).set({...d,...await wrapRaw(pw,raw)})}
@@ -338,7 +350,7 @@ $('#fLog').addEventListener('submit',async ev=>{ev.preventDefault();const er=$('
   b.disabled=false;b.textContent=mode==='C'?'Créer mon compte':'Se connecter';
 });
 const metas=()=>db.list('medical').map(p=>({eid:p.slice(8),m:db.peek(p)})).filter(x=>x.m?.v);
-async function afterLogin(){const all=metas(),mine=all.find(x=>x.m.members?.[S.u]);
+async function afterLogin(){sessSave(S.u,S.raw);const all=metas(),mine=all.find(x=>x.m.members?.[S.u]);
   if(mine)return openEstab(mine.eid);
   const inv=all.find(x=>x.m.invites?.[S.u]);showSetup(inv)}
 function showSetup(inv){$('#vLogin').hidden=true;$('#vApp').hidden=true;const v=$('#vSetup');v.hidden=false;
@@ -353,7 +365,7 @@ function showSetup(inv){$('#vLogin').hidden=true;$('#vApp').hidden=true;const v=
     <label class="chk"><input type="checkbox" id="edemo" checked> Ajouter 3 patients de démonstration</label><div class="err" id="eerr"></div>
     <button class="btn ${inv?'':'p'}" style="width:100%">Créer l'établissement</button></form>
    <button class="btn" id="sOut" style="width:100%;margin-top:10px">Déconnexion</button></div></div>`;
-  $('#sOut').onclick=()=>location.reload();
+  $('#sOut').onclick=()=>{sessEnd();location.reload()};
   $('#fEst').onsubmit=async e=>{e.preventDefault();const nom=$('#en').value.trim();if(!nom)return;try{await createEstab(nom,$('#edemo').checked)}catch(x){$('#eerr').textContent=errMsg(x)}};
   if(inv)$('#fJoin').onsubmit=async e=>{e.preventDefault();try{await join(inv.eid,$('#jc').value.trim())}catch(x){$('#jerr').textContent=typeof x==='string'?x:'Code incorrect.'}};
 }
@@ -365,16 +377,25 @@ async function join(eid,code){const m=db.peek(mP(eid)),iv=m?.invites?.[S.u];if(!
   let raw;try{raw=await unwrapK(await derive(code,ub64(iv.salt)),iv.wk)}catch(e){throw'Code incorrect.'}
   m.members[S.u]={wk:await wrapK(S.key,raw),depts:iv.depts,med:iv.med,admin:iv.admin,nom:iv.nom||nameOf(S.u)};delete m.invites[S.u];
   await db.doc(mP(eid)).set(m);await openEstab(eid);toast('Bienvenue dans '+m.nom+'.')}
+/* état de l'écran et brouillons conservés pour le rafraîchissement (brouillons chiffrés avec la clé de l'établissement) */
+function uiSave(){try{ss?.setItem(SESS+':med-ui',JSON.stringify({eid:S.eid,dept:S.dept,tab:S.tab,view:S.view,y:scrollY}))}catch(e){}draftsSave()}
+let drT;function draftsSave(){clearTimeout(drT);drT=setTimeout(async()=>{try{if(ss&&S.EK)ss.setItem(SESS+':med-drafts',JSON.stringify({eid:S.eid,box:await enc(S.EK,S.drafts)}))}catch(e){}},300)}
+addEventListener('pagehide',()=>{try{const x=JSON.parse(ss?.getItem(SESS+':med-ui')||'null');if(x){x.y=scrollY;ss.setItem(SESS+':med-ui',JSON.stringify(x))}}catch(e){}});
+async function uiRestore(){try{const d=JSON.parse(ss?.getItem(SESS+':med-drafts')||'null');if(d?.eid===S.eid)S.drafts=await dec(S.EK,d.box)||{}}catch(e){}
+  try{const x=JSON.parse(ss?.getItem(SESS+':med-ui')||'null');if(!x||x.eid!==S.eid)return;
+    if(x.dept&&myDepts().includes(x.dept)){S.dept=x.dept;S.tab=x.tab||null}
+    if(x.view?.n==='dos'&&S.B.dossiers[x.view.did])S.view=x.view;
+    S.restoreY=x.y||0}catch(e){}}
 async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;
   try{raw=await unwrapK(S.key,mm.wk)}catch(e){showSetup(null);toast("La clé de l'établissement ne correspond pas à ce compte.");return}
   S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;
-  S.dept=myDepts()[0]||null;S.tab=null;S.view={n:'home'};
-  $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vApp').hidden=false;render();scrollTo(0,0);
+  S.dept=myDepts()[0]||null;S.tab=null;S.view={n:'home'};await uiRestore();
+  $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vApp').hidden=false;render();scrollTo(0,0);if(S.restoreY){const y=S.restoreY;S.restoreY=0;requestAnimationFrame(()=>scrollTo(0,y))}
   if(CAT0.some(([dp,code])=>NEWD.includes(dp)&&!S.B.cat.some(c=>c.code===code)))await mutate(B=>{for(const[dept,code,lib,type,prix]of CAT0)if(NEWD.includes(dept)&&!B.cat.some(c=>c.code===code))B.cat.push({dept,code,lib,type,prix,actif:true})});
   if(!m.deptsV2&&mm.admin)await mutMeta(x=>{for(const v of Object.values(x.members))if(v.admin)v.depts=DK.filter(k=>v.depts.includes(k)||NEWD.includes(k));x.deptsV2=true});
   S.unsub.forEach(f=>f());
   S.unsub=[db.doc(bP(eid)).onSnapshot(async s=>{const x=s.data();if(!x?.box||x.box.ct===S.bct)return;try{S.B=await dec(S.EK,x.box);S.bct=x.box.ct;render()}catch(e){}}),
-    db.doc(mP(eid)).onSnapshot(s=>{const x=s.data();if(!x)return;if(!x.members?.[S.u]){toast("Votre accès à l'établissement a été retiré.");setTimeout(()=>location.reload(),1500);return}if(JSON.stringify(x)!==JSON.stringify(S.meta)){S.meta=x;if(!myDepts().includes(S.dept))S.dept=myDepts()[0]||null;render()}})]}
+    db.doc(mP(eid)).onSnapshot(s=>{const x=s.data();if(!x)return;if(!x.members?.[S.u]){toast("Votre accès à l'établissement a été retiré.");sessEnd();setTimeout(()=>location.reload(),1500);return}if(JSON.stringify(x)!==JSON.stringify(S.meta)){S.meta=x;if(!myDepts().includes(S.dept))S.dept=myDepts()[0]||null;render()}})]}
 
 /* sauvegarde */
 const APP='SB4LMedical';
@@ -399,6 +420,7 @@ $('#lFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&db)im
   db=makeDb();
   if(!db.persistent)$('#lnote').textContent+=" Attention : ce navigateur bloque l'enregistrement, les données seront perdues à la fermeture de la page.";
   ready=true;$('#lgo').disabled=false;setMode(mode);
+  const R=await sessResume();if(R){S.u=R.u;S.key=R.K.key;S.raw=R.K.raw;try{await afterLogin()}catch(e){sessEnd();location.reload()}}
 })();
 
 /* ================= boîtes de dialogue ================= */
@@ -415,11 +437,11 @@ function tabsFor(dep){const t=[];
   else if(TECH.includes(dep))t.push(['demandes','Demandes'],['archives','Traitées']);
   else t.push(['file',dep==='URG'?'Urgences en cours':QUEUE.includes(dep)?"File d'attente":dep==='MAT'?'Patientes présentes':'Patients présents'],['archives','Dossiers clôturés']);
   t.push(['tarifs','Tarifs']);if(isAdmin()){const n=allPend().length;t.push(['admin','Administration'+(n?' ('+n+')':'')])}return t}
-function render(){if(!S.B)return;
+function render(){if(!S.B)return;uiSave();
   const ae=document.activeElement;if(ae&&ae.closest?.('#vApp main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&!ae.dataset.live&&$('#vApp').innerHTML){S.pending=true;return}S.pending=false;
   const ds=myDepts(),tabs=S.dept?tabsFor(S.dept):(isAdmin()?[['admin','Administration']]:[]);
   if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs[0]?.[0];
-  $('#vApp').innerHTML=`<header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span></b>
+  $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span></b>
    <div class="r">${ds.length?`<label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(DEPTS[k].n)}</option>`).join('')}</select>`:''}
    <span class="u hm">${esc(nameOf(S.u))}${isMed()?' · médecin':''}</span><button class="pill" data-a="logout">Déconnexion</button></div></header>
    ${S.view.n==='dos'?'':`<nav class="tabs">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
@@ -579,7 +601,17 @@ function annHist(d,dep){const a=(d.annul||[]).filter(x=>!dep||x.dept===dep||d.li
   if(!a.length&&!r.length)return'';
   return`<h3 style="margin-top:16px">Annulations et remboursements</h3><div class="list">${a.map(x=>`<div class="it" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(x.lib)} · ${fmt(x.montant)}</b><small>Demandé le ${dT(x.at)} par ${esc(nameOf(x.par))} (${esc(DEPTS[x.dept]?.s||'')}) · motif : ${esc(x.motif)}</small>${x.statut==='approuvé'?`<small>Autorisé le ${dT(x.decAt)} par l'administrateur ${esc(nameOf(x.decPar))}</small>`:x.statut==='refusé'?`<small>Refusé le ${dT(x.decAt)} par ${esc(nameOf(x.decPar))}${x.decMotif?' : '+esc(x.decMotif):''}</small>`:''}</span>${x.statut==='approuvé'?'<span class="tag g">Annulé</span>':x.statut==='refusé'?'<span class="tag r">Refusé</span>':'<span class="tag o">En attente de l’administrateur</span>'}</div>`).join('')}
    ${r.map(y=>`<div class="it" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><b>Remboursement ${esc(y.num)} · ${fmt(-y.montant)}</b><small>${dT(y.at)} · ${esc(y.mode)}${y.ref?' · '+esc(y.ref):''} · par ${esc(nameOf(y.par))}</small></span><span class="tag b">Remboursé</span></div>`).join('')}</div>`}
-function payState(d){const pd=paid(d),m={};let cum=0;for(const l of [...d.lignes].sort((a,b)=>(a.at||'').localeCompare(b.at||'')).concat(nuitLines(d))){if(l.annule){m[l.id]='ann';continue}const before=cum;cum=r2(cum+l.total);m[l.id]=cum<=pd+0.004?'paid':before<pd-0.004?'part':'due'}return m}
+// Paiements répartis dans l'ordre réel : chaque ligne à sa date, chaque nuitée au jour où elle commence
+function payState(d){const pd=paid(d),m={},items=[],nd={};
+  const ms=v=>{const t=Date.parse(v||'');return isFinite(t)?t:0};
+  for(const l of d.lignes){if(l.annule){m[l.id]='ann';continue}items.push({id:l.id,t:ms(l.at),amt:l.total})}
+  for(const n of nuitLines(d)){const dep=n.id.slice(1),a=d.clin[dep].adm,[y,mo,da]=a.debut.split('-').map(Number);nd[n.id]=[0,0];
+    for(let i=0;i<n.qty;i++)items.push({id:n.id,t:new Date(y,mo-1,da+i).getTime(),amt:n.pu,night:1})}
+  items.sort((a,b)=>a.t-b.t);let cum=0;
+  for(const it of items){const before=cum;cum=r2(cum+it.amt);const st=cum<=pd+0.004?'paid':before<pd-0.004?'part':'due';
+    if(it.night){const c=nd[it.id];c[0]++;if(st==='paid')c[1]++;else if(st==='part')c[1]+=.5}else m[it.id]=st}
+  for(const[id,[n,ok]]of Object.entries(nd))m[id]=ok>=n?'paid':ok>0?'part':'due';
+  return m}
 function payTag(d,lid){const st=lid&&payState(d)[lid];return st==='paid'?'<span class="tag g">Encaissé au guichet</span>':st==='part'?'<span class="tag o">Partiellement encaissé</span>':'<span class="tag r">Pas encore encaissé</span>'}
 function tPay(d){const r=reste(d),dep=S.dept;
   if(dep!=='REC'){const st=payState(d),l=lines(d).filter(x=>x.dept===dep),t=r2(l.reduce((s,x)=>s+lv(x),0)),ok=r2(l.filter(x=>st[x.id]==='paid').reduce((s,x)=>s+x.total,0));
@@ -699,7 +731,7 @@ async function clotAdmD(){const d=D(),r=reste(d);
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeD();
-  if(a==='logout')return location.reload();
+  if(a==='logout'){sessEnd();return location.reload()}
   if(a==='tab'){S.tab=b.dataset.t;S.view={n:'home'};render();return}
   if(a==='newpat')return patForm();
   if(a==='pat')return patView(b.dataset.pid);
@@ -726,11 +758,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 });
 const NOD=new Set(['qP','tQ','tDep','hDep']);
 const dk=id=>(S.view.n==='dos'?S.view.did:'-')+'|'+S.dept+'|'+id;
-function keepDraft(t){if(!t.id||NOD.has(t.id)||t.dataset.cat||t.dataset.mu||!t.closest('#vApp main'))return;S.drafts[dk(t.id)]=t.type==='checkbox'?t.checked:t.value}
+function keepDraft(t){if(!t.id||NOD.has(t.id)||t.dataset.cat||t.dataset.mu||!t.closest('#vApp main'))return;S.drafts[dk(t.id)]=t.type==='checkbox'?t.checked:t.value;draftsSave()}
 function restoreDrafts(){const pre=dk('');for(const[k,v]of Object.entries(S.drafts)){if(!k.startsWith(pre))continue;const el=document.getElementById(k.slice(pre.length));if(!el||!el.closest('#vApp main'))continue;if(el.type==='checkbox')el.checked=v;else el.value=v}}
 function askOpt(title,text,yes,no){return new Promise(res=>{openD(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="act"><button class="btn" id="aY">${esc(yes)}</button><button class="btn p" id="aN">${esc(no)}</button></div>`);$('#aN').focus();$('#aN').onclick=()=>{closeD();res(false)};$('#aY').onclick=()=>{closeD();res(true)}})}
 function syncBars(){const h=$('#vApp header.top');if(!h)return;const y=scrollY;
-  if(!S.mini&&y>48)S.mini=true;else if(S.mini&&y<8)S.mini=false;h.classList.toggle('mini',S.mini);
+  if(!S.mini&&y>48)S.mini=true;else if(S.mini&&y<8)S.mini=false;
+  if(!h.classList.contains('mini')&&!S.mini)document.documentElement.style.setProperty('--hfull',h.getBoundingClientRect().height+'px');
+  h.classList.toggle('mini',S.mini);
   const hh=h.getBoundingClientRect().height;document.documentElement.style.setProperty('--hh',hh+'px');
   const pc=$('#vApp .pcard'),bar=$('#vApp .dbar');if(!pc||!bar)return;const st=pc.getBoundingClientRect().bottom<hh+6;
   if(st!==S.dstuck){S.dstuck=st;bar.classList.toggle('stuck',st);bar.querySelector('.dname')?.setAttribute('aria-hidden',String(!st))}}

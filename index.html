@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SB4LMedical</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2f3a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -224,7 +229,7 @@ function makeDb(){const P='sb4l:';let ok=true;try{localStorage.setItem(P+'_t','1
   const list=cp=>{const pre=cp+'/';return keys().filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).sort()};
   const collection=cp=>({doc:id=>doc(cp+'/'+id),
     onSnapshot(cb){const f=()=>cb({docs:list(cp).map(snap),metadata:{fromCache:false}});subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
-  return{doc,collection,list,peek:p=>snap(p).data(),persistent:ok}}
+  return{doc,collection,list,keys,peek:p=>snap(p).data(),persistent:ok}}
 let db=null;
 const idP=u=>'id/'+u;
 const dek=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
@@ -397,6 +402,36 @@ async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw
   S.unsub=[db.doc(bP(eid)).onSnapshot(async s=>{const x=s.data();if(!x?.box||x.box.ct===S.bct)return;try{S.B=await dec(S.EK,x.box);S.bct=x.box.ct;render()}catch(e){}}),
     db.doc(mP(eid)).onSnapshot(s=>{const x=s.data();if(!x)return;if(!x.members?.[S.u]){toast("Votre accès à l'établissement a été retiré.");sessEnd();setTimeout(()=>location.reload(),1500);return}if(JSON.stringify(x)!==JSON.stringify(S.meta)){S.meta=x;if(!myDepts().includes(S.dept))S.dept=myDepts()[0]||null;render()}})]}
 
+/* suppression du compte */
+function acctPlan(full){const u=S.u,res={block:[],wipe:[],leave:[]};
+  for(const x of metas()){const ms=x.m.members||{};if(!ms[u]||(!full&&x.eid!==S.eid))continue;const others=Object.keys(ms).filter(k=>k!==u);
+    if(!others.length)res.wipe.push(x);else if(ms[u].admin&&!others.some(k=>ms[k].admin))res.block.push(x);else res.leave.push(x)}
+  return res}
+function delAcctDlg(){const draw=full=>{const P=acctPlan(full);
+  openD(`<h2>Supprimer mon compte</h2>
+   <label class="chk"><input type="radio" name="dm" value="L" ${full?'':'checked'}> Quitter seulement « ${esc(S.B.nom)} »</label>
+   <label class="chk"><input type="radio" name="dm" value="F" ${full?'checked':''}> Supprimer définitivement mon compte SB4L de ce navigateur</label>
+   <p class="muted" style="margin:6px 0">${full?'Votre identifiant, votre mot de passe et vos données SB4LMoney (y compris le solde du portefeuille) et SB4LFamily seront effacés de ce navigateur, et vous quitterez tous vos établissements. Cette action est irréversible.':'Votre compte SB4L reste utilisable dans les autres applications. Vous n’aurez plus accès aux dossiers de cet établissement, sauf nouvelle invitation.'}</p>
+   ${P.block.length?`<p class="err">Vous êtes le seul administrateur de ${P.block.map(x=>'« '+esc(x.m.nom)+' »').join(', ')}. Nommez d'abord un autre administrateur dans l'onglet Administration.</p>`:''}
+   ${P.wipe.length?`<p class="err" style="min-height:0">Vous êtes le seul membre de ${P.wipe.map(x=>'« '+esc(x.m.nom)+' »').join(', ')} : l'établissement et tous ses dossiers patients seront effacés de ce navigateur. Téléchargez d'abord une sauvegarde si vous voulez les garder.</p>
+    <label class="chk"><input type="checkbox" id="dmW"> Je comprends que ces dossiers seront effacés</label>`:''}
+   <form id="fDel"><label for="dmP">Confirmez avec votre mot de passe</label><input id="dmP" type="password" autocomplete="current-password" required><div class="err" id="dmE"></div>
+    <div class="act"><button type="button" class="btn" id="dmN">Annuler</button><button class="btn p" style="background:var(--red);border-color:var(--red)" ${P.block.length?'disabled':''}>${full?'Supprimer définitivement':'Quitter l’établissement'}</button></div></form>`);
+  dlg.querySelectorAll('input[name=dm]').forEach(r=>r.onchange=()=>draw(r.value==='F'));$('#dmN').onclick=closeD;
+  $('#fDel').onsubmit=async e=>{e.preventDefault();const er=$('#dmE'),pw=$('#dmP').value;er.textContent='';
+    if(P.wipe.length&&!$('#dmW').checked){er.textContent='Cochez la case pour confirmer l’effacement des dossiers.';return}
+    try{if(!await idUnlock(S.u,pw))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
+    try{await deleteAccount(full,acctPlan(full))}catch(x){er.textContent=errMsg(x)}}};
+  draw(false)}
+async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un autre administrateur.';const u=S.u;
+  S.unsub.forEach(f=>f());S.unsub=[];
+  for(const x of P.wipe)for(const k of db.keys())if(k===mP(x.eid)||k.startsWith(mP(x.eid)+'/'))await db.doc(k).delete();
+  for(const x of P.leave){const m=db.peek(mP(x.eid));if(!m?.members)continue;delete m.members[u];await db.doc(mP(x.eid)).set(m)}
+  if(full){for(const x of metas())if(x.m.invites?.[u]){delete x.m.invites[u];await db.doc(mP(x.eid)).set(x.m)}
+    for(const k of db.keys())if(k===idP(u)||k==='money/'+u||k.startsWith('money/inbox/'+u+'/')||k==='family/comptes/'+u||k.startsWith('family/comptes/'+u+'/'))await db.doc(k).delete();
+    try{for(const k of Object.keys(localStorage))if(k==='sb4lfamily:comptes/'+u||k.startsWith('sb4lfamily:comptes/'+u+'/'))localStorage.removeItem(k)}catch(e){}}
+  sessEnd();try{ss?.setItem('sb4l:flash',full?'Votre compte SB4L a été supprimé de ce navigateur.':'Vous avez quitté l’établissement.')}catch(e){}
+  closeD();location.reload()}
 /* sauvegarde */
 const APP='SB4LMedical';
 async function exportBackup(){const u=S.u,docs={[idP(u)]:db.peek(idP(u)),[mP(S.eid)]:db.peek(mP(S.eid)),[bP(S.eid)]:db.peek(bP(S.eid))};
@@ -420,6 +455,7 @@ $('#lFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&db)im
   db=makeDb();
   if(!db.persistent)$('#lnote').textContent+=" Attention : ce navigateur bloque l'enregistrement, les données seront perdues à la fermeture de la page.";
   ready=true;$('#lgo').disabled=false;setMode(mode);
+  try{const fl=ss?.getItem('sb4l:flash');if(fl){ss.removeItem('sb4l:flash');setTimeout(()=>toast(fl),300)}}catch(e){}
   const R=await sessResume();if(R){S.u=R.u;S.key=R.K.key;S.raw=R.K.raw;try{await afterLogin()}catch(e){sessEnd();location.reload()}}
 })();
 
@@ -436,16 +472,16 @@ function tabsFor(dep){const t=[];
   if(dep==='REC')t.push(['accueil','Accueil et dossiers'],['guichet','Guichet unique'],['archives','Archives']);
   else if(TECH.includes(dep))t.push(['demandes','Demandes'],['archives','Traitées']);
   else t.push(['file',dep==='URG'?'Urgences en cours':QUEUE.includes(dep)?"File d'attente":dep==='MAT'?'Patientes présentes':'Patients présents'],['archives','Dossiers clôturés']);
-  t.push(['tarifs','Tarifs']);if(isAdmin()){const n=allPend().length;t.push(['admin','Administration'+(n?' ('+n+')':'')])}return t}
+  t.push(['tarifs','Tarifs']);if(isAdmin()){const n=allPend().length;t.push(['admin','Administration'+(n?' ('+n+')':'')])}t.push(['compte','Mon compte']);return t}
 function render(){if(!S.B)return;uiSave();
   const ae=document.activeElement;if(ae&&ae.closest?.('#vApp main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&!ae.dataset.live&&$('#vApp').innerHTML){S.pending=true;return}S.pending=false;
-  const ds=myDepts(),tabs=S.dept?tabsFor(S.dept):(isAdmin()?[['admin','Administration']]:[]);
+  const ds=myDepts(),tabs=S.dept?tabsFor(S.dept):[...(isAdmin()?[['admin','Administration']]:[]),['compte','Mon compte']];
   if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs[0]?.[0];
   $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span></b>
    <div class="r">${ds.length?`<label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(DEPTS[k].n)}</option>`).join('')}</select>`:''}
    <span class="u hm">${esc(nameOf(S.u))}${isMed()?' · médecin':''}</span><button class="pill" data-a="logout">Déconnexion</button></div></header>
    ${S.view.n==='dos'?'':`<nav class="tabs">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
-   <main>${!ds.length&&!isAdmin()?'<div class="card empty">Aucun département ne vous est attribué. Demandez à l’administrateur de vous en attribuer un.</div>':S.view.n==='dos'?vDos():({accueil:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:vFile,tarifs:vTarifs,admin:vAdmin}[S.tab]||(()=>''))()}</main>`;
+   <main>${!ds.length&&!isAdmin()&&S.tab!=='compte'?'<div class="card empty">Aucun département ne vous est attribué. Demandez à l’administrateur de vous en attribuer un.</div>':S.view.n==='dos'?vDos():({accueil:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:vFile,tarifs:vTarifs,admin:vAdmin,compte:vCompte}[S.tab]||(()=>''))()}</main>`;
   $('#hDep')&&($('#hDep').onchange=e=>{S.dept=e.target.value;S.tab=null;S.view={n:'home'};render();scrollTo(0,0)});
   eyes($('#vApp'));restoreDrafts();requestAnimationFrame(syncBars);}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!ov.classList.contains('on')&&!document.activeElement?.closest?.('#vApp main'))render()},60));
@@ -486,10 +522,68 @@ function vDemandes(){const dep=S.dept,l=openDos().flatMap(d=>d.demandes.filter(x
   return`<section class="card"><div class="hd"><h2>Demandes en attente · ${esc(DEPTS[dep].s)}</h2><span class="muted">${l.length} demande${l.length>1?'s':''}</span></div><div class="list">${Object.entries(by).map(([did,xs])=>dosItem(S.B.dossiers[did],xs.map(x=>`${esc(x.lib)} × ${x.qty} <span class="muted">(demandé par ${esc(DEPTS[x.from].s)}, ${dT(x.at)})</span>`).join('<br>'))).join('')||'<p class="empty">Aucune demande en attente.</p>'}</div></section>`}
 function vTarifs(){const can=isAdmin()||S.dept==='REC',f=S.tdep,qq=S.tq.toLowerCase(),l=S.B.cat.filter(c=>(!f||c.dept===f)&&(!qq||(c.code+' '+c.lib).toLowerCase().includes(qq)));
   return`<section class="card"><div class="hd"><h2>Grille tarifaire</h2><span class="muted">Montants en dollars · 1 $ = ${nf0.format(S.B.taux)} FC</span></div>
+   <div class="row" style="gap:8px;margin:-4px 0 6px"><button class="btn s" data-a="tarX">Télécharger la grille (Excel ou CSV)</button>${can?`<button class="btn s" data-a="tarI">Charger une grille…</button><input type="file" id="tarF" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-live="1">`:''}</div>
    <div class="row"><div><label for="tDep">Département</label><select id="tDep" data-live="1"><option value="">Tous</option>${DK.map(k=>`<option value="${k}" ${k===f?'selected':''}>${esc(DEPTS[k].n)}</option>`).join('')}</select></div><div style="flex:2 1 220px"><label for="tQ">Rechercher</label><input id="tQ" data-live="1" value="${esc(S.tq)}" placeholder="Code ou libellé"></div></div>
    <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Code</th><th>Libellé</th><th>Département</th><th>Type</th><th class="m">Prix ($)</th><th class="m">Équivalent</th>${can?'<th>Actif</th>':''}</tr></thead><tbody>
    ${l.map(c=>`<tr style="${c.actif?'':'opacity:.5'}"><td>${esc(c.code)}</td><td>${can?`<input data-cat="${esc(c.code)}" data-f="lib" value="${esc(c.lib)}" aria-label="Libellé ${esc(c.code)}">`:esc(c.lib)}</td><td>${esc(DEPTS[c.dept].s)}</td><td>${TYPES[c.type]}</td><td class="m">${can?`<input data-cat="${esc(c.code)}" data-f="prix" inputmode="decimal" value="${String(c.prix).replace('.',',')}" style="width:96px;text-align:end" aria-label="Prix ${esc(c.code)}">`:nf2.format(c.prix)}</td><td class="m muted">${fc(c.prix)}</td>${can?`<td><input type="checkbox" data-cat="${esc(c.code)}" data-f="actif" ${c.actif?'checked':''} aria-label="Actif ${esc(c.code)}" style="width:20px;min-height:20px;accent-color:var(--pri)"></td>`:''}</tr>`).join('')}</tbody></table></div>
    ${can?`<h3 style="margin-top:18px">Ajouter un service, un acte ou un produit</h3><form id="fCat" class="row"><div><label for="cD">Département</label><select id="cD">${DK.map(k=>`<option value="${k}" ${k===(f||S.dept)?'selected':''}>${esc(DEPTS[k].s)}</option>`).join('')}</select></div><div style="flex:3 1 240px"><label for="cL">Libellé</label><input id="cL" required></div><div><label for="cT">Type</label><select id="cT">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div><label for="cP">Prix ($)</label><input id="cP" inputmode="decimal" required></div><button class="btn p" style="flex:0 0 auto">Ajouter</button></form>`:'<p class="muted">Seuls la réception et l’administrateur modifient les tarifs.</p>'}</section>`}
+/* grille tarifaire : export et import (xlsx, csv) */
+async function loadXLSX(){if(window.XLSX)return window.XLSX;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej('La bibliothèque Excel n’a pas pu être chargée : vérifiez la connexion internet, ou utilisez le format CSV.');document.head.appendChild(s)});return window.XLSX}
+const TAR_H=['Code','Libellé','Département','Nom du département','Type','Prix ($)','Actif'];
+const tarRows=()=>[...S.B.cat].sort((a,b)=>DK.indexOf(a.dept)-DK.indexOf(b.dept)||a.code.localeCompare(b.code,'fr',{numeric:true})).map(c=>[c.code,c.lib,c.dept,DEPTS[c.dept]?.n||'',TYPES[c.type]||c.type,c.prix,c.actif?'Oui':'Non']);
+function fmtChoice(){return new Promise(res=>{openD(`<h2>Télécharger la grille tarifaire</h2><p class="muted">${S.B.cat.length} lignes. Le fichier peut être modifié puis rechargé avec « Charger une grille ».</p><div class="act"><button class="btn" id="fN">Annuler</button><button class="btn" id="fC">CSV</button><button class="btn p" id="fX">Excel (.xlsx)</button></div>`);$('#fX').focus();
+  $('#fN').onclick=()=>{closeD();res(null)};$('#fC').onclick=()=>{closeD();res('csv')};$('#fX').onclick=()=>{closeD();res('xlsx')}})}
+async function tarifExport(){const f=await fmtChoice();if(!f)return;const base=`Grille_tarifaire_${S.B.nom.replace(/[^\p{L}\p{N}]+/gu,'_')}_${today()}`;
+  try{if(f==='csv'){const q=v=>{const t=typeof v==='number'?String(v).replace('.',','):String(v??'');return/[;"\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+      await saveFile(base+'.csv','﻿'+[TAR_H,...tarRows()].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
+    else{const X=await loadXLSX(),ws=X.utils.aoa_to_sheet([TAR_H,...tarRows()]);ws['!cols']=[{wch:9},{wch:46},{wch:12},{wch:30},{wch:10},{wch:10},{wch:7}];ws['!autofilter']={ref:ws['!ref']};
+      const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Tarifs');
+      await saveFile(base+'.xlsx',X.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+    toast('Grille tarifaire téléchargée.')}catch(e){toast(e?.code==='declined'?'Téléchargement annulé.':typeof e==='string'?e:'Le fichier n’a pas pu être créé.')}}
+function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'',sep=[';','\t',','].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+const norm0=v=>String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function tarCol(h){const n=norm0(h);if(/^code/.test(n))return'code';if(/^nom du dep|^nom du service/.test(n))return'dnom';if(/^(dep|service)/.test(n))return'dept';if(/^(lib|design|intitul|acte|service ou)/.test(n))return'lib';if(/^type|^categ/.test(n))return'type';if(/^(prix|tarif|montant|cout)/.test(n))return'prix';if(/^(actif|statut|etat)/.test(n))return'actif';return null}
+function tarDept(v){const n=norm0(v);if(!n)return null;const up=String(v).trim().toUpperCase();if(DEPTS[up])return up;for(const k of DK)if(norm0(DEPTS[k].n)===n||norm0(DEPTS[k].s)===n)return k;return undefined}
+function tarType(v){const n=norm0(v);if(!n)return null;for(const[k,l]of Object.entries(TYPES))if(n===k||n===norm0(l)||n===norm0(l)+'s')return k;return undefined}
+async function tarifImport(file){if(!(isAdmin()||S.dept==='REC'))return;let rows;
+  try{if(/\.csv$/i.test(file.name)||file.type==='text/csv')rows=parseCSV(await file.text());
+    else{const X=await loadXLSX(),wb=X.read(await file.arrayBuffer(),{type:'array'});rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}}
+  catch(e){return toast(typeof e==='string'?e:'Ce fichier ne peut pas être lu. Utilisez un fichier .xlsx ou .csv.')}
+  rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));const hi=rows.findIndex(r=>r.map(tarCol).filter(Boolean).length>=2);
+  if(hi<0)return toast('En-têtes introuvables : la première ligne doit contenir au moins Code ou Libellé, Département, Type et Prix.');
+  const cols=rows[hi].map(tarCol),get=(r,k)=>{const i=cols.indexOf(k);return i<0?'':r[i]};
+  if(!cols.includes('prix')||(!cols.includes('code')&&!cols.includes('lib')))return toast('Colonnes « Prix » et « Code » ou « Libellé » obligatoires.');
+  const byCode=Object.fromEntries(S.B.cat.map(c=>[c.code.toUpperCase(),c])),plan=[],errs=[],seen=new Set();
+  rows.slice(hi+1).forEach((r,i)=>{const ln=hi+i+2,code=String(get(r,'code')).trim().toUpperCase(),lib=String(get(r,'lib')).trim(),pv=get(r,'prix'),prix=typeof pv==='number'?pv:num(pv);
+    let dept=tarDept(get(r,'dept'));if(dept===null&&cols.includes('dnom'))dept=tarDept(get(r,'dnom'));const type=tarType(get(r,'type')),av=norm0(get(r,'actif'));
+    const actif=av===''?null:!/^(non|no|0|false|faux|inactif)$/.test(av);
+    if(code&&seen.has(code))return errs.push(`ligne ${ln} : code ${code} en double`);if(code)seen.add(code);
+    if(!(prix>=0))return errs.push(`ligne ${ln} : prix invalide`);if(dept===undefined)return errs.push(`ligne ${ln} : département inconnu « ${get(r,'dept')||get(r,'dnom')} »`);
+    if(type===undefined)return errs.push(`ligne ${ln} : type inconnu « ${get(r,'type')} »`);
+    const ex=code&&byCode[code];
+    if(ex){const ch={};if(lib&&lib!==ex.lib)ch.lib=lib;if(Math.abs(r2(prix)-ex.prix)>.0001)ch.prix=r2(prix);if(type&&type!==ex.type)ch.type=type;if(actif!=null&&actif!==ex.actif)ch.actif=actif;if(dept&&dept!==ex.dept)ch.dept=dept;
+      plan.push({k:Object.keys(ch).length?'mod':'same',code:ex.code,ch})}
+    else{if(!lib)return errs.push(`ligne ${ln} : libellé manquant`);if(!dept)return errs.push(`ligne ${ln} : département manquant pour un nouveau tarif`);
+      if(code&&!/^[A-Z0-9._-]{2,20}$/.test(code))return errs.push(`ligne ${ln} : code « ${code} » invalide`);
+      plan.push({k:'new',code,it:{dept,lib,type:type||'acte',prix:r2(prix),actif:actif??true}})}});
+  const nN=plan.filter(x=>x.k==='new').length,nM=plan.filter(x=>x.k==='mod').length,nS=plan.filter(x=>x.k==='same').length;
+  if(!nN&&!nM)return toast(errs.length?`Aucune ligne importée. ${errs.slice(0,3).join(' ; ')}${errs.length>3?'…':''}`:'La grille est déjà à jour : aucune modification.');
+  const ok=await new Promise(res=>{openD(`<h2>Charger la grille « ${esc(file.name)} »</h2>
+    <p><b>${nN}</b> nouveau(x) tarif(s) · <b>${nM}</b> tarif(s) modifié(s) · ${nS} inchangé(s)${errs.length?` · <span style="color:var(--red)">${errs.length} ligne(s) ignorée(s)</span>`:''}</p>
+    ${nM?`<div class="scroll" style="max-height:200px"><table><tbody>${plan.filter(x=>x.k==='mod').slice(0,40).map(x=>`<tr><td>${esc(x.code)}</td><td>${Object.entries(x.ch).map(([k,v])=>k==='prix'?`prix ${nf2.format(byCode[x.code.toUpperCase()].prix)} → <b>${nf2.format(v)}</b>`:k==='actif'?(v?'réactivé':'désactivé'):k==='lib'?`libellé → ${esc(v)}`:k==='type'?`type → ${esc(TYPES[v])}`:`département → ${esc(DEPTS[v].s)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${errs.length?`<p class="muted" style="font-size:13px">${errs.slice(0,8).map(esc).join('<br>')}${errs.length>8?'<br>…':''}</p>`:''}
+    <p class="muted">Les tarifs absents du fichier ne sont ni supprimés ni modifiés. Les actes déjà facturés gardent leur ancien prix.</p>
+    <div class="act"><button class="btn" id="iN">Annuler</button><button class="btn p" id="iY">Appliquer</button></div>`,true);$('#iN').onclick=()=>{closeD();res(false)};$('#iY').onclick=()=>{closeD();res(true)}});
+  if(!ok)return;
+  await mutate(B=>{const bc=Object.fromEntries(B.cat.map(c=>[c.code.toUpperCase(),c]));
+    for(const x of plan){if(x.k==='mod'){const c=bc[x.code.toUpperCase()];if(c)Object.assign(c,x.ch)}
+      else if(x.k==='new'){let code=x.code;if(!code||bc[code]){let i=1;do{code=x.it.dept+pad(i++)}while(bc[code])}const c={...x.it,code};B.cat.push(c);bc[code]=c}}});
+  toast(`Grille chargée : ${nN} ajout(s), ${nM} modification(s).`)}
+document.addEventListener('change',e=>{if(e.target.id==='tarF'){const f=e.target.files[0];e.target.value='';if(f)tarifImport(f)}});
 function vAdmin(){const m=S.meta,mem=Object.entries(m.members),inv=Object.entries(m.invites||{}),pend=allPend();
   const annSec=`<section class="card" style="margin-bottom:14px;${pend.length?'border-color:#fed7aa':''}"><h2>Demandes d'annulation à autoriser${pend.length?' ('+pend.length+')':''}</h2>${pend.length?`<div class="list">${pend.map(({a,d})=>`<div class="it" style="cursor:default"><span class="av">${esc((pat(d.pid)?.nom||'?')[0])}</span><span><b>${esc(a.lib)} · ${fmt(a.montant)}</b><small>${esc(pname(pat(d.pid)))} · ${esc(d.id)}</small><small>Demandé le ${dT(a.at)} par ${esc(nameOf(a.par))} (${esc(DEPTS[a.dept]?.s||'')}) · motif : ${esc(a.motif)}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn s" data-a="dos" data-did="${esc(d.id)}">Voir</button><button class="btn s d" data-a="annko" data-did="${esc(d.id)}" data-id="${esc(a.id)}">Refuser</button><button class="btn s p" data-a="annok" data-did="${esc(d.id)}" data-id="${esc(a.id)}">Autoriser</button></span></div>`).join('')}</div>`:'<p class="muted">Aucune demande en attente. Quand un service demande l’annulation d’une ligne déjà encaissée, elle apparaît ici.</p>'}</section>`;
   const dchk=(pre,sel)=>`<div class="chips">${DK.map(k=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" name="${pre}" value="${k}" ${sel?.includes(k)?'checked':''}>${esc(DEPTS[k].s)}</label>`).join('')}</div>`;
@@ -504,8 +598,19 @@ function vAdmin(){const m=S.meta,mem=Object.entries(m.members),inv=Object.entrie
     <td class="m">${u===S.u?'<span class="muted">vous</span>':`<button class="btn s d" data-a="delmem" data-u="${esc(u)}">Retirer</button>`}</td></tr>`).join('')}</tbody></table></div>
    ${inv.length?`<h3 style="margin-top:16px">Invitations en attente</h3><div class="list">${inv.map(([u,x])=>`<div class="it" style="cursor:default"><span class="av">?</span><span><b>${esc(x.nom||u)}</b><small>${esc(u)} · ${x.depts.map(k=>esc(DEPTS[k].s)).join(', ')}${x.med?' · médecin':''}</small></span><button class="btn s d" data-a="delinv" data-u="${esc(u)}">Annuler</button></div>`).join('')}</div>`:''}</section>
   <div class="cols" style="margin-top:14px"><section class="card"><h2>Sauvegarde</h2><p class="muted">Les dossiers sont enregistrés dans ce navigateur. Téléchargez régulièrement une sauvegarde chiffrée : elle s'importe depuis l'écran de connexion d'un autre appareil, avec votre mot de passe.</p><button class="btn p" data-a="bak">Télécharger une sauvegarde</button></section>
-   <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L.</p><form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password"><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password"><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:12px">Changer le mot de passe</button></form></section></div>`}
+</div>`}
 
+
+function vCompte(){const mm=S.meta.members[S.u]||{},ests=metas().filter(x=>x.m.members?.[S.u]);
+  return`<div class="cols"><section class="card"><h2>Mon compte SB4L</h2>
+   <p><b>${esc(nameOf(S.u))}</b><br><span class="muted">Nom d'utilisateur : ${esc(S.u)}</span></p>
+   <p class="muted" style="margin:0">${esc(S.B.nom)} · ${mm.admin?'administrateur':'membre du personnel'}${mm.med?' · médecin':''}</p>
+   <p class="muted">Départements : ${(mm.depts||[]).map(k=>esc(DEPTS[k]?.s||k)).join(', ')||'aucun'}</p>
+   ${ests.length>1?`<p class="muted">Établissements sur ce navigateur : ${ests.map(x=>esc(x.m.nom)).join(', ')}</p>`:''}</section>
+   <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L.</p><form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password"><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password"><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:12px">Changer le mot de passe</button></form></section></div>
+  <section class="card" style="margin-top:14px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
+   <p class="muted">Vous pouvez quitter seulement cet établissement, ou supprimer définitivement votre compte SB4L de ce navigateur, avec ses données SB4LMoney et SB4LFamily. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité.</p>
+   <button class="btn d" data-a="delacct">Supprimer mon compte…</button></section>`}
 /* ---------- dossier ---------- */
 function vDos(){const d=S.B.dossiers[S.view.did];if(!d)return'<p class="empty">Dossier introuvable.</p>';const p=pat(d.pid),dep=S.dept,acc=access(dep).filter(t=>t!=='rap'||d.clotMed);
   if(!acc.includes(S.view.t))S.view.t=acc.includes('clin')?'clin':acc.includes('dem')&&TECH.includes(dep)?'dem':'resume';
@@ -753,6 +858,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
     delete S.drafts[dk('q-'+code)];mutate(B=>addLine(B.dossiers[S.view.did],c.dept,code,n)).then(()=>toast(`${c.lib}${n>1?' × '+n:''} ajouté à la facture.`));return}
   if(a==='delline'){if((payState(D())[b.dataset.id]||'due')!=='due')return toast('Cette ligne a déjà été encaissée : elle ne peut plus être modifiée.');if(!await ask('Retirer cette ligne de la facture ?','Elle disparaîtra de la facture du patient.'))return;mutate(B=>{const x=B.dossiers[S.view.did];x.lignes=x.lignes.filter(l=>l.id!==b.dataset.id);for(const y of x.demandes)if(y.ligne===b.dataset.id&&y.statut==='facturé'){y.statut='demandé';delete y.ligne}});return}
   if(a==='delinv'){mutMeta(m=>{delete m.invites[b.dataset.u]});return}
+  if(a==='delacct')return delAcctDlg();
+  if(a==='tarX')return tarifExport();
+  if(a==='tarI')return $('#tarF').click();
   if(a==='delmem'){if(!await ask(`Retirer ${nameOf(b.dataset.u)} de l'établissement ?`,'Cette personne n’aura plus accès aux dossiers.'))return;mutMeta(m=>{delete m.members[b.dataset.u]});return}
   if(a==='bak'){exportBackup().then(()=>toast('Sauvegarde téléchargée.'),x=>toast(x?.code==='declined'?'Téléchargement annulé.':'La sauvegarde n’a pas pu être créée.'));return}
 });
@@ -816,6 +924,16 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.closest('#vA
     try{try{await idUnlock(S.u,a)}catch(x){return toast('Mot de passe actuel incorrect.')}await idRewrap(S.u,S.raw,b);['#pw0','#pw1','#pw2'].forEach(i=>$(i).value='');toast('Mot de passe changé pour toutes les applications SB4L.')}catch(x){toast(errMsg(x))}return}
 });
 }
+
+/* hors ligne : mise en cache de l'application (GitHub Pages) et bandeau de connexion */
+(()=>{const host=location.hostname;
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||host==='localhost'||host==='127.0.0.1')&&!/claude|anthropic/.test(host))
+    addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const b=document.createElement('div');b.id='offb';b.setAttribute('role','status');
+  b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:#26262a;color:#fff;font:500 13px/1.3 Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 6px 20px rgb(0 0 0/.3);display:none;max-width:calc(100% - 24px);text-align:center';
+  const set=()=>{b.style.display=navigator.onLine?'none':'block';b.textContent='Hors ligne · vous pouvez continuer, tout est enregistré sur cet appareil'};
+  addEventListener('online',()=>{set();toast?.('Connexion rétablie.')});addEventListener('offline',set);
+  document.addEventListener('DOMContentLoaded',()=>{document.body.appendChild(b);set()});if(document.body){document.body.appendChild(b);set()}})();
 </script>
 </body>
 </html>

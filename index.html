@@ -152,6 +152,52 @@ tr.tot td{font-weight:700;border-top:2px solid var(--deep);border-bottom:0}
 .tbtn:hover{border-color:var(--pri2);background:var(--priS)}.tbtn:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .tbtn svg{flex:0 0 auto;color:var(--pri)}.tbtn span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
 .tbtn b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}.tbtn small{font-size:12px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.pfbox{border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff;overflow:hidden}.pfbox.on{border-color:var(--pri2);box-shadow:0 0 0 3px var(--priS)}
+.pfhd{display:flex!important;align-items:center;gap:12px;margin:0!important;padding:12px 14px;cursor:pointer;color:var(--ink)!important;font-size:15px!important}
+.pfhd input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--pri)}.pfhd span{display:flex;flex-direction:column;flex:1;min-width:0}.pfhd b{font-weight:600}.pfhd small{color:var(--mute);font-size:12.5px;font-weight:400}
+.pfchev{color:var(--mute);transition:transform .2s}.pfbox.on .pfchev{transform:rotate(180deg)}
+.pfbd{padding:2px 14px 14px;border-top:1px solid var(--line);background:var(--card2)}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}.pfgrid>.pfw,.pfgrid>.pfh3{grid-column:1/-1}
+.pfh3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--pri);margin:16px 0 0;padding-top:10px;border-top:1px dashed var(--line)}.pfgrid>.pfh3:first-child{border-top:0;padding-top:0}
+.pfnote{font-size:13px;background:var(--priS);color:var(--ink);border-radius:10px;padding:8px 10px;margin:12px 0 0}
+.req{color:var(--red);font-weight:700}.bad{border-color:var(--red)!important;box-shadow:0 0 0 3px rgb(220 38 38/.12)!important}
+.cpill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-size:13px;background:var(--card2)}
+.cpill button{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:17px;line-height:1;width:26px;height:26px;border-radius:50%}.cpill button:hover{background:#fee2e2;color:var(--red)}
+.hstick{position:sticky;top:0;z-index:15}.hhead{background:var(--deep);color:#fff;padding:10px max(3vw,12px);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-bottom:3px solid var(--pri2)}
+.hhead .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hhead .u{color:#a9c9cc;font-size:14px;font-family:Inter}.hhead .brand{font-size:19px}
+.hub{max-width:1040px;margin:0 auto;padding:18px max(3vw,12px) 60px}
+.hhero{background:linear-gradient(135deg,#0b2f3a,#0b5f63 60%,#13a89e);color:#fff;border-radius:20px;padding:24px 22px;margin-bottom:16px}.hhero h1{font-size:clamp(26px,5vw,38px);color:#fff}.hhero p{margin:8px 0 14px;color:#d5efec;max-width:620px}
+.hstats{display:flex;flex-wrap:wrap;gap:8px}.hstats span{background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.18);border-radius:99px;padding:5px 12px;font-size:14px}.hstats b{font-family:Outfit,Inter,sans-serif;font-size:16px}
+.hsec{display:flex;align-items:center;gap:8px;font-size:18px;margin:22px 0 10px;color:var(--ink)}.hsec svg{color:var(--pri)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.tile:hover{border-color:var(--pri2);box-shadow:0 6px 18px rgb(11 47 58/.08);transform:translateY(-1px)}.tile b{display:block;font-weight:600;font-size:15.5px}.tile small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.35}
+.ti{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:var(--priS);color:var(--pri);display:grid;place-items:center}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.rolec{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:var(--ink)}
+.rolec:hover{border-color:var(--pri2);background:var(--priS)}.rolec b{font-family:Outfit,Inter,sans-serif;font-size:17px;font-weight:600}.rolec small{color:var(--mute);font-size:13.5px;line-height:1.4}.rolec .ti{width:50px;height:50px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.lnk{border:0;background:none;color:var(--pri);font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.note{background:var(--priS);border-color:#bfe3de}.lim{font-size:12.5px;margin-top:22px;text-align:center}
+.seg{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px;max-width:100%;overflow-x:auto}
+.seg button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:10px;padding:8px 14px;font:inherit;font-size:15px;font-weight:500;color:var(--mute);cursor:pointer;white-space:nowrap}.seg button[aria-selected=true]{background:var(--deep);color:#fff}
+.filt{padding:14px}.fgrid{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:0 12px}.fgrid label{margin-top:0}.fchk{margin:0 12px 0 0!important;font-size:14px!important}
+.rc{margin:12px 2px 8px;font-size:14px}.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}.rcard h3{margin:0;font-size:16.5px}.rcard p{margin:0}
+.rhd{display:flex;gap:12px;align-items:center}.av.lg{width:46px;height:46px;flex:0 0 auto;font-size:16px}.loc{font-size:14px}.desc{font-size:14px;line-height:1.45}
+.tag.gr{background:#eef2f3;color:#3e545c}.tag.rd{background:#fee2e2;color:#b91c1c}.tag.dm{background:#fef3c7;color:#92400e}
+.crow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.crow .btn{text-decoration:none;display:inline-flex;align-items:center}
+.hbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hbar .btn{display:inline-flex;align-items:center;gap:6px}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#d42a2a;color:#fff;font-size:12px;font-weight:700;margin-left:2px}
+.rq{padding:0;gap:0;overflow:hidden}.rq.nw{border-color:var(--pri2);box-shadow:0 0 0 3px var(--priS)}
+.rqh{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.rqt{flex:1;display:flex;flex-direction:column;min-width:0}.rqt b{font-weight:600;font-size:15px}.rqt small{color:var(--mute);font-size:13px}.rqt .snip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);opacity:.75}
+.rqb{border-top:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--card2)}.rqb p{margin:0;font-size:14.5px}
+.thread{display:flex;flex-direction:column;gap:6px}.msg{align-self:flex-start;max-width:88%;background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 11px;font-size:14.5px;white-space:pre-wrap}
+.msg small{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}.msg.me{align-self:flex-end;background:var(--priS);border-color:#bfe3de;border-radius:14px 14px 4px 14px}
+.sw{font-size:15px!important;color:var(--ink)!important}
+.rlist .rlist{display:contents}
+@media (max-width:700px){.fgrid{grid-template-columns:1fr 1fr}.fgrid .fq{grid-column:1/-1}.rlist{grid-template-columns:1fr}.hhero{padding:20px 16px}.hhead .hm{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -361,27 +407,12 @@ $('#fLog').addEventListener('submit',async ev=>{ev.preventDefault();const er=$('
 });
 const metas=()=>db.list('medical').map(p=>({eid:p.slice(8),m:db.peek(p)})).filter(x=>x.m?.v);
 async function afterLogin(){sessSave(S.u,S.raw);const all=metas(),mine=all.find(x=>x.m.members?.[S.u]);
-  if(mine)return openEstab(mine.eid);
-  const inv=all.find(x=>x.m.invites?.[S.u]);showSetup(inv)}
-function showSetup(inv){$('#vLogin').hidden=true;$('#vApp').hidden=true;const v=$('#vSetup');v.hidden=false;
-  v.innerHTML=`<div class="setup"><div class="card">
-   <h2>Bonjour ${esc(nameOf(S.u))}</h2>
-   ${inv?`<p>Vous êtes invité à rejoindre <b>${esc(inv.m.nom)}</b> dans SB4LMedical. Saisissez le code d'invitation que l'administrateur vous a remis.</p>
-    <form id="fJoin"><label for="jc">Code d'invitation</label><input id="jc" inputmode="numeric" autocomplete="one-time-code" required><div class="err" id="jerr"></div>
-    <button class="btn p" style="width:100%;margin-top:6px">Rejoindre l'établissement</button></form><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`:
-   `<p class="muted">Aucun établissement ne vous a encore invité sur cet appareil. Si vous faites partie du personnel, demandez une invitation à l'administrateur de votre hôpital.</p>`}
-   <h3>Créer un établissement</h3><p class="muted" style="margin:0">Vous en deviendrez l'administrateur, avec accès à tous les départements.</p>
-   <form id="fEst"><label for="en">Nom de l'établissement</label><input id="en" placeholder="Ex. : Hôpital Saint-Luc de Lubumbashi" required>
-    <label class="chk"><input type="checkbox" id="edemo" checked> Ajouter 3 patients de démonstration</label><div class="err" id="eerr"></div>
-    <button class="btn ${inv?'':'p'}" style="width:100%">Créer l'établissement</button></form>
-   <button class="btn" id="sOut" style="width:100%;margin-top:10px">Déconnexion</button></div></div>`;
-  $('#sOut').onclick=()=>{sessEnd();location.reload()};
-  $('#fEst').onsubmit=async e=>{e.preventDefault();const nom=$('#en').value.trim();if(!nom)return;try{await createEstab(nom,$('#edemo').checked)}catch(x){$('#eerr').textContent=errMsg(x)}};
-  if(inv)$('#fJoin').onsubmit=async e=>{e.preventDefault();try{await join(inv.eid,$('#jc').value.trim())}catch(x){$('#jerr').textContent=typeof x==='string'?x:'Code incorrect.'}};
-}
+  let hf=null;try{hf=ss?.getItem(SESS+':med-hub')}catch(e){}
+  if(mine&&!hf)return openEstab(mine.eid);
+  showHub(hf||'home')}
 async function createEstab(nom,demo){const eid=uid(),raw=crypto.getRandomValues(new Uint8Array(32));
   const meta={v:1,nom,cree:now(),members:{[S.u]:{wk:await wrapK(S.key,raw),depts:[...DK],med:true,admin:true,nom:nameOf(S.u)}},invites:{}};
-  S.eid=eid;S.meta=meta;S.EK=await dek(raw);const B=newDB(nom);if(demo)seedDemo(B);
+  S.eid=eid;S.meta=meta;S.EK=await dek(raw);const B=newDB(nom);if(demo)seedDemo(B);if(S.pf?.roles?.pro)B.etab={...pfClean(S.pf.pro),nomE:nom,maj:now(),par:S.u};
   await db.doc(mP(eid)).set(meta);const box=await enc(S.EK,B);await db.doc(bP(eid)).set({v:1,box});await openEstab(eid);toast('Établissement créé. Vous en êtes l’administrateur.')}
 async function join(eid,code){const m=db.peek(mP(eid)),iv=m?.invites?.[S.u];if(!iv)throw'Invitation introuvable.';
   let raw;try{raw=await unwrapK(await derive(code,ub64(iv.salt)),iv.wk)}catch(e){throw'Code incorrect.'}
@@ -396,11 +427,11 @@ async function uiRestore(){try{const d=JSON.parse(ss?.getItem(SESS+':med-drafts'
     if(x.dept&&myDepts().includes(x.dept)){S.dept=x.dept;S.tab=x.tab||null}
     if(x.view?.n==='dos'&&S.B.dossiers[x.view.did])S.view=x.view;
     S.restoreY=x.y||0}catch(e){}}
-async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;
-  try{raw=await unwrapK(S.key,mm.wk)}catch(e){showSetup(null);toast("La clé de l'établissement ne correspond pas à ce compte.");return}
-  S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;
+async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;S.inHub=false;try{ss?.removeItem(SESS+':med-hub')}catch(e){}
+  try{raw=await unwrapK(S.key,mm.wk)}catch(e){showHub();toast("La clé de l'établissement ne correspond pas à ce compte.");return}
+  S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;S.ef=null;S.efDirty=false;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;
   S.dept=myDepts()[0]||null;S.tab=null;S.view={n:'home'};await uiRestore();
-  $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vApp').hidden=false;render();scrollTo(0,0);if(S.restoreY){const y=S.restoreY;S.restoreY=0;requestAnimationFrame(()=>scrollTo(0,y))}
+  $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vSetup').innerHTML='';$('#vApp').hidden=false;render();scrollTo(0,0);if(S.restoreY){const y=S.restoreY;S.restoreY=0;requestAnimationFrame(()=>scrollTo(0,y))}
   if(CAT0.some(([dp,code])=>NEWD.includes(dp)&&!S.B.cat.some(c=>c.code===code)))await mutate(B=>{for(const[dept,code,lib,type,prix]of CAT0)if(NEWD.includes(dept)&&!B.cat.some(c=>c.code===code))B.cat.push({dept,code,lib,type,prix,actif:true})});
   if(!m.deptsV2&&mm.admin)await mutMeta(x=>{for(const v of Object.values(x.members))if(v.admin)v.depts=DK.filter(k=>v.depts.includes(k)||NEWD.includes(k));x.deptsV2=true});
   S.unsub.forEach(f=>f());
@@ -429,11 +460,12 @@ function delAcctDlg(){const draw=full=>{const P=acctPlan(full);
     try{await deleteAccount(full,acctPlan(full))}catch(x){er.textContent=errMsg(x)}}};
   draw(false)}
 async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un autre administrateur.';const u=S.u;
+  if(S.B.staff?.[u]&&!P.wipe.some(x=>x.eid===S.eid))try{await mutate(B=>{delete B.staff[u]})}catch(e){}
   S.unsub.forEach(f=>f());S.unsub=[];
-  for(const x of P.wipe)for(const k of db.keys())if(k===mP(x.eid)||k.startsWith(mP(x.eid)+'/'))await db.doc(k).delete();
+  for(const x of P.wipe)for(const k of db.keys())if(k===mP(x.eid)||k.startsWith(mP(x.eid)+'/')||k===anP.etab(x.eid)||(k.startsWith('annu/job/')&&db.peek(k)?.eid===x.eid))await db.doc(k).delete();
   for(const x of P.leave){const m=db.peek(mP(x.eid));if(!m?.members)continue;delete m.members[u];await db.doc(mP(x.eid)).set(m)}
   if(full){for(const x of metas())if(x.m.invites?.[u]){delete x.m.invites[u];await db.doc(mP(x.eid)).set(x.m)}
-    for(const k of db.keys())if(k===idP(u)||k==='money/'+u||k.startsWith('money/inbox/'+u+'/')||k==='family/comptes/'+u||k.startsWith('family/comptes/'+u+'/'))await db.doc(k).delete();
+    for(const k of db.keys())if(k===idP(u)||k===prP(u)||k===anP.pre(u)||k==='money/'+u||k.startsWith('money/inbox/'+u+'/')||k==='family/comptes/'+u||k.startsWith('family/comptes/'+u+'/'))await db.doc(k).delete();
     try{for(const k of Object.keys(localStorage))if(k==='sb4lfamily:comptes/'+u||k.startsWith('sb4lfamily:comptes/'+u+'/'))localStorage.removeItem(k)}catch(e){}}
   sessEnd();try{ss?.setItem('sb4l:flash',full?'Votre compte SB4L a été supprimé de ce navigateur.':'Vous avez quitté l’établissement.')}catch(e){}
   closeD();location.reload()}
@@ -478,13 +510,13 @@ function tabsFor(dep){const t=[];
   else if(TECH.includes(dep))t.push(['demandes','Demandes'],['archives','Traitées']);
   else t.push(['file',dep==='URG'?'Urgences en cours':QUEUE.includes(dep)?"File d'attente":dep==='MAT'?'Patientes présentes':'Patients présents'],['archives','Dossiers clôturés']);
   t.push(['tarifs','Tarifs']);if(isAdmin()){const n=allPend().length;t.push(['admin','Administration'+(n?' ('+n+')':'')])}t.push(['compte','Mon compte']);return t}
-function render(){if(!S.B)return;uiSave();
+function render(){if(S.inHub)return renderHub();if(!S.B)return;uiSave();
   const ae=document.activeElement;if(ae&&ae.closest?.('#vApp main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&!ae.dataset.live&&$('#vApp').innerHTML){S.pending=true;return}S.pending=false;
   const ds=myDepts(),tabs=S.dept?tabsFor(S.dept):[...(isAdmin()?[['admin','Administration']]:[]),['compte','Mon compte']];
   if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs[0]?.[0];
   $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span></b>
    <div class="r">${ds.length?`<label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(DEPTS[k].n)}</option>`).join('')}</select>`:''}
-   <span class="u hm">${esc(nameOf(S.u))}${isMed()?' · médecin':''}</span><button class="pill" data-a="logout">Déconnexion</button></div></header>
+   <span class="u hm">${esc(nameOf(S.u))}${isMed()?' · médecin':''}</span><button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
    ${S.view.n==='dos'?'':`<nav class="tabs">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
    <main>${!ds.length&&!isAdmin()&&S.tab!=='compte'?'<div class="card empty">Aucun département ne vous est attribué. Demandez à l’administrateur de vous en attribuer un.</div>':S.view.n==='dos'?vDos():({accueil:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:vFile,tarifs:vTarifs,admin:vAdmin,compte:vCompte}[S.tab]||(()=>''))()}</main>`;
   $('#hDep')&&($('#hDep').onchange=e=>{S.dept=e.target.value;S.tab=null;S.view={n:'home'};render();scrollTo(0,0)});
@@ -600,12 +632,415 @@ function vAdmin(){const m=S.meta,mem=Object.entries(m.members),inv=Object.entrie
   <section class="card" style="margin-top:14px"><h2>Personnel</h2><div class="scroll"><table class="stack"><thead><tr><th>Utilisateur</th><th>Départements</th><th>Rôle</th><th></th></tr></thead><tbody>
    ${mem.map(([u,x])=>`<tr><td><b>${esc(x.nom||u)}</b><br><span class="muted">${esc(u)}</span></td><td><div class="chips">${DK.map(k=>`<label class="chk" style="margin:0 8px 0 0"><input type="checkbox" data-mu="${esc(u)}" data-dep="${k}" ${x.depts.includes(k)?'checked':''} ${u===S.u&&k==='REC'&&false?'disabled':''}>${esc(DEPTS[k].s)}</label>`).join('')}</div></td>
     <td><label class="chk"><input type="checkbox" data-mu="${esc(u)}" data-role="med" ${x.med?'checked':''}>Médecin</label><label class="chk"><input type="checkbox" data-mu="${esc(u)}" data-role="admin" ${x.admin?'checked':''} ${u===S.u?'disabled':''}>Admin</label></td>
-    <td class="m">${u===S.u?'<span class="muted">vous</span>':`<button class="btn s d" data-a="delmem" data-u="${esc(u)}">Retirer</button>`}</td></tr>`).join('')}</tbody></table></div>
+    <td class="m"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn s" data-a="pfView" data-u="${esc(u)}">Profil${S.B.staff?.[u]?'':' (vide)'}</button>${u===S.u?'<span class="muted" style="align-self:center">vous</span>':`<button class="btn s d" data-a="delmem" data-u="${esc(u)}">Retirer</button>`}</div></td></tr>`).join('')}</tbody></table></div>
    ${inv.length?`<h3 style="margin-top:16px">Invitations en attente</h3><div class="list">${inv.map(([u,x])=>`<div class="it" style="cursor:default"><span class="av">?</span><span><b>${esc(x.nom||u)}</b><small>${esc(u)} · ${x.depts.map(k=>esc(DEPTS[k].s)).join(', ')}${x.med?' · médecin':''}</small></span><button class="btn s d" data-a="delinv" data-u="${esc(u)}">Annuler</button></div>`).join('')}</div>`:''}</section>
+  ${vEtabCard()}${vitEtabCard()}${vCatsCard()}
   <div class="cols" style="margin-top:14px"><section class="card"><h2>Sauvegarde</h2><p class="muted">Les dossiers sont enregistrés dans ce navigateur. Téléchargez régulièrement une sauvegarde chiffrée : elle s'importe depuis l'écran de connexion d'un autre appareil, avec votre mot de passe.</p><button class="btn p" data-a="bak">Télécharger une sauvegarde</button></section>
 </div>`}
 
 
+/* pays (ISO 3166, noms français) ; provinces de la RDC et leurs 519 zones de santé (OCHA / DRC IM Working Group 2024) */
+const PAYS=[["AF","Afghanistan"],["ZA","Afrique du Sud"],["AX","Åland"],["AL","Albanie"],["DZ","Algérie"],["DE","Allemagne"],["AD","Andorre"],["AO","Angola"],["AI","Anguilla"],["AQ","Antarctique"],["AG","Antigua-et-Barbuda"],["SA","Arabie Saoudite"],["AR","Argentine"],["AM","Arménie"],["AW","Aruba"],["AU","Australie"],["AT","Autriche"],["AZ","Azerbaïdjan"],["BS","Bahamas"],["BH","Bahreïn"],["BD","Bangladesh"],["BB","Barbade"],["BE","Belgique"],["BZ","Belize"],["BJ","Bénin"],["BM","Bermudes"],["BT","Bhoutan"],["BY","Biélorussie"],["BO","Bolivie"],["BQ","Bonaire, Saint-Eustache et Saba"],["BA","Bosnie-Herzégovine"],["BW","Botswana"],["BR","Brésil"],["BN","Brunei Darussalam"],["BG","Bulgarie"],["BF","Burkina Faso"],["BI","Burundi"],["KH","Cambodge"],["CM","Cameroun"],["CA","Canada"],["CV","Cap-Vert"],["CL","Chili"],["CN","Chine"],["CY","Chypre"],["CO","Colombie"],["KM","Comores"],["CG","Congo (Brazzaville)"],["KP","Corée du Nord"],["KR","Corée du Sud"],["CR","Costa Rica"],["CI","Côte d'Ivoire"],["HR","Croatie"],["CU","Cuba"],["CW","Curaçao"],["DK","Danemark"],["DJ","Djibouti"],["DM","Dominique"],["EG","Égypte"],["SV","El Salvador"],["AE","Émirats Arabes Unis"],["EC","Équateur"],["ER","Érythrée"],["ES","Espagne"],["EE","Estonie"],["SZ","Eswatini"],["US","États-Unis"],["ET","Éthiopie"],["FJ","Fidji"],["FI","Finlande"],["FR","France"],["GA","Gabon"],["GM","Gambie"],["GE","Géorgie"],["GS","Géorgie du Sud-et-les Îles Sandwich du Sud"],["GH","Ghana"],["GI","Gibraltar"],["GR","Grèce"],["GD","Grenade"],["GL","Groenland"],["GP","Guadeloupe"],["GU","Guam"],["GT","Guatemala"],["GG","Guernesey"],["GN","Guinée"],["GQ","Guinée équatoriale"],["GW","Guinée-Bissau"],["GY","Guyana"],["GF","Guyane française"],["HT","Haïti"],["HN","Honduras"],["HK","Hong Kong"],["HU","Hongrie"],["BV","Île Bouvet"],["CX","Île Christmas"],["IM","Île de Man"],["NF","Île Norfolk"],["KY","Îles Caïmans"],["CC","Îles Cocos"],["CK","Îles Cook"],["FO","Îles Féroé"],["HM","Îles Heard-et-MacDonald"],["FK","Îles Malouines"],["MP","Îles Mariannes du Nord"],["MH","Îles Marshall"],["UM","Îles mineures éloignées des États-Unis"],["PN","Îles Pitcairn"],["SB","Îles Salomon"],["TC","Îles Turques-et-Caïques"],["VI","Îles vierges américaines"],["VG","Îles vierges britanniques"],["IN","Inde"],["ID","Indonésie"],["IQ","Irak"],["IR","Iran"],["IE","Irlande"],["IS","Islande"],["IL","Israël"],["IT","Italie"],["JM","Jamaïque"],["JP","Japon"],["JE","Jersey"],["JO","Jordanie"],["KZ","Kazakhstan"],["KE","Kenya"],["KG","Kirghizistan"],["KI","Kiribati"],["XK","Kosovo"],["KW","Koweït"],["LA","Laos"],["LS","Lesotho"],["LV","Lettonie"],["LB","Liban"],["LR","Libéria"],["LY","Libye"],["LI","Liechtenstein"],["LT","Lituanie"],["LU","Luxembourg"],["MO","Macao"],["MK","Macédoine du Nord"],["MG","Madagascar"],["MY","Malaisie"],["MW","Malawi"],["MV","Maldives"],["ML","Mali"],["MT","Malte"],["MA","Maroc"],["MQ","Martinique"],["MU","Maurice"],["MR","Mauritanie"],["YT","Mayotte"],["MX","Mexique"],["FM","Micronésie"],["MD","Moldavie"],["MC","Monaco"],["MN","Mongolie"],["ME","Monténégro"],["MS","Montserrat"],["MZ","Mozambique"],["MM","Myanmar"],["NA","Namibie"],["NR","Nauru"],["NP","Népal"],["NI","Nicaragua"],["NE","Niger"],["NG","Nigéria"],["NU","Niué"],["NO","Norvège"],["NC","Nouvelle-Calédonie"],["NZ","Nouvelle-Zélande"],["IO","Océan Indien Britannique"],["OM","Oman"],["UG","Ouganda"],["UZ","Ouzbékistan"],["PK","Pakistan"],["PW","Palaos"],["PS","Palestine"],["PA","Panama"],["PG","Papouasie-Nouvelle-Guinée"],["PY","Paraguay"],["NL","Pays-Bas"],["PE","Pérou"],["PH","Philippines"],["PL","Pologne"],["PF","Polynésie française"],["PR","Porto Rico"],["PT","Portugal"],["QA","Qatar"],["CF","République Centrafricaine"],["CD","République démocratique du Congo"],["DO","République Dominicaine"],["TZ","République unie de Tanzanie"],["RE","Réunion"],["RO","Roumanie"],["GB","Royaume-Uni"],["RU","Russie"],["RW","Rwanda"],["EH","Sahara occidental"],["BL","Saint-Barthélemy"],["KN","Saint-Christophe-et-Niévès"],["SM","Saint-Marin"],["MF","Saint-Martin (partie française)"],["SX","Saint-Martin (partie néerlandaise)"],["PM","Saint-Pierre-et-Miquelon"],["VC","Saint-Vincent-et-les-Grenadines"],["SH","Sainte-Hélène"],["LC","Sainte-Lucie"],["WS","Samoa"],["AS","Samoa américaines"],["ST","São Tomé-et-Principe"],["SN","Sénégal"],["RS","Serbie"],["SC","Seychelles"],["SL","Sierra Leone"],["SG","Singapour"],["SK","Slovaquie"],["SI","Slovénie"],["SO","Somalie"],["SD","Soudan"],["SS","Soudan du Sud"],["LK","Sri Lanka"],["SE","Suède"],["CH","Suisse"],["SR","Suriname"],["SJ","Svalbard et Île Jan Mayen"],["SY","Syrie"],["TJ","Tadjikistan"],["TW","Taïwan"],["TD","Tchad"],["CZ","Tchéquie"],["TF","Terres australes françaises"],["TH","Thaïlande"],["TL","Timor-Leste"],["TG","Togo"],["TK","Tokelau"],["TO","Tonga"],["TT","Trinité-et-Tobago"],["TN","Tunisie"],["TM","Turkménistan"],["TR","Turquie"],["TV","Tuvalu"],["UA","Ukraine"],["UY","Uruguay"],["VU","Vanuatu"],["VA","Vatican (Saint-Siège)"],["VE","Venezuela"],["VN","Vietnam"],["WF","Wallis-et-Futuna"],["YE","Yémen"],["ZM","Zambie"],["ZW","Zimbabwe"]];
+const RDC_ZS={"Bas-Uele":"Aketi|Ango|Bili|Bondo|Buta|Ganga|Likati|Monga|Poko|Titule|Viadana","Équateur":"Basankusu|Bikoro|Bolenge|Bolomba|Bomongo|Djombo|Iboko|Ingende|Irebu|Lilanga Bobangi|Lolanga Mampoko|Lotumbe|Lukolela|Makanza|Mbandaka|Monieka|Ntondo|Wangata","Haut-Katanga":"Kafubu|Kamalondo|Kambove|Kampemba|Kapolowe|Kasenga|Kashobwe|Katuba|Kenya|Kikula|Kilela Balanda|Kilwa|Kipushi|Kisanga|Kowe|Likasi|Lubumbashi|Lukafu|Manika|Mitwaba|Mufunga Sampwe|Mumbunda|Panda|Pweto|Rwashi|Sakania|Tshamilemba|Vangu","Haut-Lomami":"Baka|Bukama|Butumba|Kabondo Dianda|Kabongo|Kamina|Kaniama|Kayamba|Kinda|Kinkondja|Kitenge|Lwamba|Malemba|Mukanga|Mulongo|Songa","Haut-Uele":"Aba|Boma-Mangbetu|Doruma|Dungu|Faradje|Gombari|Isiro|Makoro|Niangara|Pawa|Rungu|Wamba|Watsa","Ituri":"Adi|Adja|Angumu|Ariwara|Aru|Aungba|Bambu|Biringi|Boga|Bunia|Damas|Drodro|Fataki|Gethy|Jiba|Kambala|Kilo|Komanda|Laybo|Linga|Lita|Logo|Lolwa|Mahagi|Mambasa|Mandima|Mangala|Mongbalu|Nia-Nia|Nizi|Nyakunde|Nyarambe|Rethy|Rimba|Rwampara|Tchomia","Kasaï":"Banga Lubaka|Bulape|Dekese|Ilebo|Kakenge|Kalonda Ouest|Kamonia|Kamwesha|Kanzala|Kitangwa|Luebo|Mikope|Mushenge|Mutena|Mweka|Ndjoko-Mpunda|Nyanga|Tshikapa","Kasaï-Central":"Bena Leka|Bena Tshiadi|Bilomba|Bobozo|Bunkonde|Demba|Dibaya|Kalomba|Kananga|Katende|Katoka|Luambo|Lubondaie|Lubunga|Luiza|Lukonga|Masuika|Mikalayi|Muetshi|Mutoto|Ndekesha|Ndesha|Tshibala|Tshikaji|Tshikula|Yangala","Kasaï-Oriental":"Bibanga|Bipemba|Bonzola|Cilundu|Dibindi|Diulu|Kabeya Kamuanga|Kansele|Kasansa|Lubilanji|Lukelenge|Miabi|Mpokolo|Mukumbi|Muya|Nzaba|Tshilenge|Tshishimbi|Tshitenge","Kinshasa":"Bandalungwa|Barumbu|Binza Meteo|Binza Ozone|Biyela|Bumbu|Gombe|Kalamu I|Kalamu II|Kasa-Vubu|Kikimi|Kimbanseke|Kingabwa|Kingasani|Kinshasa|Kintambo|Kisenso|Kokolo|Lemba|Limete|Lingwala|Makala|Maluku I|Maluku II|Masina I|Masina II|Matete|Mont Ngafula I|Mont Ngafula II|Ndjili|Ngaba|Ngiri-Ngiri|Nsele|Police|Selembao","Kongo-Central":"Boko-Kivulu|Boma|Boma Bungu|Gombe-Matadi|Inga|Kangu|Kibunzi|Kimpangu|Kimpese|Kimvula|Kinkonzi|Kisantu|Kitona|Kizu|Kuimba|Kwilu-Ngongo|Lukula|Luozi|Mangembo|Masa|Matadi|Mbanza-Ngungu|Moanda|Ngidinga|Nselo|Nsona-Mpangu|Nzanza|Seke-Banza|Sona-Bata|Tshela|Vaku","Kwango":"Boko|Feshi|Kahemba|Kajiji|Kasongo Lunda|Kenge|Kimbau|Kisanji|Kitenda|Mwela Lembwa|Panzi|Popokabaka|Tembo|Wamba Lwadi","Kwilu":"Bagata|Bandundu|Bulungu|Djuma|Gungu|Idiofa|Ipamu|Kikongo|Kikwit-Nord|Kikwit-Sud|Kimputu|Kingandu|Koshibanda|Lusanga|Masi-Manimba|Moanza|Mokala|Mosango|Mukedi|Mungindu|Pay Kongila|Sia|Vanga|Yasa-Bonga","Lomami":"Kabinda|Kalambayi Kabanga|Kalenda|Kalonda Est|Kamana|Kamiji|Kanda Kanda|Lubao|Ludimbi Lukula|Luputa|Makota|Mulumba|Mwene Ditu|Ngandajika|Tshofa|Wikong","Lualaba":"Bunkeya|Dilala|Dilolo|Fungurume|Kafakumba|Kalamba|Kanzenze|Kapanga|Kasaji|Lualaba|Lubudi|Mutshatsha|Sandoa","Mai-Ndombe":"Banjow Moke|Bokoro|Bolobo|Bosobe|Inongo|Kiri|Kwamouth|Mimia|Mushie|Nioki|Ntandembelo|Oshwe|Penjwa|Yumbi","Maniema":"Alunguli|Ferekeni|Kabambare|Kailo|Kalima|Kampene|Kasongo|Kibombo|Kindu|Kunda|Lubutu|Lusangi|Obokote|Pangi|Punia|Samba|Saramabila|Tunda","Mongala":"Binga|Bongandanga|Boso Manzi|Boso Mondanda|Bosondjo|Bumba|Lisala|Lolo|Pimu|Yamaluka|Yambuku|Yamongili","Nord-Kivu":"Alimbongo|Bambo|Beni|Biena|Binza|Birambizo|Butembo|Goma|Itebero|Kalunguta|Kamango|Karisimbi|Katoyi|Katwa|Kayna|Kibirizi|Kibua|Kirotshe|Kyondo|Lubero|Mabalako|Manguredjipa|Masereka|Masisi|Musienene|Mutwanga|Mweso|Nyiragongo|Oicha|Pinga|Rutshuru|Rwanguba|Vuhovi|Walikale","Nord-Ubangi":"Abuzi|Bili|Bosobolo|Businga|Gbadolite|Karawa|Loko|Mobayi Mbongo|Wapinda|Wasolo|Yakoma","Sankuru":"Bena Dibele|Dikungu|Djalo Djeka|Katako Kombe|Kole|Lodja|Lomela|Lusambo|Minga|Omendjadi|Ototo|Pania Mutombo|Tshudi Loto|Tshumbe|Vanga Kete|Wembo Nyama","Sud-Kivu":"Bagira|Bunyakiri|Fizi|Hauts-Plateaux|Ibanda|Idjwi|Itombwe|Kabare|Kadutu|Kalehe|Kalole|Kalonge|Kamituga|Kaniola|Katana|Kaziba|Kimbi Lulenge|Kitutu|Lemera|Lulingu|Minembwe|Minova|Miti-Murhesa|Mubumbano|Mulungu|Mwana|Mwenga|Nundu|Nyangezi|Nyantende|Ruzizi|Shabunda|Uvira|Walungu","Sud-Ubangi":"Bangabola|Bogosenubia|Bokonzi|Bominenge|Boto|Budjala|Bulu|Bwamanda|Gemena|Kungu|Libenge|Mawuya|Mbaya|Ndage|Tandala|Zongo","Tanganyika":"Ankoro|Kabalo|Kalemie|Kansimba|Kiyambi|Kongolo|Manono|Mbulula|Moba|Nyemba|Nyunzu","Tshopo":"Bafwagbogbo|Bafwasende|Banalia|Basali|Basoko|Bengamisa|Isangi|Kabondo|Lowa|Lubunga|Makiso-Kisangani|Mangobo|Opala|Opienge|Tshopo|Ubundu|Wanierukula|Yabaondo|Yahisuli|Yahuma|Yakusu|Yaleko|Yalimbongo","Tshuapa":"Befale|Boende|Bokungu|Bosanga|Djolu|Ikela|Lingomo|Mompono|Mondombe|Monkoto|Wema|Yalifafo"};
+/* ---------- profils des usagers (client, prestataire, propriétaire) ---------- */
+const prP=u=>'profil/'+u;
+const PROCATS0=['Médecin généraliste','Médecin spécialiste','Chirurgien','Gynécologue-obstétricien','Pédiatre','Anesthésiste-réanimateur','Médecin radiologue','Médecin biologiste','Chirurgien-dentiste','Pharmacien','Infirmier(ère) licencié(e) – A0','Infirmier(ère) gradué(e) – A1','Infirmier(ère) diplômé(e) – A2','Infirmier(ère) accoucheur(se)','Sage-femme','Technicien(ne) de laboratoire (laborantin)','Technicien(ne) en imagerie médicale','Technicien(ne) en anesthésie','Kinésithérapeute','Nutritionniste / diététicien(ne)','Psychologue clinicien(ne)','Optométriste / opticien(ne)','Orthophoniste','Ergothérapeute','Préparateur(trice) / assistant(e) en pharmacie','Technicien(ne) en santé publique / épidémiologiste','Hygiéniste / technicien(ne) d’assainissement','Aide-soignant(e)','Relais communautaire / agent de santé communautaire','Ambulancier(ère)','Brancardier(ère)','Administrateur(trice) gestionnaire','Agent administratif / réceptionniste','Comptable / caissier(ère)','Informaticien(ne) de santé / data manager','Agent d’entretien'];
+const proCats=()=>(!S.inHub&&S.B?.proCats)||PROCATS0;const hubAdm=()=>!S.inHub&&!!S.meta&&isAdmin();
+const ROLES=[['cli','Client des soins de santé','Patient ou usager des services de santé'],['pre','Prestataire des soins de santé','Professionnel ou agent qui fournit les soins'],['pro','Propriétaire d’un établissement de soins','Personne qui possède ou dirige un établissement']];
+const SYNC=new Set(['nom','postnom','prenom','sexe','naiss','lieuN','nat','pieceT','pieceN','adr','tel','tel2','email','web']);
+const ID_F=[['nom','Nom',{req:1}],['postnom','Post-nom',{req:1}],['prenom','Prénom'],['sexe','Sexe',{sel:['Homme','Femme']}],['naiss','Date de naissance',{type:'date',req:1}],['lieuN','Lieu de naissance'],['nat','Nationalité',{country:1}],
+  ['pieceT','Pièce d’identité',{sel:['Carte d’électeur','Passeport','Permis de conduire','Carte de service','Carte d’étudiant','Autre']}],['pieceN','N° de la pièce']];
+const CT_F=[['adr','Adresse physique',{ta:1}],['tel','Téléphone',{type:'tel',ph:'+243 …'}],['tel2','Autre téléphone',{type:'tel'}],['email','E-mail',{type:'email'}],['web','Site web',{type:'url',ph:'www.…'}]];
+const PF={
+ cli:[['h','Identité'],...ID_F,['civ','État civil',{sel:['Célibataire','Marié(e)','Union libre','Divorcé(e)','Veuf(ve)']}],['prof','Profession'],
+  ['h','Résidence et contacts'],['loc','Pays de résidence'],['ville','Ville / Territoire'],...CT_F,
+  ['h','Santé et prise en charge'],['gs','Groupe sanguin',{sel:['A+','A−','B+','B−','AB+','AB−','O+','O−','Inconnu']}],['allerg','Allergies connues'],['antec','Antécédents / maladies chroniques',{ta:1}],
+  ['urgN','Personne à prévenir en cas d’urgence'],['urgL','Lien avec cette personne'],['urgT','Téléphone de cette personne',{type:'tel'}],
+  ['pec','Mode de prise en charge',{sel:['Paiement direct','Assurance santé','Employeur / convention','Mutuelle de santé','Gratuité / programme']}],['org','Organisme payeur',{when:['pec',v=>v&&v!=='Paiement direct']}],['adh','N° d’adhérent / matricule',{when:['pec',v=>v&&v!=='Paiement direct']}]],
+ pre:[['h','Identité'],...ID_F,
+  ['h','Profession'],['cat','Catégorie professionnelle',{cat:1}],['spec','Spécialité'],['dipl','Diplôme / qualification'],['annee','Année d’obtention du diplôme',{type:'number'}],['ordre','N° d’inscription à l’Ordre professionnel',{ph:'CNOM, ONIC, ONP…'}],['matr','Matricule / N° d’agent'],
+  ['statut','Statut',{sel:['Fonctionnaire de l’État','Salarié(e) du privé','Contractuel(le)','Libéral(e) / indépendant(e)','Stagiaire','Bénévole']}],['exp','Années d’expérience',{type:'number'}],['lang','Langues parlées',{ph:'français, lingala, swahili…'}],
+  ['h','Lieu d’exercice'],['loc','Pays d’exercice'],['etabE','Établissement d’exercice'],
+  ['h','Contacts'],...CT_F],
+ pro:[['h','Identification'],['nomE','Nom de l’établissement',{req:1}],['sigle','Sigle'],['typeE','Type d’établissement',{sel:['Hôpital général de référence','Hôpital','Centre hospitalier','Polyclinique','Clinique','Centre de santé de référence','Centre de santé','Poste de santé','Dispensaire','Maternité','Centre médical','Laboratoire d’analyses médicales','Centre d’imagerie médicale','Pharmacie / officine','Cabinet médical','Cabinet dentaire','Centre ophtalmologique','Autre']}],
+  ['aut','Autorité de l’établissement',{sel:['Public','Privé','Confessionnel','Communautaire']}],['confes','Confession ou organisme gestionnaire',{ph:'ex. : CBCO, BDOM, ECC, Armée du Salut…',when:['aut',v=>v==='Confessionnel']}],
+  ['dir','Direction',{sel:['Siège central','Filiale / Extension']}],['siege','Siège de rattachement',{when:['dir',v=>v==='Filiale / Extension']}],
+  ['resp','Médecin directeur / responsable'],['ouv','Date d’ouverture',{type:'date'}],['autor','N° d’autorisation de fonctionnement'],
+  ['h','Localisation'],['loc','Pays',{aire:1}],['ville','Ville / Territoire'],['commune','Commune / Secteur / Chefferie'],['adr','Adresse physique',{ta:1}],['gps','Coordonnées GPS',{gps:1,ph:'-4.32500, 15.32220'}],
+  ['h','Identifiants légaux et capacité'],['rccm','RCCM'],['idnat','IDNAT'],['nif','N° Impôt (NIF)'],['cnss','N° d’affiliation CNSS'],['lits','Nombre de lits',{type:'number'}],['perso','Effectif du personnel',{type:'number'}],['services','Services offerts',{ta:1}],
+  ['h','Contacts'],['tel','Téléphone',{type:'tel',ph:'+243 …'}],['tel2','Autre téléphone',{type:'tel'}],['email','E-mail',{type:'email'}],['web','Site web',{type:'url',ph:'www.…'}]]};
+const pfSchema=sec=>PF[sec==='etab'?'pro':sec];
+const pfData=sec=>sec==='etab'?S.ef:S.pf[sec];
+const pfBlank=()=>({roles:{cli:false,pre:false,pro:false},cli:{pays:'CD',nat:'CD'},pre:{pays:'CD',nat:'CD'},pro:{pays:'CD'}});
+const paysN=c=>PAYS.find(p=>p[0]===c)?.[1]||c||'';
+const pfReq=l=>esc(l)+' <span class="req" aria-hidden="true">*</span>';
+function paysOpts(v){const o=(c,n)=>`<option value="${c}"${c===v?' selected':''}>${esc(n)}</option>`;
+  return`<option value="">—</option>${o('CD','République démocratique du Congo')}<option disabled>──────────</option>${PAYS.filter(p=>p[0]!=='CD').map(p=>o(p[0],p[1])).join('')}`}
+function pfLoc(sec,l,o){const d=pfData(sec),id=k=>`pf_${sec}_${k}`,a=k=>`id="${id(k)}" data-pf="${sec}.${k}" data-loc="1"`,rdc=d.pays==='CD',zs=rdc&&RDC_ZS[d.prov]?RDC_ZS[d.prov].split('|'):null;
+  const opt=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  return`<div><label for="${id('pays')}">${esc(l)}</label><select ${a('pays')}>${paysOpts(d.pays||'')}</select></div>
+   <div><label for="${id('prov')}">${rdc?'Province':'Province / État / Région'}</label>${rdc?`<select ${a('prov')}>${opt(Object.keys(RDC_ZS),d.prov,'Choisir la province')}</select>`:`<input ${a('prov')} value="${esc(d.prov||'')}">`}</div>
+   <div><label for="${id('zs')}">${rdc?'Zone de santé':'Zone / district sanitaire'}</label>${rdc?`<select ${a('zs')} ${zs?'':'disabled'}>${zs?opt(zs,d.zs,`Choisir parmi ${zs.length} zones`):'<option value="">Choisissez d’abord la province</option>'}</select>`:`<input ${a('zs')} value="${esc(d.zs||'')}">`}</div>
+   ${o.aire?`<div><label for="${id('aire')}">Aire de santé</label><input id="${id('aire')}" data-pf="${sec}.aire" value="${esc(d.aire||'')}"></div>`:''}`}
+function pfField(sec,f){const[k,l,o={}]=f,d=pfData(sec),v=d[k]??'',id=`pf_${sec}_${k}`;
+  if(k==='h')return`<h3 class="pfh3">${esc(l)}</h3>`;if(k==='loc')return pfLoc(sec,l,o);if(o.when&&!o.when[1](d[o.when[0]]))return'';
+  const lab=`<label for="${id}">${o.req?pfReq(l):esc(l)}</label>`,a=`id="${id}" data-pf="${sec}.${k}"${o.req?' aria-required="true"':''}${o.ph?` placeholder="${esc(o.ph)}"`:''}`;
+  if(o.ta)return`<div class="pfw">${lab}<textarea ${a} rows="2">${esc(v)}</textarea></div>`;
+  if(o.sel)return`<div>${lab}<select ${a}><option value="">—</option>${o.sel.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+  if(o.country)return`<div>${lab}<select ${a}>${paysOpts(v)}</select></div>`;
+  if(o.cat){const L=proCats(),other=d._catAutre||(v&&!L.includes(v));
+    return`<div>${lab}<select ${a} data-cat-sel="1">${`<option value="">—</option>`+L.map(x=>`<option${x===v&&!other?' selected':''}>${esc(x)}</option>`).join('')}<option value="__autre"${other?' selected':''}>Autre (préciser)…</option></select></div>
+     ${other?`<div><label for="pf_${sec}_catX">Préciser la catégorie</label><input id="pf_${sec}_catX" data-pf="${sec}.cat" value="${esc(v)}" placeholder="ex. : Psychomotricien(ne)">${hubAdm()?`<button type="button" class="btn s" data-a="catAddPf" data-s="${sec}" style="margin-top:6px">Ajouter à la liste de l’établissement</button>`:''}</div>`:''}`}
+  if(o.gps)return`<div>${lab}<div style="display:flex;gap:6px"><input ${a} value="${esc(v)}" inputmode="decimal" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="pfGps" data-s="${sec}" title="Utiliser ma position actuelle">Ma position</button></div></div>`;
+  const t=o.type||'text';return`<div>${lab}<input ${a} type="${t}" value="${esc(v)}"${t==='tel'?' inputmode="tel" autocomplete="tel"':t==='email'?' autocomplete="email"':t==='number'?' inputmode="numeric" min="0"':''}></div>`}
+const pfBody=sec=>`<div class="pfgrid" id="pfsec_${sec}">${pfSchema(sec).map(f=>pfField(sec,f)).join('')}</div>`;
+async function pfLoad(){if(S.pfLoading)return;S.pfLoading=true;let P=null;await null;
+  try{const d=db.peek(prP(S.u));if(d?.box)P=await dec(S.key,d.box)}catch(e){}
+  S.pfSaved=P;S.pf=S.drafts.__pf?JSON.parse(JSON.stringify(S.drafts.__pf)):JSON.parse(JSON.stringify(P||pfBlank()));
+  for(const k of['cli','pre','pro'])S.pf[k]=S.pf[k]||{};if(!S.pf.pre.etabE&&!S.inHub&&S.B?.nom)S.pf.pre.etabE=S.B.nom;
+  S.pfLoading=false;render()}
+const pfDirty=()=>{S.drafts.__pf=S.pf;draftsSave()};
+function pfCard(){const P=S.pf,both=P.roles.cli&&P.roles.pre;
+  return`<h2>Mes profils</h2><p class="muted" style="margin-top:0">Cochez les profils qui vous concernent : une même personne peut les cumuler. Les champs marqués <span class="req">*</span> sont obligatoires.</p>
+  ${ROLES.map(([r,t,s])=>`<div class="pfbox${P.roles[r]?' on':''}"><label class="pfhd"><input type="checkbox" data-pfr="${r}" ${P.roles[r]?'checked':''}><span><b>${t}</b><small>${s}</small></span><svg class="pfchev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+    ${P.roles[r]?`<div class="pfbd">${both&&r!=='pro'?`<p class="pfnote">Les renseignements communs (identité, adresse et contacts) sont repris automatiquement du profil ${r==='cli'?'prestataire':'client'}, et inversement.</p>`:''}
+     ${r==='pro'&&hubAdm()?`<p class="pfnote">Administrateur : vous pourrez reprendre ces renseignements dans la fiche de l’établissement (onglet Administration).</p>`:''}${pfBody(r)}</div>`:''}</div>`).join('')}
+  <div class="act" style="justify-content:flex-start;align-items:center"><button class="btn p" data-a="pfSave">Enregistrer mes profils</button>${S.pfSaved?.maj?`<span class="muted" style="font-size:13px">Dernier enregistrement : ${esc(new Date(S.pfSaved.maj).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}))}</span>`:''}</div>
+  <p class="muted" style="font-size:13px">Vos profils sont chiffrés avec votre compte SB4L. Le profil prestataire est aussi visible par les administrateurs de vos établissements.</p>`}
+function pfRefresh(sec){const el=$('#pfsec_'+sec);if(el)el.outerHTML=pfBody(sec)}
+function pfSet(sec,k,v){const d=pfData(sec);d[k]=v;
+  if(sec!=='etab'&&SYNC.has(k)&&S.pf.roles.cli&&S.pf.roles.pre){const o=sec==='cli'?'pre':'cli';S.pf[o][k]=v;const el=$(`#pf_${o}_${k}`);if(el&&el.value!==v)el.value=v}
+  if(sec==='etab')S.efDirty=true;else pfDirty()}
+function pfOnInput(t){const[sec,k]=t.dataset.pf.split('.');pfSet(sec,k,t.value);t.classList.remove('bad')}
+function pfOnChange(t){if(t.dataset.pfr){const r=t.dataset.pfr;S.pf.roles[r]=t.checked;
+    if(t.checked&&(r==='cli'||r==='pre')){const o=r==='cli'?'pre':'cli';if(S.pf.roles[o])for(const k of SYNC)if(!S.pf[r][k]&&S.pf[o][k])S.pf[r][k]=S.pf[o][k]}
+    pfDirty();$('#pfCard').innerHTML=pfCard();if(t.checked)$(`#pfsec_${r}`)?.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  const[sec,k]=t.dataset.pf.split('.');
+  if(t.dataset.catSel){const d=pfData(sec);if(t.value==='__autre'){d._catAutre=true;d.cat=''}else{d._catAutre=false;pfSet(sec,'cat',t.value)}if(sec==='etab')S.efDirty=true;else pfDirty();pfRefresh(sec);$(`#pf_${sec}_catX`)?.focus();return}
+  pfSet(sec,k,t.value);
+  if(t.dataset.loc){const d=pfData(sec);if(k==='pays'){d.prov='';d.zs=''}if(k==='prov')d.zs='';pfRefresh(sec);$(`#pf_${sec}_${k==='pays'?'prov':'zs'}`)?.focus();return}
+  if(pfSchema(sec).some(f=>f[2]?.when?.[0]===k))pfRefresh(sec)}
+function pfCheck(sec){const d=pfData(sec),bad=[];
+  for(const[k,l,o={}]of pfSchema(sec)){if(k==='h'||k==='loc'||(o.when&&!o.when[1](d[o.when[0]])))continue;const v=String(d[k]??'').trim();
+    if(o.req&&!v)bad.push([k,l+' : obligatoire']);
+    else if(v&&o.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))bad.push([k,l+' : adresse invalide']);
+    else if(v&&o.type==='date'&&k==='naiss'&&v>today())bad.push([k,l+' : date dans le futur']);
+    else if(v&&o.type==='number'&&!(Number(v)>=0))bad.push([k,l+' : nombre invalide']);
+    else if(v&&o.gps&&!/^-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?$/.test(v))bad.push([k,l+' : format « latitude, longitude »'])}
+  document.querySelectorAll(`[id^="pf_${sec}_"]`).forEach(e=>e.classList.remove('bad'));for(const[k]of bad)$(`#pf_${sec}_${k}`)?.classList.add('bad');return bad}
+const pfClean=d=>{const o={};for(const[k,v]of Object.entries(d||{}))if(!k.startsWith('_')&&String(v??'').trim()!=='')o[k]=typeof v==='string'?v.trim():v;return o};
+async function pfSave(){const P=S.pf,bad=[];for(const r of['cli','pre','pro'])if(P.roles[r])for(const b of pfCheck(r))bad.push([r,b]);
+  if(bad.length){const[r,[k,msg]]=bad[0];toast(`${ROLES.find(x=>x[0]===r)[1]} — ${msg}${bad.length>1?` (et ${bad.length-1} autre${bad.length>2?'s':''})`:''}`);const el=$(`#pf_${r}_${k}`);el?.scrollIntoView({block:'center'});el?.focus();return}
+  const out={v:1,roles:{...P.roles},cli:pfClean(P.cli),pre:pfClean(P.pre),pro:pfClean(P.pro),maj:new Date().toISOString()};
+  await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,out)});S.pfSaved=out;delete S.drafts.__pf;draftsSave();
+  for(const x of myEstabs())try{await withB(x.eid,B=>{B.staff=B.staff||{};if(out.roles.pre)B.staff[S.u]={...out.pre,maj:out.maj};else delete B.staff[S.u]})}catch(e){}
+  if(db.peek(anP.pre(S.u))){S.vit=null;vitInit();await vitSave(true)}
+  toast('Profils enregistrés.');if(S.inHub)renderHub()}
+function pfGps(sec){if(!navigator.geolocation)return toast('La localisation n’est pas disponible sur cet appareil.');toast('Recherche de votre position…');
+  navigator.geolocation.getCurrentPosition(p=>{const v=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);pfSet(sec,'gps',v);const el=$(`#pf_${sec}_gps`);if(el)el.value=v;toast('Position enregistrée dans le formulaire.')},
+    e=>toast(e.code===1?'Autorisez la localisation dans le navigateur pour utiliser cette fonction.':'Position introuvable : saisissez les coordonnées à la main.'),{enableHighAccuracy:true,timeout:15000})}
+/* administration : fiche de l'établissement, profils du personnel, catégories professionnelles */
+function efInit(){if(!S.ef||!S.efDirty)S.ef={pays:'CD',nomE:S.B.nom,...(S.B.etab||{})}}
+function vEtabCard(){efInit();const mine=S.pf?.roles?.pro&&S.pf.pro?.nomE;
+  return`<section class="card" style="margin-top:14px" id="efCard"><h2>Fiche de l’établissement</h2><p class="muted" style="margin-top:0">Identité officielle de l’établissement (profil propriétaire). Le nom saisi ici devient le nom affiché de l’établissement.</p>
+   ${mine?`<button type="button" class="btn s" data-a="efFromMe" style="margin-bottom:8px">Reprendre mon profil propriétaire (${esc(S.pf.pro.nomE)})</button>`:''}
+   ${pfBody('etab')}<div class="act" style="justify-content:flex-start;align-items:center"><button class="btn p" data-a="efSave">Enregistrer la fiche</button>${S.B.etab?.maj?`<span class="muted" style="font-size:13px">Mise à jour : ${esc(new Date(S.B.etab.maj).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}))}${S.B.etab.par?' par '+esc(nameOf(S.B.etab.par)):''}</span>`:''}</div></section>`}
+async function efSave(){const bad=pfCheck('etab');if(bad.length){toast('Fiche de l’établissement — '+bad[0][1]);const el=$(`#pf_etab_${bad[0][0]}`);el?.scrollIntoView({block:'center'});el?.focus();return}
+  const e={...pfClean(S.ef),maj:new Date().toISOString(),par:S.u};S.efDirty=false;
+  await mutate(B=>{B.etab=e;B.nom=e.nomE});if(S.B.vitrine?.pub)await vitEPush();if(S.meta.nom!==e.nomE)await mutMeta(m=>{m.nom=e.nomE});S.ef=null;render();toast('Fiche de l’établissement enregistrée.')}
+function vCatsCard(){const L=proCats();
+  return`<section class="card" style="margin-top:14px"><h2>Catégories professionnelles</h2><p class="muted" style="margin-top:0">Liste proposée dans le profil prestataire du personnel de cet établissement (${L.length} catégories).</p>
+   <div class="chips" style="gap:6px">${L.map((c,i)=>`<span class="cpill">${esc(c)}<button type="button" data-a="catDel" data-i="${i}" aria-label="Retirer ${esc(c)}" title="Retirer">×</button></span>`).join('')}</div>
+   <div class="row" style="margin-top:12px"><div><label for="catN">Nouvelle catégorie</label><input id="catN" placeholder="ex. : Psychomotricien(ne)"></div><div style="flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn p" data-a="catAdd">Ajouter</button>${S.B.proCats?`<button type="button" class="btn" data-a="catReset">Rétablir la liste par défaut</button>`:''}</div></div></section>`}
+const catAdd=async v=>{v=String(v||'').trim();if(!v)return toast('Saisissez le nom de la catégorie.');if(proCats().some(c=>c.toLowerCase()===v.toLowerCase()))return toast('Cette catégorie existe déjà.');
+  await mutate(B=>{B.proCats=[...(B.proCats||PROCATS0),v].sort((a,b)=>a.localeCompare(b,'fr'))});toast('Catégorie ajoutée.')};
+function staffDlg(u){const x=S.B.staff?.[u],m=S.meta.members[u];
+  const rows=x?PF.pre.filter(f=>f[0]!=='h').flatMap(([k,l])=>k==='loc'?[['Pays d’exercice',paysN(x.pays)],['Province',x.prov],['Zone de santé',x.zs]]:[[l,k==='nat'?paysN(x[k]):k==='naiss'&&x[k]?new Date(x[k]+'T12:00').toLocaleDateString('fr-FR'):x[k]]]).filter(r=>r[1]):[];
+  openD(`<h2>${esc(m?.nom||u)}</h2><p class="muted" style="margin-top:0">${esc(u)} · profil prestataire</p>
+   ${x?`<div class="scroll" style="max-height:60vh"><table><tbody>${rows.map(([l,v])=>`<tr><td class="muted" style="width:42%">${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:13px">Renseigné par la personne elle-même, le ${esc(new Date(x.maj).toLocaleDateString('fr-FR'))}.</p>`
+     :'<p>Cette personne n’a pas encore renseigné son profil prestataire. Elle peut le faire dans l’onglet « Mon compte ».</p>'}
+   <div class="act"><button class="btn p" id="sdOk">Fermer</button></div>`);$('#sdOk').onclick=closeD}
+async function withB(eid,fn){if(eid===S.eid&&S.B&&!S.inHub)return mutate(fn);const m=db.peek(mP(eid)),me_=m?.members?.[S.u];if(!me_)return;
+  const K=await dek(await unwrapK(S.key,me_.wk)),d=db.peek(bP(eid));if(!d?.box)return;const B=await dec(K,d.box),r=fn(B);await db.doc(bP(eid)).set({v:1,box:await enc(K,B)});if(eid===S.eid){S.B=B;S.bct=null}return r}
+/* ---------- Espace SB4LMedical : rencontre entre clients, prestataires et propriétaires ---------- */
+const anP={pre:u=>'annu/pre/'+u,etab:e=>'annu/etab/'+e,job:i=>'annu/job/'+i,req:i=>'annu/req/'+i};
+const anList=pre=>db.keys().filter(k=>k.startsWith(pre)).map(k=>db.peek(k)).filter(Boolean);
+const myEstabs=()=>metas().filter(x=>x.m.members?.[S.u]);
+const myAdminEstabs=()=>myEstabs().filter(x=>x.m.members[S.u].admin);
+const canEtabReq=eid=>{const m=db.peek(mP(eid))?.members?.[S.u];return!!m&&(m.admin||m.depts?.includes('REC'))};
+const fullName=d=>[d?.prenom,d?.nom,d?.postnom].filter(Boolean).join(' ');
+const myName=()=>fullName(S.pf?.cli)||fullName(S.pf?.pre)||nameOf(S.u);
+const myTel=()=>S.pf?.cli?.tel||S.pf?.pre?.tel||'';
+const initials=s=>String(s||'?').replace(/\(.*?\)/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const fdate=d=>d?new Date(d.length===10?d+'T12:00':d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
+const fwhen=d=>d?new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const waLink=t=>{const d=String(t||'').replace(/\D/g,'');return d.length>=9?'https://wa.me/'+(d.startsWith('0')?'243'+d.slice(1):d):''};
+const where=x=>[x.zs&&'ZS '+x.zs,x.ville,x.prov,x.pays&&x.pays!=='CD'?paysN(x.pays):''].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
+const ICO={search:'<path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="7"/>',hosp:'<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M10 9h4M12 7v4"/><path d="M9 21v-4h6v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',team:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5c2.6-.3 4.8 1.2 5.5 4.5"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'};
+const ico=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const DISPO=[['cons','Consultations au cabinet'],['dom','Soins à domicile'],['tele','Téléconsultation'],['emploi','Ouvert(e) à un emploi'],['garde','Gardes / vacations']];
+const CONTRATS=['CDI','CDD','Stage','Vacation / garde','Consultance','Bénévolat'];
+const STAT={envoyée:['En attente','#b45309','#fef3c7'],acceptée:['Acceptée','#0b7a75','#e3f4f2'],refusée:['Refusée','#b91c1c','#fee2e2'],annulée:['Annulée','#5a6f77','#eef2f3']};
+const RTYPE={rdv:'Rendez-vous',contact:'Message',candidature:'Candidature',poste:'Proposition de poste'};
+const stTag=s=>{const[l,c,b]=STAT[s]||STAT.envoyée;return`<span class="tag" style="color:${c};background:${b}">${l}</span>`};
+/* demandes */
+const reqAll=()=>anList('annu/req/').sort((a,b)=>(b.maj||'').localeCompare(a.maj||''));
+const reqMine=r=>r.a==='U:'+S.u||(r.a.startsWith('E:')&&canEtabReq(r.a.slice(2)));
+const reqRecv=()=>reqAll().filter(r=>r.de!==S.u&&reqMine(r));
+const reqSent=()=>reqAll().filter(r=>r.de===S.u);
+const reqNew=r=>!r.vu?.[S.u]||r.maj>r.vu[S.u];
+const reqBadge=()=>reqRecv().filter(reqNew).length+reqSent().filter(r=>r.vu?.[S.u]&&r.maj>r.vu[S.u]).length;
+async function reqWrite(r){r.maj=now();await db.doc(anP.req(r.id)).set(r)}
+async function reqSeen(r){r.vu={...(r.vu||{}),[S.u]:r.maj};await db.doc(anP.req(r.id)).set(r)}
+/* état et rendu */
+function showHub(t){S.inHub=true;S.hub=S.hub||{t:'home',an:'etab',f:{},rq:'recv'};if(t)S.hub.t=t;try{ss?.setItem(SESS+':med-hub',S.hub.t)}catch(e){}
+  $('#vLogin').hidden=true;$('#vApp').hidden=true;$('#vApp').innerHTML='';$('#vSetup').hidden=false;if(!S.pf){pfLoad();}renderHub();scrollTo(0,0);
+  if(!S.hubSub){let sig='';S.hubSub=true;setInterval(()=>{if(!S.inHub)return;const n=db.keys().filter(k=>k.startsWith('annu/')).map(k=>k+(db.peek(k)?.maj||'')).join();if(sig&&n!==sig&&!document.activeElement?.closest?.('#vSetup main input,#vSetup main textarea,#vSetup main select')&&!ov.classList.contains('on'))renderHub();sig=n},1500)}}
+function renderHub(){if(!S.inHub)return;const v=$('#vSetup'),H=S.hub,ests=myEstabs(),n=reqBadge(),y=scrollY;
+  const T=[['home','Accueil'],['annu','Annuaire'],['jobs','Emplois'],['req','Demandes'+(n?` <span class="cnt">${n}</span>`:'')],['prof','Mon profil'],['etab','Établissements']];
+  v.innerHTML=`<div class="hstick"><header class="hhead"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· Espace</span></b>
+    <div class="r"><span class="u hm">${esc(myName())}</span>${ests.length?`<button class="pill" data-a="hubOpen" data-e="${ests[0].eid}" title="Ouvrir l’établissement">${esc(ests.length>1?'Mes établissements':ests[0].m.nom)} ›</button>`:''}<button class="pill" data-a="logout">Déconnexion</button></div></header>
+   <nav class="tabs" aria-label="Espace">${T.map(([k,l])=>`<button data-a="hubTab" data-t="${k}" aria-current="${H.t===k}">${l}</button>`).join('')}</nav></div>
+   <main class="hub">${S.pf?({home:hHome,annu:hAnnu,jobs:hJobs,req:hReq,prof:hProf,etab:hEtab}[H.t]||hHome)():'<p class="empty">Chargement…</p>'}</main>`;
+  if(H.keepY)scrollTo(0,y);H.keepY=false;const f=H.focus&&document.getElementById(H.focus);if(f){f.focus();if(f.setSelectionRange&&f.value)f.setSelectionRange(f.value.length,f.value.length)}H.focus=null}
+const tile=(i,t,s,a,attrs='')=>`<button class="tile" data-a="${a}" ${attrs}><span class="ti">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></button>`;
+function hHome(){const R=S.pf.roles,inv=metas().filter(x=>x.m.invites?.[S.u]),ests=myEstabs(),any=R.cli||R.pre||R.pro,vit=db.peek(anP.pre(S.u));
+  const nE=anList('annu/etab/').length,nP=anList('annu/pre/').length,jobs=anList('annu/job/').filter(j=>j.statut!=='fermée'),nR=reqRecv().filter(r=>r.statut==='envoyée').length;
+  const prenom=S.pf.cli?.prenom||S.pf.pre?.prenom||S.pf.cli?.nom||S.pf.pre?.nom||nameOf(S.u);
+  return`<section class="hhero"><h1>Bonjour ${esc(prenom)}</h1><p>Trouvez des soins, faites connaître votre métier et gérez vos établissements, au même endroit.</p>
+    <div class="hstats"><span><b>${nE}</b> établissement${nE>1?'s':''}</span><span><b>${nP}</b> professionnel${nP>1?'s':''}</span><span><b>${jobs.length}</b> offre${jobs.length>1?'s':''} d’emploi</span></div></section>
+  ${inv.map(x=>`<section class="card invc"><h2>Invitation : ${esc(x.m.nom)}</h2><p class="muted" style="margin-top:0">Vous êtes invité(e) à rejoindre le personnel de cet établissement. Saisissez le code remis par l’administrateur.</p>
+    <form class="fJoin" data-e="${x.eid}"><div class="row"><div><label for="jc_${x.eid}">Code d’invitation</label><input id="jc_${x.eid}" inputmode="numeric" autocomplete="one-time-code" required></div><div style="flex:0 0 auto;align-self:end"><button class="btn p">Rejoindre</button></div></div><div class="err" id="jerr_${x.eid}"></div></form></section>`).join('')}
+  ${!any?`<section class="card"><h2>Pour commencer, qui êtes-vous ?</h2><p class="muted" style="margin-top:0">Choisissez un ou plusieurs profils : l’Espace s’adapte à vos besoins. Vous pourrez les modifier à tout moment.</p>
+    <div class="roles">${[['cli','heart','Je cherche des soins','Trouver un établissement ou un professionnel, demander un rendez-vous.'],['pre','user','Je suis professionnel(le) de santé','Publier ma vitrine, recevoir des patients, trouver un emploi.'],['pro','hosp','Je possède ou dirige un établissement','Créer mon établissement, le faire connaître, recruter.']].map(([r,i,t,s])=>`<button class="rolec" data-a="hubRole" data-r="${r}"><span class="ti">${ico(i,28)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+    <p class="muted" style="margin:14px 0 0;font-size:14px">Vous faites partie du personnel d’un hôpital ? Donnez votre nom d’utilisateur <b>${esc(S.u)}</b> à l’administrateur : il vous enverra un code d’invitation.</p></section>`
+  :`<div class="rchips">Vos profils : ${ROLES.filter(([r])=>R[r]).map(([r,t])=>`<span class="tag">${t.replace(/ des soins de santé| d’un établissement de soins/,'')}</span>`).join(' ')}<button class="lnk" data-a="hubTab" data-t="prof">Modifier</button></div>`}
+  ${R.cli?`<h2 class="hsec">${ico('heart',20)} Mes soins</h2><div class="tiles">${tile('hosp','Trouver un établissement','Hôpitaux, cliniques, centres de santé près de chez vous','hubGo','data-t="annu" data-k="etab"')}${tile('user','Trouver un professionnel','Médecins, infirmiers, sages-femmes…','hubGo','data-t="annu" data-k="pre"')}${tile('cal','Mes rendez-vous',`${reqSent().filter(r=>r.type==='rdv').length} demande(s) envoyée(s)`,'hubGo','data-t="req" data-k="sent"')}</div>`:''}
+  ${R.pre?`<h2 class="hsec">${ico('user',20)} Mon activité de prestataire</h2><div class="tiles">${tile('star','Ma vitrine professionnelle',vit?.pub?'Publiée dans l’annuaire':'Pas encore publiée : faites-vous connaître','hubGo','data-t="prof" data-k="vit"')}${tile('brief','Offres d’emploi',`${jobs.length} offre(s) ouverte(s)`,'hubGo','data-t="jobs"')}${tile('mail','Demandes reçues',nR?`${nR} en attente de réponse`:'Rendez-vous et propositions de poste','hubGo','data-t="req" data-k="recv"')}</div>`:''}
+  ${R.pro||ests.some(x=>x.m.members[S.u].admin)?`<h2 class="hsec">${ico('hosp',20)} Mes établissements</h2><div class="tiles">${ests.length?tile('hosp',ests.length>1?'Mes établissements':esc(ests[0].m.nom),'Ouvrir, gérer la vitrine publique','hubGo','data-t="etab"'):tile('plus','Créer mon établissement','Dossiers, facturation, personnel : prêt en une minute','hubGo','data-t="etab"')}
+     ${tile('brief','Publier une offre d’emploi','Recrutez dans l’annuaire des professionnels','hubJobNew')}${tile('team','Trouver des professionnels','Profils ouverts à un emploi ou à des gardes','hubGo','data-t="annu" data-k="pre" data-emploi="1"')}${tile('mail','Candidatures et rendez-vous',nR?`${nR} en attente de réponse`:'Demandes adressées à vos établissements','hubGo','data-t="req" data-k="recv"')}</div>`:''}
+  ${jobs.length&&any?`<h2 class="hsec">${ico('brief',20)} Dernières offres d’emploi</h2><div class="rlist">${jobs.sort((a,b)=>b.cree.localeCompare(a.cree)).slice(0,3).map(jobCard).join('')}</div>`:''}
+  ${!nE&&!nP?`<section class="card note" style="margin-top:16px"><b>L’annuaire est encore vide sur cet appareil.</b> <span class="muted">Publiez votre vitrine ou celle de votre établissement, ou</span> <button class="lnk" data-a="hubDemo">ajoutez des exemples pour essayer</button>.</section>`:''}
+  ${anyDemo()?`<p class="muted" style="font-size:13px;margin-top:16px">L’annuaire contient des exemples fictifs. <button class="lnk" data-a="hubDemoOff">Retirer les exemples</button></p>`:''}
+  <p class="muted lim">Annuaire et demandes enregistrés sur cet appareil. Le partage entre téléphones et ordinateurs arrivera avec le serveur en ligne SB4L.</p>`}
+const anyDemo=()=>db.keys().some(k=>k.startsWith('annu/')&&db.peek(k)?.demo);
+/* annuaire */
+function hAnnu(){const H=S.hub,f=H.f,isE=H.an==='etab',zs=f.prov&&RDC_ZS[f.prov]?RDC_ZS[f.prov].split('|'):null;
+  const opt=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  return`<div class="seg" role="tablist"><button data-a="hubAn" data-k="etab" aria-selected="${isE}">${ico('hosp',18)} Établissements</button><button data-a="hubAn" data-k="pre" aria-selected="${!isE}">${ico('user',18)} Professionnels</button></div>
+  <section class="card filt"><div class="fgrid">
+    <div class="fq"><label for="hq">Rechercher</label><input id="hq" data-hf="q" value="${esc(f.q||'')}" placeholder="${isE?'Nom, service, ville…':'Nom, spécialité, langue…'}" type="search"></div>
+    <div><label for="hprov">Province</label><select id="hprov" data-hf="prov">${opt(Object.keys(RDC_ZS),f.prov,'Toutes les provinces')}</select></div>
+    <div><label for="hzs">Zone de santé</label><select id="hzs" data-hf="zs" ${zs?'':'disabled'}>${zs?opt(zs,f.zs,'Toutes les zones'):'<option value="">Choisissez la province</option>'}</select></div>
+    ${isE?`<div><label for="htype">Type</label><select id="htype" data-hf="type">${opt(PF.pro.find(x=>x[0]==='typeE')[2].sel,f.type,'Tous les types')}</select></div>`
+      :`<div><label for="hcat">Catégorie</label><select id="hcat" data-hf="cat">${opt(PROCATS0,f.cat,'Toutes les catégories')}</select></div>`}</div>
+   <div class="chips" style="margin-top:10px">${isE?`<label class="chk fchk"><input type="checkbox" data-hf="urg" ${f.urg?'checked':''}> Urgences 24 h/24</label><label class="chk fchk"><input type="checkbox" data-hf="rdv" ${f.rdv?'checked':''}> Prend des rendez-vous</label>`
+     :DISPO.map(([k,l])=>`<label class="chk fchk"><input type="checkbox" data-hf="d_${k}" ${f['d_'+k]?'checked':''}> ${l}</label>`).join('')}</div></section>
+  <div id="hRes">${annuRes()}</div>`}
+function annuRes(){const H=S.hub,f=H.f,isE=H.an==='etab',q=norm0(f.q||'');
+  let L=anList(isE?'annu/etab/':'annu/pre/').filter(x=>isE||x.pub);
+  L=L.filter(x=>(!f.prov||x.prov===f.prov)&&(!f.zs||x.zs===f.zs)&&(!q||norm0(JSON.stringify(x)).includes(q)));
+  if(isE)L=L.filter(x=>(!f.type||x.typeE===f.type)&&(!f.urg||x.urg)&&(!f.rdv||x.rdv));
+  else L=L.filter(x=>(!f.cat||x.cat===f.cat)&&DISPO.every(([k])=>!f['d_'+k]||x.dispo?.[k]));
+  L.sort((a,b)=>(a.u===S.u||myEstabs().some(e=>e.eid===a.eid)?1:0)-(b.u===S.u||myEstabs().some(e=>e.eid===b.eid)?1:0)||(b.maj||'').localeCompare(a.maj||''));
+  return`<p class="muted rc">${L.length} résultat${L.length>1?'s':''}</p>${L.length?`<div class="rlist">${L.map(isE?etabCard:preCard).join('')}</div>`:`<div class="card empty">Aucun ${isE?'établissement':'professionnel'} ne correspond.${Object.values(f).some(Boolean)?' <button class="lnk" data-a="hubReset">Effacer les filtres</button>':''}</div>`}`}
+const contactRow=x=>{const w=waLink(x.tel);return x.tel||x.email||x.web?`<div class="crow">${x.tel?`<a class="btn s" href="tel:${esc(x.tel.replace(/\s/g,''))}">Appeler</a>`:''}${w?`<a class="btn s" href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}${x.email?`<a class="btn s" href="mailto:${esc(x.email)}">E-mail</a>`:''}${x.web?`<a class="btn s" href="${esc(/^https?:/.test(x.web)?x.web:'https://'+x.web)}" target="_blank" rel="noopener">Site web</a>`:''}</div>`:''};
+function etabCard(x){const mine=myEstabs().some(e=>e.eid===x.eid);
+  return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.sigle||x.nomE))}</span><div><h3>${esc(x.nomE)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Votre établissement</span>':''}</h3>
+    <p class="muted">${[x.typeE,x.aut].filter(Boolean).map(esc).join(' · ')}</p></div></div>
+   <p class="loc">${esc(where(x))}${x.adr?`<br><span class="muted">${esc(x.adr)}</span>`:''}</p>
+   <div class="chips">${x.urg?'<span class="tag rd">Urgences 24 h/24</span>':''}${x.rdv?'<span class="tag">Rendez-vous</span>':''}${x.lits?`<span class="tag gr">${esc(x.lits)} lits</span>`:''}${x.horaires?`<span class="tag gr">${esc(x.horaires)}</span>`:''}</div>
+   ${x.desc?`<p class="desc">${esc(x.desc)}</p>`:''}${x.services?`<p class="desc"><b>Services :</b> ${esc(x.services)}</p>`:''}
+   ${contactRow(x)}${mine?'':`<div class="act" style="justify-content:flex-start">${x.rdv?`<button class="btn p s" data-a="hubReq" data-ty="rdv" data-to="E:${x.eid}">Demander un rendez-vous</button>`:''}<button class="btn s" data-a="hubReq" data-ty="contact" data-to="E:${x.eid}">Envoyer un message</button></div>`}</article>`}
+function preCard(x){const mine=x.u===S.u,own=myAdminEstabs().length,d=x.dispo||{};
+  return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.nomAff))}</span><div><h3>${esc(x.nomAff)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Vous</span>':''}</h3>
+    <p class="muted">${[x.cat,x.spec].filter(Boolean).map(esc).join(' · ')}</p></div></div>
+   <p class="loc">${esc(where(x))}${x.etabE?`<br><span class="muted">Exerce à ${esc(x.etabE)}</span>`:''}</p>
+   <div class="chips">${DISPO.filter(([k])=>d[k]).map(([,l])=>`<span class="tag">${l}</span>`).join('')}${x.exp?`<span class="tag gr">${esc(x.exp)} an${x.exp>1?'s':''} d’expérience</span>`:''}${x.tarif?`<span class="tag gr">Consultation : ${esc(x.tarif)} $</span>`:''}</div>
+   ${x.bio?`<p class="desc">${esc(x.bio)}</p>`:''}${x.lang?`<p class="desc muted">Langues : ${esc(x.lang)}</p>`:''}${x.horaires?`<p class="desc muted">Disponibilités : ${esc(x.horaires)}</p>`:''}
+   ${contactRow(x)}${mine?'':`<div class="act" style="justify-content:flex-start">${d.cons||d.dom||d.tele?`<button class="btn p s" data-a="hubReq" data-ty="rdv" data-to="U:${x.u}">Demander un rendez-vous</button>`:''}${own&&(d.emploi||d.garde)?`<button class="btn s" data-a="hubReq" data-ty="poste" data-to="U:${x.u}">Proposer un poste</button>`:''}<button class="btn s" data-a="hubReq" data-ty="contact" data-to="U:${x.u}">Envoyer un message</button></div>`}</article>`}
+/* emplois */
+function jobCard(j){const mine=myAdminEstabs().some(e=>e.eid===j.eid),sent=reqSent().some(r=>r.type==='candidature'&&r.ref?.job===j.id&&r.statut!=='annulée'),nC=mine?reqAll().filter(r=>r.type==='candidature'&&r.ref?.job===j.id).length:0;
+  return`<article class="rcard"><div class="rhd"><span class="av lg">${ico('brief',22)}</span><div><h3>${esc(j.titre)}${j.demo?' <span class="tag dm">Exemple</span>':''}${j.statut==='fermée'?' <span class="tag gr">Fermée</span>':''}</h3><p class="muted">${esc(j.etab)}${j.cat?' · '+esc(j.cat):''}</p></div></div>
+   <p class="loc">${esc(where(j))}</p><div class="chips">${j.contrat?`<span class="tag">${esc(j.contrat)}</span>`:''}${j.salaire?`<span class="tag gr">${esc(j.salaire)}</span>`:''}${j.limite?`<span class="tag gr">Jusqu’au ${esc(fdate(j.limite))}</span>`:''}</div>
+   ${j.desc?`<p class="desc">${esc(j.desc)}</p>`:''}${j.profil?`<p class="desc"><b>Profil recherché :</b> ${esc(j.profil)}</p>`:''}<p class="muted" style="font-size:12.5px;margin:6px 0 0">Publiée le ${esc(fdate(j.cree))}</p>
+   <div class="act" style="justify-content:flex-start">${mine?`<button class="btn s" data-a="hubGo" data-t="req" data-k="recv">${nC} candidature${nC>1?'s':''}</button><button class="btn s" data-a="hubJobSt" data-i="${j.id}">${j.statut==='fermée'?'Rouvrir':'Fermer l’offre'}</button><button class="btn s d" data-a="hubJobDel" data-i="${j.id}">Supprimer</button>`
+     :j.statut==='fermée'?'':sent?'<span class="tag">Candidature envoyée</span>':`<button class="btn p s" data-a="hubReq" data-ty="candidature" data-to="E:${j.eid}" data-job="${j.id}">Postuler</button>`}</div></article>`}
+function hJobs(){const f=S.hub.jf||{},adm=myAdminEstabs();let L=anList('annu/job/');const q=norm0(f.q||'');
+  L=L.filter(j=>(f.all||j.statut!=='fermée'||myAdminEstabs().some(e=>e.eid===j.eid))&&(!f.prov||j.prov===f.prov)&&(!f.cat||j.cat===f.cat)&&(!q||norm0(JSON.stringify(j)).includes(q))).sort((a,b)=>b.cree.localeCompare(a.cree));
+  return`<div class="hbar"><h2 style="margin:0">Offres d’emploi</h2>${adm.length?`<button class="btn p" data-a="hubJobNew">${ico('plus',18)} Publier une offre</button>`:''}</div>
+   <section class="card filt"><div class="fgrid"><div class="fq"><label for="jq">Rechercher</label><input id="jq" data-jf="q" type="search" value="${esc(f.q||'')}" placeholder="Poste, établissement, ville…"></div>
+    <div><label for="jprov">Province</label><select id="jprov" data-jf="prov"><option value="">Toutes</option>${Object.keys(RDC_ZS).map(p=>`<option${p===f.prov?' selected':''}>${esc(p)}</option>`).join('')}</select></div>
+    <div><label for="jcat">Catégorie</label><select id="jcat" data-jf="cat"><option value="">Toutes</option>${PROCATS0.map(c=>`<option${c===f.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div></div></section>
+   ${!adm.length&&S.pf.roles.pro?`<p class="card note">Pour publier une offre, créez d’abord votre établissement. <button class="lnk" data-a="hubTab" data-t="etab">Créer mon établissement</button></p>`:''}
+   <div id="jRes">${jobRes(L)}</div>`}
+const jobRes=L=>`<p class="muted rc">${L.length} offre${L.length>1?'s':''}</p>${L.length?`<div class="rlist">${L.map(jobCard).join('')}</div>`:'<div class="card empty">Aucune offre pour le moment.</div>'}`;
+function jobDlg(){const adm=myAdminEstabs();if(!adm.length){showHub('etab');return toast('Créez d’abord votre établissement pour publier une offre.')}
+  openD(`<h2>Publier une offre d’emploi</h2><form id="fJob">
+   <label for="jE">Établissement</label><select id="jE">${adm.map(x=>`<option value="${x.eid}">${esc(x.m.nom)}</option>`).join('')}</select>
+   <label for="jT">Intitulé du poste <span class="req">*</span></label><input id="jT" required placeholder="ex. : Infirmier(ère) de garde – maternité">
+   <div class="row"><div><label for="jC">Catégorie</label><select id="jC"><option value="">—</option>${PROCATS0.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><label for="jK">Contrat</label><select id="jK">${CONTRATS.map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+   <div class="row"><div><label for="jS">Rémunération indicative</label><input id="jS" placeholder="ex. : 450 $ / mois"></div><div><label for="jL">Candidatures jusqu’au</label><input id="jL" type="date" min="${today()}"></div></div>
+   <label for="jD">Description du poste <span class="req">*</span></label><textarea id="jD" required rows="3"></textarea>
+   <label for="jP">Profil recherché</label><textarea id="jP" rows="2" placeholder="Diplôme, expérience, langues…"></textarea><div class="err" id="jErr"></div>
+   <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p">Publier</button></div></form>`,true);
+  $('#fJob').onsubmit=async e=>{e.preventDefault();const eid=$('#jE').value,pub=db.peek(anP.etab(eid)),m=db.peek(mP(eid)),id=uid();
+    const j={id,eid,etab:pub?.nomE||m.nom,pays:pub?.pays||'CD',prov:pub?.prov||'',zs:pub?.zs||'',ville:pub?.ville||'',titre:$('#jT').value.trim(),cat:$('#jC').value,contrat:$('#jK').value,salaire:$('#jS').value.trim(),limite:$('#jL').value,desc:$('#jD').value.trim(),profil:$('#jP').value.trim(),par:S.u,cree:now(),maj:now(),statut:'ouverte'};
+    if(!j.titre||!j.desc){$('#jErr').textContent='Intitulé et description obligatoires.';return}
+    await db.doc(anP.job(id)).set(j);closeD();toast(pub?'Offre publiée.':'Offre publiée. Astuce : publiez aussi la vitrine de l’établissement pour indiquer sa localisation.');showHub('jobs')}}
+/* demandes : création */
+function reqDlg(ty,to,job){const isE=to.startsWith('E:'),tid=to.slice(2),tgt=isE?db.peek(anP.etab(tid))||{nomE:db.peek(mP(tid))?.nom}:db.peek(anP.pre(tid)),tn=isE?tgt?.nomE:tgt?.nomAff,J=job&&db.peek(anP.job(job));
+  if(ty==='candidature'&&!(S.pf.roles.pre&&S.pf.pre?.nom)){S.hub.vitNudge=true;showHub('prof');return toast('Complétez d’abord votre profil prestataire : il sera joint à votre candidature.')}
+  const d=tgt?.dispo||{},modes=[d.cons&&'Au cabinet',d.dom&&'À domicile',d.tele&&'Téléconsultation'].filter(Boolean),adm=myAdminEstabs();
+  openD(`<h2>${{rdv:'Demander un rendez-vous',contact:'Envoyer un message',candidature:'Postuler',poste:'Proposer un poste'}[ty]}</h2><p class="muted" style="margin-top:0">${ty==='candidature'?esc(J?.titre||'')+' · ':''}${esc(tn||'')}</p><form id="fReq">
+   ${ty==='rdv'?`<label for="rPour">Pour qui ?</label><input id="rPour" value="${esc(myName())}">
+     <label for="rM">Motif de la consultation <span class="req">*</span></label><input id="rM" required placeholder="ex. : consultation prénatale, fièvre persistante…">
+     <div class="row"><div><label for="rD">Date souhaitée <span class="req">*</span></label><input id="rD" type="date" min="${today()}" required></div><div><label for="rC">Moment</label><select id="rC"><option>Indifférent</option><option>Matin</option><option>Après-midi</option><option>Soir</option></select></div></div>
+     ${modes.length>1?`<label for="rMo">Type de rendez-vous</label><select id="rMo">${modes.map(m=>`<option>${m}</option>`).join('')}</select>`:''}`:''}
+   ${ty==='contact'?`<label for="rO">Objet <span class="req">*</span></label><input id="rO" required>`:''}
+   ${ty==='poste'?`<label for="rE">Établissement</label><select id="rE">${adm.map(x=>`<option value="${x.eid}">${esc(x.m.nom)}</option>`).join('')}</select><label for="rO">Poste proposé <span class="req">*</span></label><input id="rO" required placeholder="ex. : médecin de garde le week-end">`:''}
+   ${ty==='candidature'?`<div class="pfnote">Votre profil prestataire sera joint : ${esc([S.pf.pre.cat,S.pf.pre.spec,S.pf.pre.exp&&S.pf.pre.exp+' ans d’expérience',S.pf.pre.dipl].filter(Boolean).join(' · ')||'à compléter')}.</div>`:''}
+   <label for="rT">Téléphone pour vous joindre${ty==='rdv'?' <span class="req">*</span>':''}</label><input id="rT" type="tel" inputmode="tel" value="${esc(myTel())}" ${ty==='rdv'?'required':''}>
+   <label for="rX">${ty==='candidature'?'Message de motivation <span class="req">*</span>':ty==='rdv'?'Précisions (facultatif)':'Message <span class="req">*</span>'}</label><textarea id="rX" rows="3" ${ty==='rdv'?'':'required'}></textarea><div class="err" id="rErr"></div>
+   <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p">Envoyer</button></div></form>`,true);
+  $('#fReq').onsubmit=async e=>{e.preventDefault();const v=id=>$('#'+id)?.value.trim()||'',txt=v('rX'),id=uid();
+    if(ty==='rdv'&&(!v('rM')||!v('rD')||!v('rT')))return $('#rErr').textContent='Motif, date et téléphone sont obligatoires.';
+    if(ty!=='rdv'&&!txt)return $('#rErr').textContent='Écrivez votre message.';
+    const pre=S.pf.pre||{},r={id,type:ty,de:S.u,deNom:myName(),deTel:v('rT'),a:to,aNom:tn||'',cree:now(),statut:'envoyée',demo:!!tgt?.demo,
+      objet:ty==='rdv'?v('rM'):ty==='candidature'?'Candidature : '+(J?.titre||''):ty==='poste'?v('rO'):v('rO'),
+      rdv:ty==='rdv'?{pour:v('rPour'),date:v('rD'),moment:v('rC'),mode:v('rMo')||modes[0]||''}:null,
+      ref:{job:job||null,etab:ty==='poste'?v('rE'):isE?tid:null,etabNom:ty==='poste'?db.peek(mP(v('rE')))?.nom:null},
+      profil:ty==='candidature'?{cat:pre.cat,spec:pre.spec,exp:pre.exp,dipl:pre.dipl,ordre:pre.ordre,lang:pre.lang,email:pre.email,prov:pre.prov,zs:pre.zs}:null,
+      msgs:txt?[{par:S.u,nom:myName(),at:now(),txt}]:[],vu:{[S.u]:''}};
+    await reqWrite(r);r.vu[S.u]=r.maj;await db.doc(anP.req(id)).set(r);closeD();toast('Demande envoyée : suivez-la dans l’onglet Demandes.');renderHub();
+    if(r.demo)setTimeout(async()=>{const x=db.peek(anP.req(id));if(!x||x.statut!=='envoyée')return;x.statut=ty==='contact'?'envoyée':'acceptée';
+      x.msgs.push({par:'demo',nom:tn,at:now(),txt:ty==='rdv'?`Bonjour, votre rendez-vous du ${fdate(r.rdv.date)} est confirmé. (Réponse automatique d’exemple)`:ty==='candidature'?'Merci pour votre candidature, nous vous contacterons pour un entretien. (Réponse automatique d’exemple)':'Merci, nous avons bien reçu votre message. (Réponse automatique d’exemple)'});
+      if(ty==='rdv')x.rdv.conf=r.rdv.date;await reqWrite(x);if(S.inHub)renderHub()},2500)}}
+/* demandes : liste et réponses */
+function hReq(){const H=S.hub,recv=reqRecv(),sent=reqSent(),L=H.rq==='sent'?sent:recv,nr=recv.filter(reqNew).length,ns=sent.filter(r=>r.vu?.[S.u]&&r.maj>r.vu[S.u]).length;
+  return`<div class="seg"><button data-a="hubRq" data-k="recv" aria-selected="${H.rq!=='sent'}">Reçues (${recv.length})${nr?` <span class="cnt">${nr}</span>`:''}</button><button data-a="hubRq" data-k="sent" aria-selected="${H.rq==='sent'}">Envoyées (${sent.length})${ns?` <span class="cnt">${ns}</span>`:''}</button></div>
+  ${L.length?`<div class="rlist">${L.map(reqCard).join('')}</div>`:`<div class="card empty">${H.rq==='sent'?'Vous n’avez encore envoyé aucune demande. <button class="lnk" data-a="hubGo" data-t="annu" data-k="etab">Parcourir l’annuaire</button>':'Aucune demande reçue pour le moment.'}</div>`}`}
+function reqCard(r){const recv=r.de!==S.u,open=S.hub.open===r.id,nw=recv?reqNew(r):r.vu?.[S.u]&&r.maj>r.vu[S.u],last=r.msgs?.[r.msgs.length-1],forE=r.a.startsWith('E:');
+  const who=recv?`De <b>${esc(r.deNom)}</b>${forE?` · pour ${esc(r.aNom)}`:''}`:`À <b>${esc(r.aNom)}</b>`;
+  return`<article class="rcard rq${nw?' nw':''}"><button class="rqh" data-a="hubOpenReq" data-i="${r.id}" aria-expanded="${open}"><span class="av">${ico({rdv:'cal',contact:'mail',candidature:'brief',poste:'team'}[r.type],20)}</span>
+    <span class="rqt"><b>${RTYPE[r.type]} · ${esc(r.objet||'')}</b><small>${who} · ${esc(fwhen(r.maj))}</small>${!open&&last?`<small class="snip">${esc(last.nom)} : ${esc(last.txt)}</small>`:''}</span>${stTag(r.statut)}</button>
+   ${open?`<div class="rqb">${r.rdv?`<p><b>Rendez-vous${r.rdv.mode?' '+esc(r.rdv.mode.toLowerCase()):''}</b> pour ${esc(r.rdv.pour||r.deNom)} · souhaité le ${esc(fdate(r.rdv.date))} (${esc(r.rdv.moment||'indifférent')})${r.rdv.conf?`<br><b style="color:var(--pri)">Confirmé pour le ${esc(fdate(r.rdv.conf))}${r.rdv.heure?' à '+esc(r.rdv.heure):''}</b>`:''}</p>`:''}
+     ${r.profil?`<p class="pfnote">Profil joint : ${esc([r.profil.cat,r.profil.spec,r.profil.exp&&r.profil.exp+' ans d’expérience',r.profil.dipl,r.profil.ordre&&'Ordre n° '+r.profil.ordre,r.profil.lang].filter(Boolean).join(' · '))}</p>`:''}
+     ${r.ref?.etabNom?`<p class="muted">Établissement : ${esc(r.ref.etabNom)}</p>`:''}${recv&&r.deTel?`<p>Téléphone : <a href="tel:${esc(r.deTel.replace(/\s/g,''))}">${esc(r.deTel)}</a>${waLink(r.deTel)?` · <a href="${waLink(r.deTel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</p>`:''}
+     <div class="thread">${(r.msgs||[]).map(m=>`<div class="msg${m.par===S.u?' me':''}"><small>${esc(m.nom)} · ${esc(fwhen(m.at))}</small>${esc(m.txt)}</div>`).join('')||'<p class="muted">Aucun message.</p>'}</div>
+     ${r.statut!=='annulée'?`<form class="fRep" data-i="${r.id}"><label for="rep_${r.id}">Répondre</label><div style="display:flex;gap:8px"><textarea id="rep_${r.id}" rows="2" style="min-height:44px" placeholder="Votre message…"></textarea><button class="btn">Envoyer</button></div></form>`:''}
+     <div class="act" style="justify-content:flex-start">${recv&&r.statut==='envoyée'?`<button class="btn p s" data-a="hubAcc" data-i="${r.id}">${r.type==='rdv'?'Confirmer le rendez-vous':'Accepter'}</button><button class="btn s d" data-a="hubRef" data-i="${r.id}">Refuser</button>`:''}
+      ${recv&&r.type==='candidature'&&forE&&db.peek(mP(r.a.slice(2)))?.members?.[S.u]?.admin&&!db.peek(mP(r.a.slice(2)))?.members?.[r.de]?`<button class="btn s" data-a="hubInvite" data-i="${r.id}">${ico('plus',16)} Inviter dans l’établissement</button>`:''}
+      ${!recv&&r.statut==='envoyée'?`<button class="btn s d" data-a="hubCancel" data-i="${r.id}">Annuler la demande</button>`:''}</div></div>`:''}</article>`}
+function accDlg(r){const rdv=r.type==='rdv';
+  openD(`<h2>${rdv?'Confirmer le rendez-vous':'Accepter'}</h2><p class="muted" style="margin-top:0">${esc(r.deNom)} · ${esc(r.objet)}</p><form id="fAcc">
+   ${rdv?`<div class="row"><div><label for="aD">Date</label><input id="aD" type="date" value="${esc(r.rdv.date)}" min="${today()}" required></div><div><label for="aH">Heure</label><input id="aH" type="time" value="09:00"></div></div>`:''}
+   <label for="aX">Message ${rdv?'(lieu, documents à apporter…)':''}</label><textarea id="aX" rows="3">${rdv?'Votre rendez-vous est confirmé. Merci de vous présenter 15 minutes en avance.':''}</textarea>
+   <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p">Confirmer</button></div></form>`);
+  $('#fAcc').onsubmit=async e=>{e.preventDefault();const x=db.peek(anP.req(r.id));x.statut='acceptée';if(rdv){x.rdv.conf=$('#aD').value;x.rdv.heure=$('#aH').value}
+    const t=$('#aX').value.trim();if(t)x.msgs.push({par:S.u,nom:myReplyName(x),at:now(),txt:t});await reqWrite(x);await reqSeen(x);closeD();toast(rdv?'Rendez-vous confirmé.':'Demande acceptée.');renderHub()}}
+const myReplyName=r=>r.a.startsWith('E:')&&r.de!==S.u?`${r.aNom} (${myName()})`:myName();
+async function hubInvite(r){const eid=r.a.slice(2);await openEstab(eid);if(!isAdmin())return;S.tab='admin';S.view={n:'home'};render();
+  setTimeout(()=>{const u=$('#iU'),n=$('#iN');if(u){u.value=r.de;n.value=r.deNom;u.scrollIntoView({block:'center'});const c=r.profil?.cat||'';if(/médecin|chirurg|gynéc|pédiatre|anesthés|radiolog|dentiste/i.test(c))$('#iM').checked=true;toast('Cochez les départements puis créez l’invitation : son code sera à transmettre à '+r.deNom+'.')}},60)}
+/* mon profil + vitrine */
+function hProf(){const R=S.pf.roles;
+  return`<section class="card" id="pfCard">${pfCard()}</section>${R.pre?`<section class="card" id="vitCard" style="margin-top:14px">${vitCard()}</section>`:`<p class="card note" style="margin-top:14px">Professionnel(le) de santé ? Cochez « Prestataire » ci-dessus pour publier votre vitrine dans l’annuaire et recevoir des demandes.</p>`}`}
+function vitInit(){const p=db.peek(anP.pre(S.u));if(!S.vit)S.vit=p?{...p,dispo:{...(p.dispo||{})}}:{pub:false,dispo:{cons:true},showTel:true,showMail:false,bio:'',tarif:'',horaires:''}}
+function vitCard(){vitInit();const V=S.vit,pre=S.pf.pre||{};
+  return`<h2>Ma vitrine professionnelle</h2><p class="muted" style="margin-top:0">Ce que les patients et les établissements verront dans l’annuaire. Votre nom, votre catégorie et votre lieu d’exercice viennent du profil prestataire${pre.nom?'':' (encore vide)'}. Votre date de naissance et vos pièces d’identité ne sont jamais publiées.</p>
+   <label class="chk sw"><input type="checkbox" id="vPub" data-vit="pub" ${V.pub?'checked':''}> <b>Publier ma vitrine dans l’annuaire</b></label>
+   <label for="vBio">Présentation</label><textarea id="vBio" data-vit="bio" rows="3" placeholder="Votre parcours, vos domaines de compétence, votre approche…">${esc(V.bio||'')}</textarea>
+   <label>Je propose</label><div class="chips">${DISPO.map(([k,l])=>`<label class="chk fchk"><input type="checkbox" data-vitd="${k}" ${V.dispo?.[k]?'checked':''}> ${l}</label>`).join('')}</div>
+   <div class="row"><div><label for="vTar">Tarif indicatif d’une consultation ($)</label><input id="vTar" data-vit="tarif" inputmode="decimal" value="${esc(V.tarif||'')}"></div><div><label for="vHor">Disponibilités</label><input id="vHor" data-vit="horaires" value="${esc(V.horaires||'')}" placeholder="ex. : lun–ven 8 h–16 h"></div></div>
+   <label class="chk"><input type="checkbox" data-vit="showTel" ${V.showTel?'checked':''}> Afficher mon téléphone${pre.tel?` (${esc(pre.tel)})`:' (à renseigner dans le profil)'}</label>
+   <label class="chk"><input type="checkbox" data-vit="showMail" ${V.showMail?'checked':''}> Afficher mon e-mail${pre.email?` (${esc(pre.email)})`:''}</label>
+   <div class="act" style="justify-content:flex-start;align-items:center"><button class="btn p" data-a="vitSave">Enregistrer ma vitrine</button>${db.peek(anP.pre(S.u))?.pub?`<button class="btn s" data-a="hubGo" data-t="annu" data-k="pre">Voir dans l’annuaire</button>`:''}</div>`}
+async function vitSave(quiet){vitInit();const V=S.vit,pre=pfClean(S.pf.pre);if(V.pub&&!(S.pfSaved?.roles?.pre&&pre.nom&&pre.postnom)){toast('Enregistrez d’abord votre profil prestataire (nom et post-nom au minimum).');$('#pfCard').scrollIntoView({behavior:'smooth'});return}
+  if(V.pub&&!pre.cat)return toast('Choisissez votre catégorie professionnelle dans le profil prestataire, puis enregistrez-le.');
+  const card={u:S.u,pub:!!V.pub,nomAff:[pre.prenom,pre.nom,pre.postnom].filter(Boolean).join(' '),cat:pre.cat||'',spec:pre.spec||'',exp:pre.exp||'',lang:pre.lang||'',dipl:pre.dipl||'',pays:pre.pays||'',prov:pre.prov||'',zs:pre.zs||'',etabE:pre.etabE||'',
+    bio:(V.bio||'').trim(),dispo:V.dispo||{},tarif:(V.tarif||'').trim(),horaires:(V.horaires||'').trim(),showTel:!!V.showTel,showMail:!!V.showMail,tel:V.showTel?pre.tel||'':'',email:V.showMail?pre.email||'':'',maj:now()};
+  await db.doc(anP.pre(S.u)).set(card);S.vit=null;if(quiet)return;toast(card.pub?'Vitrine publiée dans l’annuaire.':'Vitrine enregistrée (non publiée).');renderHub()}
+/* établissements */
+function hEtab(){const E=myEstabs(),inv=metas().filter(x=>x.m.invites?.[S.u]),pro=S.pf.roles.pro?S.pf.pro||{}:{};
+  return`${E.length?`<h2 class="hsec" style="margin-top:0">Mes établissements</h2><div class="rlist">${E.map(x=>{const me=x.m.members[S.u],pub=db.peek(anP.etab(x.eid)),nj=anList('annu/job/').filter(j=>j.eid===x.eid&&j.statut!=='fermée').length;
+    return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.m.nom))}</span><div><h3>${esc(x.m.nom)}</h3><p class="muted">${me.admin?'Administrateur':'Membre du personnel'} · ${Object.keys(x.m.members).length} membre(s)</p></div></div>
+     <div class="chips">${pub?'<span class="tag">Visible dans l’annuaire</span>':'<span class="tag gr">Pas encore dans l’annuaire</span>'}${nj?`<span class="tag gr">${nj} offre(s) d’emploi</span>`:''}</div>
+     <div class="act" style="justify-content:flex-start"><button class="btn p s" data-a="hubOpen" data-e="${x.eid}">Ouvrir</button>${me.admin?`<button class="btn s" data-a="hubVit" data-e="${x.eid}">${pub?'Gérer la vitrine':'Publier la vitrine'}</button><button class="btn s" data-a="hubJobNew">Publier une offre</button>`:''}</div></article>`}).join('')}</div>`:''}
+  ${inv.length?`<p class="card note" style="margin-top:14px">Vous avez ${inv.length} invitation(s) en attente : <button class="lnk" data-a="hubTab" data-t="home">la ou les accepter</button>.</p>`:''}
+  <section class="card" style="margin-top:14px"><h2>${E.length?'Créer un autre établissement':'Créer mon établissement'}</h2><p class="muted" style="margin-top:0">Vous en deviendrez l’administrateur : dossiers patients, facturation, personnel et vitrine publique.${pro.nomE?' Les renseignements de votre profil propriétaire seront repris dans la fiche.':''}</p>
+   <form id="fEst"><label for="en">Nom de l’établissement <span class="req">*</span></label><input id="en" value="${esc(E.some(x=>x.m.nom===pro.nomE)?'':pro.nomE||'')}" placeholder="Ex. : Hôpital Saint-Luc de Lubumbashi" required>
+    <label class="chk"><input type="checkbox" id="edemo"> Ajouter 3 patients de démonstration</label><div class="err" id="eerr"></div><button class="btn p">Créer l’établissement</button></form></section>`}
+async function hubVit(eid){await openEstab(eid);S.tab='admin';S.view={n:'home'};render();setTimeout(()=>$('#vitE')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}
+/* vitrine d'établissement (onglet Administration) */
+function vitEtabCard(){const V=S.B.vitrine||{},e=S.B.etab,pub=db.peek(anP.etab(S.eid));
+  return`<section class="card" style="margin-top:14px" id="vitE"><h2>Vitrine dans l’annuaire SB4LMedical</h2>
+   ${e?.nomE?`<p class="muted" style="margin-top:0">Les patients et les professionnels trouvent l’établissement par province, zone de santé et type, puis demandent un rendez-vous ou postulent à vos offres. Seuls ces renseignements sont publiés : nom, type, autorité, localisation, contacts choisis, lits, services et texte ci-dessous.</p>
+    <label class="chk sw"><input type="checkbox" id="veP" ${V.pub??!!pub?'checked':''}> <b>Publier l’établissement dans l’annuaire</b></label>
+    <label for="veD">Présentation</label><textarea id="veD" rows="3" placeholder="Spécialités, équipements, ce qui vous distingue…">${esc(V.desc||'')}</textarea>
+    <div class="row"><div><label for="veH">Horaires</label><input id="veH" value="${esc(V.horaires||'')}" placeholder="ex. : 7 j/7, 24 h/24"></div></div>
+    <label class="chk"><input type="checkbox" id="veU" ${V.urg?'checked':''}> Urgences 24 h/24</label><label class="chk"><input type="checkbox" id="veR" ${V.rdv??true?'checked':''}> Accepter les demandes de rendez-vous</label><label class="chk"><input type="checkbox" id="veT" ${V.showTel??true?'checked':''}> Afficher le téléphone et l’e-mail de la fiche</label>
+    <div class="act" style="justify-content:flex-start;align-items:center"><button class="btn p" data-a="vitESave">Enregistrer la vitrine</button>${pub?'<span class="tag">Visible dans l’annuaire</span>':''}</div>`
+   :'<p class="muted" style="margin:0">Complétez et enregistrez d’abord la fiche de l’établissement ci-dessus : la vitrine publique est construite à partir d’elle.</p>'}</section>`}
+async function vitESave(){const e=S.B.etab;if(!e?.nomE)return toast('Enregistrez d’abord la fiche de l’établissement.');
+  const V={pub:$('#veP').checked,desc:$('#veD').value.trim(),horaires:$('#veH').value.trim(),urg:$('#veU').checked,rdv:$('#veR').checked,showTel:$('#veT').checked};
+  if(V.pub&&!e.prov&&e.pays==='CD')return toast('Indiquez la province (et si possible la zone de santé) dans la fiche, pour qu’on vous trouve.');
+  await mutate(B=>{B.vitrine=V});await vitEPush();toast(V.pub?'Établissement publié dans l’annuaire.':'Établissement retiré de l’annuaire.')}
+async function vitEPush(){const V=S.B.vitrine,e=S.B.etab;if(!V||!e)return;if(!V.pub){await db.doc(anP.etab(S.eid)).delete();return}
+  await db.doc(anP.etab(S.eid)).set({eid:S.eid,nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
+    tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,maj:now()})}
+/* exemples fictifs pour essayer l'Espace */
+async function hubDemo(){const t=now(),E=[
+  {eid:'demo-e1',nomE:'Clinique La Colombe (exemple)',sigle:'CLC',typeE:'Clinique',aut:'Privé',pays:'CD',prov:'Kinshasa',zs:'Gombe',ville:'Kinshasa',adr:'Avenue de l’Équateur 12',lits:'40',services:'Maternité, pédiatrie, laboratoire, échographie',tel:'+243 81 000 0001',desc:'Clinique familiale orientée mère et enfant.',horaires:'7 j/7, 24 h/24',urg:true,rdv:true},
+  {eid:'demo-e2',nomE:'Centre de santé Tumaini (exemple)',typeE:'Centre de santé',aut:'Confessionnel',pays:'CD',prov:'Nord-Kivu',zs:'Goma',ville:'Goma',lits:'12',services:'Consultations, vaccination, CPN, petite chirurgie',tel:'+243 99 000 0002',desc:'Soins de santé primaires au cœur du quartier.',horaires:'lun–sam 7 h–19 h',urg:false,rdv:true},
+  {eid:'demo-e3',nomE:'Hôpital général de référence de Kampemba (exemple)',typeE:'Hôpital général de référence',aut:'Public',pays:'CD',prov:'Haut-Katanga',zs:'Kampemba',ville:'Lubumbashi',lits:'180',services:'Médecine interne, chirurgie, gynéco-obstétrique, pédiatrie, imagerie',tel:'+243 97 000 0003',horaires:'24 h/24',urg:true,rdv:true}];
+  const P=[{u:'demo-p1',nomAff:'Aimée Kabeya Ntumba (exemple)',cat:'Gynécologue-obstétricien',spec:'Grossesses à risque',exp:'12',lang:'français, lingala, tshiluba',prov:'Kinshasa',zs:'Gombe',etabE:'Clinique La Colombe',bio:'Suivi de grossesse, échographie obstétricale, planning familial.',dispo:{cons:true,tele:true},tarif:'20',horaires:'lun–ven 9 h–15 h'},
+    {u:'demo-p2',nomAff:'Patrick Mbuyi Kalala (exemple)',cat:'Infirmier(ère) gradué(e) – A1',spec:'Soins à domicile',exp:'6',lang:'français, swahili',prov:'Haut-Katanga',zs:'Kampemba',bio:'Pansements, injections, suivi des malades chroniques à domicile.',dispo:{dom:true,emploi:true,garde:true},tarif:'8'},
+    {u:'demo-p3',nomAff:'Grâce Amani Bahati (exemple)',cat:'Sage-femme',exp:'9',lang:'français, swahili, kinyarwanda',prov:'Nord-Kivu',zs:'Goma',bio:'Accouchements, consultations prénatales et postnatales.',dispo:{cons:true,emploi:true}},
+    {u:'demo-p4',nomAff:'Jean-Marie Lukusa Ilunga (exemple)',cat:'Technicien(ne) de laboratoire (laborantin)',spec:'Hématologie et parasitologie',exp:'4',lang:'français, lingala',prov:'Kinshasa',zs:'Limete',dispo:{emploi:true,garde:true}}];
+  const J=[{id:'demo-j1',eid:'demo-e1',etab:'Clinique La Colombe (exemple)',pays:'CD',prov:'Kinshasa',zs:'Gombe',ville:'Kinshasa',titre:'Infirmier(ère) de garde – maternité',cat:'Infirmier(ère) accoucheur(se)',contrat:'CDD',salaire:'400 $ / mois',desc:'Gardes de nuit en maternité, 3 nuits par semaine.',profil:'A1 ou A2, 2 ans d’expérience en salle d’accouchement.'},
+    {id:'demo-j2',eid:'demo-e3',etab:'Hôpital général de référence de Kampemba (exemple)',pays:'CD',prov:'Haut-Katanga',zs:'Kampemba',ville:'Lubumbashi',titre:'Technicien(ne) de laboratoire',cat:'Technicien(ne) de laboratoire (laborantin)',contrat:'CDI',desc:'Analyses de routine, gestion des réactifs, contrôle qualité.',profil:'Diplôme de technicien de laboratoire, maîtrise de la microscopie.'}];
+  for(const e of E)await db.doc(anP.etab(e.eid)).set({...e,demo:true,maj:t});for(const p of P)await db.doc(anP.pre(p.u)).set({...p,pub:true,demo:true,maj:t});for(const j of J)await db.doc(anP.job(j.id)).set({...j,par:'demo',cree:t,maj:t,statut:'ouverte',demo:true});
+  toast('Exemples ajoutés : ils sont marqués « Exemple ».');renderHub()}
+async function hubDemoOff(){for(const k of db.keys())if(k.startsWith('annu/')&&db.peek(k)?.demo)await db.doc(k).delete();toast('Exemples retirés.');renderHub()}
+/* actions de l'Espace */
+async function hubAct(a,b){const H=S.hub,i=b.dataset.i,R=i&&db.peek(anP.req(i));
+  if(a==='hub')return showHub('home');
+  if(a==='hubTab'){H.t=b.dataset.t;H.open=null;try{ss?.setItem(SESS+':med-hub',H.t)}catch(e){}renderHub();scrollTo(0,0);return}
+  if(a==='hubGo'){H.t=b.dataset.t;const k=b.dataset.k;if(H.t==='annu'){H.an=k||H.an;H.f={};if(b.dataset.emploi)H.f.d_emploi=true}if(H.t==='req'&&k)H.rq=k;try{ss?.setItem(SESS+':med-hub',H.t)}catch(e){}renderHub();scrollTo(0,0);if(k==='vit')setTimeout(()=>$('#vitCard')?.scrollIntoView({behavior:'smooth'}),50);return}
+  if(a==='hubRole'){const r=b.dataset.r;S.pf.roles[r]=true;pfDirty();H.t='prof';renderHub();setTimeout(()=>$('#pfsec_'+r)?.scrollIntoView({behavior:'smooth',block:'start'}),60);toast('Complétez votre profil puis enregistrez-le.');return}
+  if(a==='hubOpen')return openEstab(b.dataset.e);
+  if(a==='hubAn'){H.an=b.dataset.k;H.f={};renderHub();return}
+  if(a==='hubReset'){H.f={};renderHub();return}
+  if(a==='hubRq'){H.rq=b.dataset.k;H.open=null;renderHub();return}
+  if(a==='hubReq')return reqDlg(b.dataset.ty,b.dataset.to,b.dataset.job);
+  if(a==='hubJobNew')return jobDlg();
+  if(a==='hubJobSt'){const j=db.peek(anP.job(i));j.statut=j.statut==='fermée'?'ouverte':'fermée';j.maj=now();await db.doc(anP.job(i)).set(j);H.keepY=true;renderHub();return}
+  if(a==='hubJobDel'){if(await ask('Supprimer l’offre','Supprimer définitivement cette offre d’emploi ?')){await db.doc(anP.job(i)).delete();H.keepY=true;renderHub()}return}
+  if(a==='hubOpenReq'){H.open=H.open===i?null:i;if(H.open&&R)await reqSeen(R);H.keepY=true;renderHub();return}
+  if(a==='hubAcc')return accDlg(R);
+  if(a==='hubRef'){if(!await ask('Refuser la demande',`Refuser la demande de ${R.deNom} ?`))return;const x=db.peek(anP.req(i));x.statut='refusée';x.msgs.push({par:S.u,nom:myReplyName(x),at:now(),txt:'Demande refusée.'});await reqWrite(x);await reqSeen(x);H.keepY=true;renderHub();return}
+  if(a==='hubCancel'){if(!await ask('Annuler la demande','Annuler cette demande ?'))return;const x=db.peek(anP.req(i));x.statut='annulée';await reqWrite(x);await reqSeen(x);H.keepY=true;renderHub();return}
+  if(a==='hubInvite')return hubInvite(R);
+  if(a==='hubVit')return hubVit(b.dataset.e);
+  if(a==='hubDemo')return hubDemo();
+  if(a==='hubDemoOff')return hubDemoOff();
+  if(a==='vitSave')return vitSave()}
+document.addEventListener('input',e=>{const t=e.target;if(!S.inHub)return;
+  if(t.dataset.hf==='q'){S.hub.f.q=t.value;$('#hRes').innerHTML=annuRes();return}
+  if(t.dataset.jf==='q'){S.hub.jf={...(S.hub.jf||{}),q:t.value};S.hub.focus='jq';renderHub();return}
+  if(t.dataset.vit&&t.type!=='checkbox'){vitInit();S.vit[t.dataset.vit]=t.value}});
+document.addEventListener('change',e=>{const t=e.target;if(!S.inHub)return;
+  if(t.dataset.hf&&t.dataset.hf!=='q'){const k=t.dataset.hf;S.hub.f[k]=t.type==='checkbox'?t.checked:t.value;if(k==='prov')S.hub.f.zs='';H_keep();return}
+  if(t.dataset.jf&&t.dataset.jf!=='q'){S.hub.jf={...(S.hub.jf||{}),[t.dataset.jf]:t.value};H_keep();return}
+  if(t.dataset.vit&&t.type==='checkbox'){vitInit();S.vit[t.dataset.vit]=t.checked;return}
+  if(t.dataset.vitd){vitInit();S.vit.dispo={...(S.vit.dispo||{}),[t.dataset.vitd]:t.checked}}});
+const H_keep=()=>{S.hub.keepY=true;renderHub()};
+document.addEventListener('submit',async e=>{const f=e.target;if(!S.inHub)return;
+  if(f.classList.contains('fJoin')){e.preventDefault();const eid=f.dataset.e;try{await join(eid,$('#jc_'+eid).value.trim())}catch(x){$('#jerr_'+eid).textContent=typeof x==='string'?x:'Code incorrect.'}return}
+  if(f.id==='fEst'){e.preventDefault();const nom=$('#en').value.trim();if(!nom)return;try{await createEstab(nom,$('#edemo').checked)}catch(x){$('#eerr').textContent=errMsg(x)}return}
+  if(f.classList.contains('fRep')){e.preventDefault();const i=f.dataset.i,ta=$('#rep_'+i),t=ta.value.trim();if(!t)return;const x=db.peek(anP.req(i));x.msgs=[...(x.msgs||[]),{par:S.u,nom:myReplyName(x),at:now(),txt:t}];await reqWrite(x);await reqSeen(x);S.hub.keepY=true;renderHub()}});
 function vCompte(){const mm=S.meta.members[S.u]||{},ests=metas().filter(x=>x.m.members?.[S.u]);
   return`<div class="cols"><section class="card"><h2>Mon compte SB4L</h2>
    <p><b>${esc(nameOf(S.u))}</b><br><span class="muted">Nom d'utilisateur : ${esc(S.u)}</span></p>
@@ -613,6 +1048,7 @@ function vCompte(){const mm=S.meta.members[S.u]||{},ests=metas().filter(x=>x.m.m
    <p class="muted">Départements : ${(mm.depts||[]).map(k=>esc(DEPTS[k]?.s||k)).join(', ')||'aucun'}</p>
    ${ests.length>1?`<p class="muted">Établissements sur ce navigateur : ${ests.map(x=>esc(x.m.nom)).join(', ')}</p>`:''}</section>
    <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L.</p><form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password"><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password"><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:12px">Changer le mot de passe</button></form></section></div>
+  <section class="card" id="pfCard" style="margin-top:14px">${S.pf?pfCard():(pfLoad(),'<p class="muted">Chargement des profils…</p>')}</section>
   <section class="card" style="margin-top:14px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
    <p class="muted">Vous pouvez quitter seulement cet établissement, ou supprimer définitivement votre compte SB4L de ce navigateur, avec ses données SB4LMoney et SB4LFamily. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité.</p>
    <button class="btn d" data-a="delacct">Supprimer mon compte…</button></section>`}
@@ -842,6 +1278,8 @@ async function clotAdmD(){const d=D(),r=reste(d);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeD();
   if(a==='logout'){sessEnd();return location.reload()}
+  if(a.startsWith('hub')||a==='vitSave')return hubAct(a,b);
+  if(a==='vitESave')return vitESave();
   if(a==='tab'){S.tab=b.dataset.t;S.view={n:'home'};render();return}
   if(a==='newpat')return patForm();
   if(a==='pat')return patView(b.dataset.pid);
@@ -864,14 +1302,23 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='delline'){if((payState(D())[b.dataset.id]||'due')!=='due')return toast('Cette ligne a déjà été encaissée : elle ne peut plus être modifiée.');if(!await ask('Retirer cette ligne de la facture ?','Elle disparaîtra de la facture du patient.'))return;mutate(B=>{const x=B.dossiers[S.view.did];x.lignes=x.lignes.filter(l=>l.id!==b.dataset.id);for(const y of x.demandes)if(y.ligne===b.dataset.id&&y.statut==='facturé'){y.statut='demandé';delete y.ligne}});return}
   if(a==='delinv'){mutMeta(m=>{delete m.invites[b.dataset.u]});return}
   if(a==='delacct')return delAcctDlg();
+  if(a==='pfSave')return pfSave();
+  if(a==='pfGps')return pfGps(b.dataset.s);
+  if(a==='pfView')return staffDlg(b.dataset.u);
+  if(a==='efSave')return efSave();
+  if(a==='efFromMe'){S.ef={...S.ef,...pfClean(S.pf.pro)};S.efDirty=true;pfRefresh('etab');return toast('Renseignements repris de votre profil propriétaire : vérifiez puis enregistrez.')}
+  if(a==='catAdd'){const v=$('#catN').value;return catAdd(v)}
+  if(a==='catAddPf')return catAdd(pfData(b.dataset.s).cat).then(()=>{const d=pfData(b.dataset.s);d._catAutre=false;pfRefresh(b.dataset.s)});
+  if(a==='catDel'){const L=proCats(),c=L[+b.dataset.i];if(c&&await ask('Retirer la catégorie',`Retirer « ${c} » de la liste ? Les profils qui l’utilisent la gardent.`,'Retirer'))await mutate(B=>{B.proCats=(B.proCats||PROCATS0).filter(x=>x!==c)});return}
+  if(a==='catReset'){if(await ask('Rétablir la liste','Remplacer la liste actuelle par les catégories par défaut ?','Rétablir'))await mutate(B=>{delete B.proCats});return}
   if(a==='tarX')return tarifExport();
   if(a==='tarI')return $('#tarF').click();
   if(a==='delmem'){if(!await ask(`Retirer ${nameOf(b.dataset.u)} de l'établissement ?`,'Cette personne n’aura plus accès aux dossiers.'))return;mutMeta(m=>{delete m.members[b.dataset.u]});return}
   if(a==='bak'){exportBackup().then(()=>toast('Sauvegarde téléchargée.'),x=>toast(x?.code==='declined'?'Téléchargement annulé.':'La sauvegarde n’a pas pu être créée.'));return}
 });
-const NOD=new Set(['qP','tQ','tDep','hDep']);
+const NOD=new Set(['qP','tQ','tDep','hDep','catN']);
 const dk=id=>(S.view.n==='dos'?S.view.did:'-')+'|'+S.dept+'|'+id;
-function keepDraft(t){if(!t.id||NOD.has(t.id)||t.dataset.cat||t.dataset.mu||!t.closest('#vApp main'))return;S.drafts[dk(t.id)]=t.type==='checkbox'?t.checked:t.value;draftsSave()}
+function keepDraft(t){if(!t.id||NOD.has(t.id)||t.dataset.pf||t.dataset.pfr||t.dataset.cat||t.dataset.mu||!t.closest('#vApp main'))return;S.drafts[dk(t.id)]=t.type==='checkbox'?t.checked:t.value;draftsSave()}
 function restoreDrafts(){const pre=dk('');for(const[k,v]of Object.entries(S.drafts)){if(!k.startsWith(pre))continue;const el=document.getElementById(k.slice(pre.length));if(!el||!el.closest('#vApp main'))continue;if(el.type==='checkbox')el.checked=v;else el.value=v}}
 function askOpt(title,text,yes,no){return new Promise(res=>{openD(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="act"><button class="btn" id="aY">${esc(yes)}</button><button class="btn p" id="aN">${esc(no)}</button></div>`);$('#aN').focus();$('#aN').onclick=()=>{closeD();res(false)};$('#aY').onclick=()=>{closeD();res(true)}})}
 function syncBars(){const h=$('#vApp header.top');if(!h)return;const y=scrollY;
@@ -884,10 +1331,10 @@ function syncBars(){const h=$('#vApp header.top');if(!h)return;const y=scrollY;
 let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;syncBars()})},{passive:true});
 addEventListener('resize',()=>syncBars());
 document.addEventListener('transitionend',e=>{if(e.target.matches?.('#vApp header.top'))syncBars()});
-document.addEventListener('input',e=>{const t=e.target;keepDraft(t);
+document.addEventListener('input',e=>{const t=e.target;keepDraft(t);if(t.dataset.pf){pfOnInput(t);return}
   if(t.id==='qP'){S.q=t.value;const qq=S.q.trim().toLowerCase(),ps=Object.values(S.B.patients);$('#pList').innerHTML=patList(qq?ps.filter(p=>(p.id+' '+pname(p)+' '+(p.tel||'')).toLowerCase().includes(qq)).slice(0,30):ps.slice(-8).reverse())}
   if(t.id==='tQ'){S.tq=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{const pos=t.selectionStart;render();const n=$('#tQ');n.focus();n.setSelectionRange(pos,pos)},250)}});
-document.addEventListener('change',e=>{const t=e.target;keepDraft(t);
+document.addEventListener('change',e=>{const t=e.target;keepDraft(t);if(t.dataset.pf||t.dataset.pfr){pfOnChange(t);return}
   if(t.id==='tDep'){S.tdep=t.value;render();return}
   if(t.id==='dTo'){S.view.dest=t.value;const it=$('#dIt');it.innerHTML=S.B.cat.filter(x=>x.dept===t.value&&x.actif).map(x=>`<option value="${x.code}">${esc(x.lib)}</option>`).join('');it.previousElementSibling.textContent=t.value==='PHA'?'Produit':'Examen';$('#dN').previousElementSibling.textContent=t.value==='PHA'?'Posologie':'Renseignements cliniques';return}
   if(t.dataset.cat){const code=t.dataset.cat,f=t.dataset.f;let v=f==='actif'?t.checked:f==='prix'?num(t.value):t.value.trim();if(f==='prix'&&!(v>=0))return toast('Prix invalide.');if(f==='lib'&&!v)return;

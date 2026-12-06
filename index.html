@@ -240,7 +240,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--deep);border-bottom:0}
 @media (max-width:700px){.pyh,.pyrw{grid-template-columns:1fr 70px 1fr}.fr{grid-template-columns:1.2fr 1fr}.ib{width:60px}.s1r{grid-template-columns:minmax(80px,36%) 1fr 30px;font-size:13px}}
 .acr.ttr{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) auto}.acr.ttr input,.acr.ttr select{text-align:left;min-height:38px;padding:4px 8px}
 @media (max-width:700px){.acr.ttr{grid-template-columns:1fr 1fr}.acr.ttr input:first-child{grid-column:1/-1}}
-.capm{border:0!important;box-shadow:none!important;padding:4px 8px!important;margin:0!important;border-radius:0!important}.anrep{display:inline-flex;align-items:center;gap:6px;margin-left:4px}.anf{padding:12px 14px;margin-bottom:12px}.fgrid.fg2{grid-template-columns:1fr 1fr}.fgrid.fg3{grid-template-columns:repeat(3,1fr)}.fgrid.fg4{grid-template-columns:2fr repeat(3,1fr)}
+.capm{border:0!important;box-shadow:none!important;padding:4px 8px!important;margin:0!important;border-radius:0!important}.anrep{display:inline-flex;align-items:center;gap:6px;margin-left:4px}.anf{padding:12px 14px;margin-bottom:16px}.fgrid.fg2{grid-template-columns:1fr 1fr}.fgrid.fg3{grid-template-columns:repeat(3,1fr)}.fgrid.fg4{grid-template-columns:2fr repeat(3,1fr)}
 @media (max-width:700px){.fgrid.fg3,.fgrid.fg4{grid-template-columns:1fr 1fr}.anp{flex-wrap:wrap}}
 
 td,th{vertical-align:middle}
@@ -257,6 +257,11 @@ th.pc{min-width:190px;white-space:nowrap}
 .kpi .v.vt{white-space:normal;font-size:clamp(17px,1.7vw,21px);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;margin:2px 0 4px}
 @media(min-width:601px){.kpis{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
 @media(max-width:600px){.kpis:not(.tot)>.kpi:last-child:nth-child(odd){grid-column:1/-1}.kpi .v.vt{-webkit-line-clamp:3}}
+
+.anb{display:flex;flex-direction:column;gap:16px}
+.anb>*{margin:0!important}
+.anb .grid2{gap:16px;align-items:start}
+.anb .grid2>.card{margin:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1265,7 +1270,7 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
   const head=`<div class="anbar"><div class="seg">${AN_S.map(([k,l])=>`<button data-a="anS" data-k="${k}" aria-selected="${s===k}">${l}</button>`).join('')}</div>
     <div class="anp"><label for="anP" class="muted" style="margin:0">Période</label><select id="anP" data-live="1">${AN_P.map(([k,l])=>`<option value="${k}"${k===S.an.p?' selected':''}>${l}</option>`).join('')}</select><button class="btn p s anrep" data-a="anRep"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Télécharger le rapport</button></div></div>
     <p class="muted" style="margin:0 0 10px;font-size:13.5px">Période ${per} (${R.days} jour${R.days>1?'s':''}) · montants en dollars (1 $ = ${nf0.format(S.B.taux)} FC).</p>${anFiltBar()}`;
-  const demo=few&&isAdmin()?`<section class="card note" style="margin-bottom:14px"><b>Peu de données pour l’instant.</b> <span class="muted">Le tableau de bord se remplit au fil des dossiers. Pour le découvrir dès maintenant, vous pouvez</span> <button class="lnk" data-a="anDemo">simuler 3 mois d’activité (démonstration)</button>.</section>`:'';
+  const demo=few&&isAdmin()?`<section class="card note" style="margin-bottom:16px"><b>Peu de données pour l’instant.</b> <span class="muted">Le tableau de bord se remplit au fil des dossiers. Pour le découvrir dès maintenant, vous pouvez</span> <button class="lnk" data-a="anDemo">simuler 3 mois d’activité (démonstration)</button>.</section>`:'';
   const card=(t,body,sub)=>`<section class="card"><h2>${t}</h2>${sub?`<p class="muted" style="margin-top:-4px;font-size:13px">${sub}</p>`:''}${body}</section>`;
   let body='';
   if(s==='syn'){const f=anFin(X),q=anFre(X),sa=anSat(X),pa=anPat2(X),it=X.inD.map(d=>({at:d.ouvert,g:d.orient?.[0]?.dept||'REC',v:1})),gr=topGroups(it,5),rec=f.fact?(f.enc-f.rmb)/f.fact:0;
@@ -1316,7 +1321,7 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
      <div class="grid2" style="margin-top:14px">${card('Répartition des notes',vcols([1,2,3,4,5].map((k,i)=>[k+' ★',av.filter(d=>d.satis.note===k).length,NC[i]])))}${card('Satisfaction par département',stack100(byD,[['b','Insatisfaits (1–2 ★)','#c62828'],['m','Moyens (3 ★)','#d97706'],['s','Satisfaits (4–5 ★)','#0b7a75']]))}</div>
      <section class="card" style="margin-top:14px"><h2>Derniers commentaires</h2>${a.com.length?`<div class="list">${a.com.map(d=>`<div class="it" style="cursor:default"><span class="av">${d.satis.note}★</span><span><b>${esc(d.satis.com)}</b><small>${esc(pname(pat(d.pid)))} · ${esc(dD(d.satis.at))}${d.satis.reco?' · recommande : '+esc(d.satis.reco.toLowerCase()):''}</small></span></div>`).join('')}</div>`:'<p class="empty">Aucun commentaire sur la période.</p>'}</section>
      ${a.miss.length?`<section class="card" data-norep="1" style="margin-top:14px"><h2>Recueillir l’avis des patients</h2><p class="muted" style="margin-top:0">Dossiers clôturés sans avis : appelez le patient ou demandez-lui son avis à la sortie.</p>${sqBox('sat',sqF('sat',a.miss).length)}<div class="list">${sqF('sat',a.miss).slice(0,12).map(d=>`<div class="it" style="cursor:default"><span class="av">${esc((pat(d.pid)?.nom||'?')[0])}</span><span><b>${esc(pname(pat(d.pid)))}</b><small>${esc(d.id)} · clôturé le ${esc(dD(d.clotAdm.at))}${pat(d.pid)?.tel?' · '+esc(pat(d.pid).tel):''}</small></span><button class="btn s" data-a="satis" data-did="${esc(d.id)}">Saisir l’avis</button></div>`).join('')}</div></section>`:''}`}
-  return head+demo+body}
+  return head+demo+`<div class="anb">${body}</div>`}
 /* ---------- filtres des analyses ---------- */
 const AN_FILT={syn:['dept','sexe','age'],fin:['dept','type','mode'],fre:['dept','sexe','age'],pat:['q','dept','sexe','age'],rh:['dept','role','cat'],sat:['dept','note','reco','sexe']};
 const satBand=n=>n>=4?'s':n===3?'m':'b';

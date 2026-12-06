@@ -268,6 +268,18 @@ th.pc{min-width:190px;white-space:nowrap}
 #vApp>nav.tabs.stuck button{padding-top:11px;padding-bottom:9px}
 #vApp>nav.tabs button{transition:padding .2s ease}
 @media(prefers-reduced-motion:reduce){#vApp>nav.tabs,#vApp>nav.tabs button{transition:none}}
+
+/* boutons : groupes espacés, texte jamais hors du cadre */
+.btn{justify-content:center;text-align:center}
+.bgrp{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.act,.acts{row-gap:10px}
+.reprow{display:flex;gap:8px;align-items:flex-end}
+.reprow textarea{flex:1 1 auto;min-width:0;width:auto}
+.reprow .btn{flex:none;align-self:stretch;max-height:64px}
+.rqb .act{margin-top:6px;gap:10px}
+@media(min-width:481px){.btn{flex-shrink:0}}
+@media(max-width:480px){.btn{white-space:normal;min-width:0;line-height:1.25}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -416,7 +428,11 @@ const isAdmin=()=>!!me().admin,isMed=()=>!!me().med;
 const myDepts=()=>(me().depts||[]).filter(d=>DEPTS[d]);
 const canTar=()=>isAdmin()||myDepts().includes('REC');
 const deptN=k=>k==='ADM'?'Leadership':DEPTS[k]?.n||k;
-const nameOf=u=>S.meta?.members?.[u]?.nom||db.peek(idP(u))?.nom||u;
+const idName=d=>[d?.nom,d?.postnom,d?.prenom].map(x=>String(x||'').trim()).filter(Boolean).join(' ');
+/* identité d'un prestataire : Nom Postnom Prénom tirés de son profil prestataire (fiche du personnel), à défaut le nom d'invitation */
+const nameOf=u=>idName(S.B?.staff?.[u])||S.meta?.members?.[u]?.nom||db.peek(idP(u))?.nom||u;
+const drName=u=>'Dr '+nameOf(u).replace(/^dr\.?\s+/i,'');
+const whoName=u=>S.meta?.members?.[u]?.med||/^dr\.?\s/i.test(S.meta?.members?.[u]?.nom||'')?drName(u):nameOf(u);
 const mP=eid=>'medical/'+eid,bP=eid=>'medical/'+eid+'/db';
 
 /* ================= données de l'établissement ================= */
@@ -514,17 +530,20 @@ async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw
   if(!m.deptsV2&&mm.admin)await mutMeta(x=>{for(const v of Object.values(x.members))if(v.admin)v.depts=DK.filter(k=>v.depts.includes(k)||NEWD.includes(k));x.deptsV2=true});
   S.unsub.forEach(f=>f());
   S.unsub=[db.doc(bP(eid)).onSnapshot(async s=>{const x=s.data();if(!x?.box||x.box.ct===S.bct)return;try{S.B=await dec(S.EK,x.box);S.bct=x.box.ct;render()}catch(e){}}),
-    db.doc(mP(eid)).onSnapshot(s=>{const x=s.data();if(!x)return;if(!x.members?.[S.u]){toast("Votre accès à l'établissement a été retiré.");sessEnd();setTimeout(()=>location.reload(),1500);return}if(JSON.stringify(x)!==JSON.stringify(S.meta)){S.meta=x;if(S.dept!=='ADM'&&!myDepts().includes(S.dept))S.dept=myDepts()[0]||'ADM';render()}})]}
+    db.doc(mP(eid)).onSnapshot(s=>{const x=s.data();if(!x)return;if(!x.members?.[S.u]){toast("Votre accès à l'établissement a été retiré.");sessEnd();setTimeout(()=>location.reload(),1500);return}if(JSON.stringify(x)!==JSON.stringify(S.meta)){S.meta=x;if(S.dept!=='ADM'&&!myDepts().includes(S.dept))S.dept=myDepts()[0]||'ADM';render()}})];setTimeout(staffSync,300)}
 
+/* fiche du personnel : reprend l'identité du profil prestataire (Nom Postnom Prénom) pour l'afficher dans les dossiers */
+async function staffSync(){try{if(!S.B||!S.eid)return;const d=db.peek(prP(S.u));if(!d?.box)return;const P=await dec(S.key,d.box);if(!P?.roles?.pre||!idName(P.pre))return;
+  const cur=S.B.staff?.[S.u];if(cur&&cur.maj===P.maj&&idName(cur)===idName(P.pre))return;await mutate(B=>{B.staff=B.staff||{};B.staff[S.u]={...P.pre,maj:P.maj}})}catch(e){}}
 /* suppression du compte */
 function acctPlan(full){const u=S.u,res={block:[],wipe:[],leave:[]};
   for(const x of metas()){const ms=x.m.members||{};if(!ms[u]||(!full&&x.eid!==S.eid))continue;const others=Object.keys(ms).filter(k=>k!==u);
     if(!others.length)res.wipe.push(x);else if(ms[u].admin&&!others.some(k=>ms[k].admin))res.block.push(x);else res.leave.push(x)}
   return res}
-function delAcctDlg(){const draw=full=>{const P=acctPlan(full);
+function delAcctDlg(){const inE=!!(S.B&&S.eid&&!S.inHub);const draw=full=>{if(!inE)full=true;const P=acctPlan(full);
   openD(`<h2>Supprimer mon compte</h2>
-   <label class="chk"><input type="radio" name="dm" value="L" ${full?'':'checked'}> Quitter seulement « ${esc(S.B.nom)} »</label>
-   <label class="chk"><input type="radio" name="dm" value="F" ${full?'checked':''}> Supprimer définitivement mon compte SB4L de ce navigateur</label>
+   ${inE?`<label class="chk"><input type="radio" name="dm" value="L" ${full?'':'checked'}> Quitter seulement « ${esc(S.B.nom)} »</label>
+   <label class="chk"><input type="radio" name="dm" value="F" ${full?'checked':''}> Supprimer définitivement mon compte SB4L de ce navigateur</label>`:''}
    <p class="muted" style="margin:6px 0">${full?'Votre identifiant, votre mot de passe et vos données SB4LMoney (y compris le solde du portefeuille) et SB4LFamily seront effacés de ce navigateur, et vous quitterez tous vos établissements. Cette action est irréversible.':'Votre compte SB4L reste utilisable dans les autres applications. Vous n’aurez plus accès aux dossiers de cet établissement, sauf nouvelle invitation.'}</p>
    ${P.block.length?`<p class="err">Vous êtes le seul administrateur de ${P.block.map(x=>'« '+esc(x.m.nom)+' »').join(', ')}. Nommez d'abord un autre administrateur dans l'onglet Administration.</p>`:''}
    ${P.wipe.length?`<p class="err" style="min-height:0">Vous êtes le seul membre de ${P.wipe.map(x=>'« '+esc(x.m.nom)+' »').join(', ')} : l'établissement et tous ses dossiers patients seront effacés de ce navigateur. Téléchargez d'abord une sauvegarde si vous voulez les garder.</p>
@@ -538,8 +557,8 @@ function delAcctDlg(){const draw=full=>{const P=acctPlan(full);
     try{await deleteAccount(full,acctPlan(full))}catch(x){er.textContent=errMsg(x)}}};
   draw(false)}
 async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un autre administrateur.';const u=S.u;
-  if(S.B.staff?.[u]&&!P.wipe.some(x=>x.eid===S.eid))try{await mutate(B=>{delete B.staff[u]})}catch(e){}
-  S.unsub.forEach(f=>f());S.unsub=[];
+  if(S.B?.staff?.[u]&&!S.inHub&&!P.wipe.some(x=>x.eid===S.eid))try{await mutate(B=>{delete B.staff[u]})}catch(e){}
+  (S.unsub||[]).forEach(f=>f());S.unsub=[];
   for(const x of P.wipe)for(const k of db.keys())if(k===mP(x.eid)||k.startsWith(mP(x.eid)+'/')||k===anP.etab(x.eid)||(k.startsWith('annu/job/')&&db.peek(k)?.eid===x.eid))await db.doc(k).delete();
   for(const x of P.leave){const m=db.peek(mP(x.eid));if(!m?.members)continue;delete m.members[u];await db.doc(mP(x.eid)).set(m)}
   if(full){for(const x of metas())if(x.m.invites?.[u]){delete x.m.invites[u];await db.doc(mP(x.eid)).set(x.m)}
@@ -622,7 +641,7 @@ function vGuichet(){const l=openDos().filter(d=>Math.abs(reste(d))>0.004).sort((
   <section class="card"><h2>Factures à régler</h2><p class="muted">Tous les paiements de l'hôpital se font ici, au guichet unique.</p>${sqBox('gui',sqF('gui',l).length)}<div class="list">${sqF('gui',l).map(d=>dosItem(d,`Total ${fmt(total(d))} · payé ${fmt(paid(d))} · ${reste(d)<0?`<b>crédit à rembourser ${fmt(-reste(d))}</b>`:`<b>reste ${fmt(reste(d))}</b> (${fc(reste(d))})`}`)).join('')||'<p class="empty">Aucune facture en attente.</p>'}</div></section>`}
 function vArchives(){const dep=S.dept,l=Object.values(S.B.dossiers).filter(d=>(d.statut==='clos'||(d.clotMed&&dep!=='REC'))&&(dep==='REC'||d.depts.includes(dep)||d.demandes.some(x=>x.to===dep&&x.statut==='fait'))).sort((a,b)=>(b.clotAdm?.at||b.clotMed?.at||'').localeCompare(a.clotAdm?.at||a.clotMed?.at||''));
   if(TECH.includes(dep)){const done=Object.values(S.B.dossiers).flatMap(d=>d.demandes.filter(x=>x.to===dep&&x.statut==='fait').map(x=>({x,d}))).sort((a,b)=>b.x.resAt.localeCompare(a.x.resAt)).slice(0,100);
-    return`<section class="card"><h2>Demandes traitées</h2>${sqBox('arc',sqF('arc',done).length)}<div class="list">${sqF('arc',done).map(({x,d})=>dosItem(d,`${esc(x.lib)} × ${x.qty} · traité le ${dT(x.resAt)} par ${esc(nameOf(x.resPar))}`)).join('')||'<p class="empty">Aucune demande traitée.</p>'}</div></section>`}
+    return`<section class="card"><h2>Demandes traitées</h2>${sqBox('arc',sqF('arc',done).length)}<div class="list">${sqF('arc',done).map(({x,d})=>dosItem(d,`${esc(x.lib)} × ${x.qty} · traité le ${dT(x.resAt)} par ${esc(whoName(x.resPar))}`)).join('')||'<p class="empty">Aucune demande traitée.</p>'}</div></section>`}
   return`<section class="card"><h2>${dep==='REC'?'Dossiers clôturés':'Dossiers clôturés passés par le service'}</h2>${sqBox('arc',sqF('arc',l).length)}<div class="list">${sqF('arc',l).map(d=>dosItem(d,`${d.clotMed?'Issue : '+esc(d.clotMed.issue)+' · ':''}${d.statut==='clos'?'clôture administrative le '+dD(d.clotAdm.at):'en attente de clôture administrative'}`)).join('')||'<p class="empty">Aucun dossier clôturé.</p>'}</div></section>`}
 function vFile(){const dep=S.dept,here=openDos().filter(d=>cur(d)===dep&&!d.clotMed);
   let l;if(dep==='URG')l=here.sort((a,b)=>(a.orient.at(-1).prio||3)-(b.orient.at(-1).prio||3)||a.orient.at(-1).at.localeCompare(b.orient.at(-1).at));
@@ -704,7 +723,7 @@ async function tarifImport(file){if(!canTar())return;let rows;
   toast(`Grille chargée : ${nN} ajout(s), ${nM} modification(s).`)}
 document.addEventListener('change',e=>{if(e.target.id==='tarF'){const f=e.target.files[0];e.target.value='';if(f)tarifImport(f)}});
 function vAutor(){const m=S.meta,mem=Object.entries(m.members),inv=Object.entries(m.invites||{}),pend=allPend();
-  const annSec=`<section class="card" style="margin-bottom:14px;${pend.length?'border-color:#fed7aa':''}"><h2>Demandes d'annulation à autoriser${pend.length?' ('+pend.length+')':''}</h2>${pend.length?`<div class="list">${pend.map(({a,d})=>`<div class="it" style="cursor:default"><span class="av">${esc((pat(d.pid)?.nom||'?')[0])}</span><span><b>${esc(a.lib)} · ${fmt(a.montant)}</b><small>${esc(pname(pat(d.pid)))} · ${esc(d.id)}</small><small>Demandé le ${dT(a.at)} par ${esc(nameOf(a.par))} (${esc(DEPTS[a.dept]?.s||'')}) · motif : ${esc(a.motif)}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn s" data-a="dos" data-did="${esc(d.id)}">Voir</button><button class="btn s d" data-a="annko" data-did="${esc(d.id)}" data-id="${esc(a.id)}">Refuser</button><button class="btn s p" data-a="annok" data-did="${esc(d.id)}" data-id="${esc(a.id)}">Autoriser</button></span></div>`).join('')}</div>`:'<p class="muted">Aucune demande en attente. Quand un service demande l’annulation d’une ligne déjà encaissée, elle apparaît ici.</p>'}</section>`;
+  const annSec=`<section class="card" style="margin-bottom:14px;${pend.length?'border-color:#fed7aa':''}"><h2>Demandes d'annulation à autoriser${pend.length?' ('+pend.length+')':''}</h2>${pend.length?`<div class="list">${pend.map(({a,d})=>`<div class="it" style="cursor:default"><span class="av">${esc((pat(d.pid)?.nom||'?')[0])}</span><span><b>${esc(a.lib)} · ${fmt(a.montant)}</b><small>${esc(pname(pat(d.pid)))} · ${esc(d.id)}</small><small>Demandé le ${dT(a.at)} par ${esc(whoName(a.par))} (${esc(DEPTS[a.dept]?.s||'')}) · motif : ${esc(a.motif)}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn s" data-a="dos" data-did="${esc(d.id)}">Voir</button><button class="btn s d" data-a="annko" data-did="${esc(d.id)}" data-id="${esc(a.id)}">Refuser</button><button class="btn s p" data-a="annok" data-did="${esc(d.id)}" data-id="${esc(a.id)}">Autoriser</button></span></div>`).join('')}</div>`:'<p class="muted">Aucune demande en attente. Quand un service demande l’annulation d’une ligne déjà encaissée, elle apparaît ici.</p>'}</section>`;
   const dchk=(pre,sel)=>`<div class="chips">${DK.map(k=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" name="${pre}" value="${k}" ${sel?.includes(k)?'checked':''}>${esc(DEPTS[k].s)}</label>`).join('')}</div>`;
   return`${annSec}${vFicheReqSec()}<section class="card"><h2>Inviter un membre du personnel</h2><form id="fInv"><div class="row"><div><label for="iU">Nom d'utilisateur SB4L</label><input id="iU" autocapitalize="off" required></div><div><label for="iN">Nom affiché</label><input id="iN" placeholder="Dr Bokwala"></div></div>
     <label>Départements accessibles</label>${dchk('iD',[])}
@@ -830,11 +849,11 @@ function vEtabCard(){const can=canTar(),saved=!!S.B.etab?.maj,pend=fiPend()[0],e
   const mine=S.pf?.roles?.pro&&S.pf.pro?.nomE,own=S.B.owner,recent=(S.B.ficheReq||[]).filter(r=>r.statut!=='demandé').slice(-3).reverse();
   return`<section class="card" style="margin-top:14px" id="efCard"><div class="hd"><h2>Fiche de l’établissement</h2>${saved&&!ed?'<span class="tag">Enregistrée</span>':''}</div>
    <p class="muted" style="margin-top:0">Nom, identité officielle et coordonnées de l’établissement${own?`, synchronisés avec le profil propriétaire de ${esc(nameOf(own))}`:''}. Toute modification faite ici est soumise à l’autorisation de la direction (Leadership › Autorisations).</p>
-   ${pend?`<p class="note w">Une demande de modification envoyée le ${dT(pend.at)} par ${esc(nameOf(pend.par))} attend une autorisation (${pend.ch.length} rubrique${pend.ch.length>1?'s':''}).</p>`:''}
+   ${pend?`<p class="note w">Une demande de modification envoyée le ${dT(pend.at)} par ${esc(whoName(pend.par))} attend une autorisation (${pend.ch.length} rubrique${pend.ch.length>1?'s':''}).</p>`:''}
    ${ed&&mine&&isAdmin()?`<button type="button" class="btn s" data-a="efFromMe" style="margin-bottom:8px">Reprendre mon profil propriétaire (${esc(S.pf.pro.nomE)})</button>`:''}
    <fieldset class="rofs" ${ed?'':'disabled'}>${pfBody('etab')}</fieldset>
-   <div class="act" style="justify-content:flex-start;align-items:center">${can?edBtns('etab',saved,{save:'Envoyer pour autorisation',lock:pend&&!isEd('etab')?'<span class="muted" style="font-size:13px">Modification possible une fois la demande en cours traitée.</span>':''}):''}${S.B.etab?.maj?`<span class="muted" style="font-size:13px">Mise à jour : ${esc(new Date(S.B.etab.maj).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}))}${S.B.etab.par?' par '+esc(nameOf(S.B.etab.par)):''}${S.B.etab.src==='profil'?' (profil propriétaire)':S.B.etab.appr?' · autorisée par '+esc(nameOf(S.B.etab.appr)):''}</span>`:''}</div>
-   ${recent.length?`<details style="margin-top:10px"><summary class="muted">Dernières demandes traitées</summary>${recent.map(r=>`<p class="muted" style="font-size:13px;margin:6px 0">${dT(r.at)} · ${esc(nameOf(r.par))} · ${r.statut==='approuvé'?'autorisée':'refusée'} par ${esc(nameOf(r.dec?.par))}${r.dec?.motif?' : '+esc(r.dec.motif):''}</p>`).join('')}</details>`:''}</section>`}
+   <div class="act" style="justify-content:flex-start;align-items:center">${can?edBtns('etab',saved,{save:'Envoyer pour autorisation',lock:pend&&!isEd('etab')?'<span class="muted" style="font-size:13px">Modification possible une fois la demande en cours traitée.</span>':''}):''}${S.B.etab?.maj?`<span class="muted" style="font-size:13px">Mise à jour : ${esc(new Date(S.B.etab.maj).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}))}${S.B.etab.par?' par '+esc(whoName(S.B.etab.par)):''}${S.B.etab.src==='profil'?' (profil propriétaire)':S.B.etab.appr?' · autorisée par '+esc(nameOf(S.B.etab.appr)):''}</span>`:''}</div>
+   ${recent.length?`<details style="margin-top:10px"><summary class="muted">Dernières demandes traitées</summary>${recent.map(r=>`<p class="muted" style="font-size:13px;margin:6px 0">${dT(r.at)} · ${esc(whoName(r.par))} · ${r.statut==='approuvé'?'autorisée':'refusée'} par ${esc(whoName(r.dec?.par))}${r.dec?.motif?' : '+esc(r.dec.motif):''}</p>`).join('')}</details>`:''}</section>`}
 async function efSave(){const bad=pfCheck('etab');if(bad.length){toast('Fiche de l’établissement — '+bad[0][1]);const el=$(`#pf_etab_${bad[0][0]}`);el?.scrollIntoView({block:'center'});el?.focus();return}
   const e={...pfClean(S.ef),maj:new Date().toISOString(),par:S.u};S.efDirty=false;
   await mutate(B=>{B.etab=e;B.nom=e.nomE});if(S.B.vitrine?.pub)await vitEPush();if(S.meta.nom!==e.nomE)await mutMeta(m=>{m.nom=e.nomE});S.ef=null;render();toast('Fiche de l’établissement enregistrée.')}
@@ -889,12 +908,13 @@ function showHub(t){S.inHub=true;S.hub=S.hub||{t:'home',an:'etab',f:{},rq:'recv'
   $('#vLogin').hidden=true;$('#vApp').hidden=true;$('#vApp').innerHTML='';$('#vSetup').hidden=false;if(!S.pf){pfLoad();}renderHub();scrollTo(0,0);
   if(!S.hubSub){let sig='';S.hubSub=true;setInterval(()=>{if(!S.inHub)return;const n=db.keys().filter(k=>k.startsWith('annu/')).map(k=>k+(db.peek(k)?.maj||'')).join();if(sig&&n!==sig&&!document.activeElement?.closest?.('#vSetup main input,#vSetup main textarea,#vSetup main select')&&!ov.classList.contains('on'))renderHub();sig=n},1500)}}
 function renderHub(){if(!S.inHub)return;const v=$('#vSetup'),H=S.hub,ests=myEstabs(),n=reqBadge(),y=scrollY;
-  const T=[['home','Accueil'],['annu','Annuaire'],['jobs','Emplois'],['req','Demandes'+(n?` <span class="cnt">${n}</span>`:'')],['prof','Mon profil'],['etab','Établissements']];
+  const T=[['home','Accueil'],['annu','Annuaire'],['jobs','Emplois'],['req','Demandes'+(n?` <span class="cnt">${n}</span>`:'')],['prof','Mon profil'],['etab','Établissements'],...(ownsEtab()?[]:[['compte','Mon compte']])];
+  if(H.t==='compte'&&ownsEtab())H.t='home';
   v.innerHTML=`<div class="hstick"><header class="hhead"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· Espace</span></b>
     <div class="r"><span class="u hm">${esc(myName())}</span>${ests.length?`<button class="pill" data-a="hubOpen" data-e="${ests[0].eid}" title="Ouvrir l’établissement">${esc(ests.length>1?'Mes établissements':ests[0].m.nom)} ›</button>`:''}<button class="pill" data-a="logout">Déconnexion</button></div></header>
    <nav class="tabs" aria-label="Espace">${T.map(([k,l])=>`<button data-a="hubTab" data-t="${k}" aria-current="${H.t===k}">${l}</button>`).join('')}</nav></div>
-   <main class="hub">${S.pf?({home:hHome,annu:hAnnu,jobs:hJobs,req:hReq,prof:hProf,etab:hEtab}[H.t]||hHome)():'<p class="empty">Chargement…</p>'}</main>`;
-  if(H.keepY)scrollTo(0,y);H.keepY=false;const f=H.focus&&document.getElementById(H.focus);if(f){f.focus();if(f.setSelectionRange&&f.value)f.setSelectionRange(f.value.length,f.value.length)}H.focus=null}
+   <main class="hub">${S.pf?({home:hHome,annu:hAnnu,jobs:hJobs,req:hReq,prof:hProf,etab:hEtab,compte:hCompte}[H.t]||hHome)():'<p class="empty">Chargement…</p>'}</main>`;
+  if(H.keepY)scrollTo(0,y);H.keepY=false;const f=H.focus&&document.getElementById(H.focus);if(f){f.focus();if(f.setSelectionRange&&f.value)f.setSelectionRange(f.value.length,f.value.length)}H.focus=null;if(S.pf)setTimeout(reqMarkSeen,0)}
 const tile=(i,t,s,a,attrs='')=>`<button class="tile" data-a="${a}" ${attrs}><span class="ti">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></button>`;
 function hHome(){const R=S.pf.roles,inv=metas().filter(x=>x.m.invites?.[S.u]),ests=myEstabs(),any=R.cli||R.pre||R.pro,vit=db.peek(anP.pre(S.u));
   const nE=anList('annu/etab/').length,nP=anList('annu/pre/').length,jobs=anList('annu/job/').filter(j=>j.statut!=='fermée'),nR=reqRecv().filter(r=>r.statut==='envoyée').length;
@@ -1009,18 +1029,21 @@ function reqDlg(ty,to,job){const isE=to.startsWith('E:'),tid=to.slice(2),tgt=isE
       x.msgs.push({par:'demo',nom:tn,at:now(),txt:ty==='rdv'?`Bonjour, votre rendez-vous du ${fdate(r.rdv.date)} est confirmé. (Réponse automatique d’exemple)`:ty==='candidature'?'Merci pour votre candidature, nous vous contacterons pour un entretien. (Réponse automatique d’exemple)':'Merci, nous avons bien reçu votre message. (Réponse automatique d’exemple)'});
       if(ty==='rdv')x.rdv.conf=r.rdv.date;await reqWrite(x);if(S.inHub)renderHub()},2500)}}
 /* demandes : liste et réponses */
+/* ouvrir la liste suffit à marquer ses nouveautés comme lues (elles restent surlignées pendant la visite) */
+function reqMarkSeen(){const H=S.hub;if(!S.inHub||H.t!=='req')return;const L=H.rq==='sent'?reqSent().filter(r=>r.vu?.[S.u]&&r.maj>r.vu[S.u]):reqRecv().filter(reqNew);if(!L.length)return;
+  H.fresh??=new Set();L.forEach(r=>H.fresh.add(r.id));Promise.all(L.map(r=>reqSeen(r).catch(()=>{}))).then(()=>{H.keepY=true;renderHub()})}
 function hReq(){const H=S.hub,recv=reqRecv(),sent=reqSent(),L=H.rq==='sent'?sent:recv,nr=recv.filter(reqNew).length,ns=sent.filter(r=>r.vu?.[S.u]&&r.maj>r.vu[S.u]).length;
   return`<div class="seg"><button data-a="hubRq" data-k="recv" aria-selected="${H.rq!=='sent'}">Reçues (${recv.length})${nr?` <span class="cnt">${nr}</span>`:''}</button><button data-a="hubRq" data-k="sent" aria-selected="${H.rq==='sent'}">Envoyées (${sent.length})${ns?` <span class="cnt">${ns}</span>`:''}</button></div>
   ${L.length?`<div class="rlist">${L.map(reqCard).join('')}</div>`:`<div class="card empty">${H.rq==='sent'?'Vous n’avez encore envoyé aucune demande. <button class="lnk" data-a="hubGo" data-t="annu" data-k="etab">Parcourir l’annuaire</button>':'Aucune demande reçue pour le moment.'}</div>`}`}
-function reqCard(r){const recv=r.de!==S.u,open=S.hub.open===r.id,nw=recv?reqNew(r):r.vu?.[S.u]&&r.maj>r.vu[S.u],last=r.msgs?.[r.msgs.length-1],forE=r.a.startsWith('E:');
+function reqCard(r){const recv=r.de!==S.u,open=S.hub.open===r.id,nw=(recv?reqNew(r):r.vu?.[S.u]&&r.maj>r.vu[S.u])||S.hub.fresh?.has(r.id),last=r.msgs?.[r.msgs.length-1],forE=r.a.startsWith('E:');
   const who=recv?`De <b>${esc(r.deNom)}</b>${forE?` · pour ${esc(r.aNom)}`:''}`:`À <b>${esc(r.aNom)}</b>`;
   return`<article class="rcard rq${nw?' nw':''}"><button class="rqh" data-a="hubOpenReq" data-i="${r.id}" aria-expanded="${open}"><span class="av">${ico({rdv:'cal',contact:'mail',candidature:'brief',poste:'team'}[r.type],20)}</span>
-    <span class="rqt"><b>${RTYPE[r.type]} · ${esc(r.objet||'')}</b><small>${who} · ${esc(fwhen(r.maj))}</small>${!open&&last?`<small class="snip">${esc(last.nom)} : ${esc(last.txt)}</small>`:''}</span>${stTag(r.statut)}</button>
+    <span class="rqt"><b>${(r.objet||'').toLowerCase().startsWith(RTYPE[r.type].toLowerCase())?esc(r.objet):RTYPE[r.type]+' · '+esc(r.objet||'')}</b><small>${who} · ${esc(fwhen(r.maj))}</small>${!open&&last?`<small class="snip">${esc(last.nom)} : ${esc(last.txt)}</small>`:''}</span>${stTag(r.statut)}</button>
    ${open?`<div class="rqb">${r.rdv?`<p><b>Rendez-vous${r.rdv.mode?' '+esc(r.rdv.mode.toLowerCase()):''}</b> pour ${esc(r.rdv.pour||r.deNom)} · souhaité le ${esc(fdate(r.rdv.date))} (${esc(r.rdv.moment||'indifférent')})${r.rdv.conf?`<br><b style="color:var(--pri)">Confirmé pour le ${esc(fdate(r.rdv.conf))}${r.rdv.heure?' à '+esc(r.rdv.heure):''}</b>`:''}</p>`:''}
      ${r.profil?`<p class="pfnote">Profil joint : ${esc([r.profil.cat,r.profil.spec,r.profil.exp&&r.profil.exp+' ans d’expérience',r.profil.dipl,r.profil.ordre&&'Ordre n° '+r.profil.ordre,r.profil.lang].filter(Boolean).join(' · '))}</p>`:''}
      ${r.ref?.etabNom?`<p class="muted">Établissement : ${esc(r.ref.etabNom)}</p>`:''}${recv&&r.deTel?`<p>Téléphone : <a href="tel:${esc(r.deTel.replace(/\s/g,''))}">${esc(r.deTel)}</a>${waLink(r.deTel)?` · <a href="${waLink(r.deTel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</p>`:''}
      <div class="thread">${(r.msgs||[]).map(m=>`<div class="msg${m.par===S.u?' me':''}"><small>${esc(m.nom)} · ${esc(fwhen(m.at))}</small>${esc(m.txt)}</div>`).join('')||'<p class="muted">Aucun message.</p>'}</div>
-     ${r.statut!=='annulée'?`<form class="fRep" data-i="${r.id}"><label for="rep_${r.id}">Répondre</label><div style="display:flex;gap:8px"><textarea id="rep_${r.id}" rows="2" style="min-height:44px" placeholder="Votre message…"></textarea><button class="btn">Envoyer</button></div></form>`:''}
+     ${r.statut!=='annulée'?`<form class="fRep" data-i="${r.id}"><label for="rep_${r.id}">Répondre</label><div class="reprow"><textarea id="rep_${r.id}" rows="2" style="min-height:44px" placeholder="Votre message…"></textarea><button class="btn p">Envoyer</button></div></form>`:''}
      <div class="act" style="justify-content:flex-start">${recv&&r.statut==='envoyée'?`<button class="btn p s" data-a="hubAcc" data-i="${r.id}">${r.type==='rdv'?'Confirmer le rendez-vous':'Accepter'}</button><button class="btn s d" data-a="hubRef" data-i="${r.id}">Refuser</button>`:''}
       ${recv&&r.type==='candidature'&&forE&&db.peek(mP(r.a.slice(2)))?.members?.[S.u]?.admin&&!db.peek(mP(r.a.slice(2)))?.members?.[r.de]?`<button class="btn s" data-a="hubInvite" data-i="${r.id}">${ico('plus',16)} Inviter dans l’établissement</button>`:''}
       ${!recv&&r.statut==='envoyée'?`<button class="btn s d" data-a="hubCancel" data-i="${r.id}">Annuler la demande</button>`:''}</div></div>`:''}</article>`}
@@ -1035,6 +1058,24 @@ const myReplyName=r=>r.a.startsWith('E:')&&r.de!==S.u?`${r.aNom} (${myName()})`:
 async function hubInvite(r){const eid=r.a.slice(2);await openEstab(eid);if(!isAdmin())return;S.dept='ADM';S.tab='autor';S.view={n:'home'};render();
   setTimeout(()=>{const u=$('#iU'),n=$('#iN');if(u){u.value=r.de;n.value=r.deNom;u.scrollIntoView({block:'center'});const c=r.profil?.cat||'';if(/médecin|chirurg|gynéc|pédiatre|anesthés|radiolog|dentiste/i.test(c))$('#iM').checked=true;toast('Cochez les départements puis créez l’invitation : son code sera à transmettre à '+r.deNom+'.')}},60)}
 /* mon profil + vitrine */
+/* Mon compte (usager qui n'est propriétaire d'aucun établissement) */
+const ownsEtab=()=>metas().some(x=>x.m.members?.[S.u]?.admin);
+function hCompte(){const P=S.pfSaved||S.pf||{},R=P.roles||{},nm=idName(P.pre)||idName(P.cli)||myName(),ests=metas().filter(x=>x.m.members?.[S.u]),inv=metas().filter(x=>x.m.invites?.[S.u]);
+  const roles=[R.cli&&'Client des soins de santé',R.pre&&'Prestataire des soins de santé',R.pro&&'Propriétaire'].filter(Boolean);
+  return`<div class="cols"><section class="card"><h2>Mon compte SB4L</h2>
+    <p style="margin:0 0 6px"><b style="font-size:17px">${esc(nm)}</b><br><span class="muted">Nom d'utilisateur : ${esc(S.u)}</span></p>
+    <p class="muted" style="margin:0 0 6px">Profils : ${roles.length?esc(roles.join(' · ')):'aucun profil renseigné'}</p>
+    <p class="muted" style="margin:0 0 12px">${ests.length?'Membre de : '+ests.map(x=>esc(x.m.nom)).join(', '):'Membre d’aucun établissement pour le moment.'}${inv.length?' · invitation en attente : '+inv.map(x=>esc(x.m.nom)).join(', '):''}</p>
+    <div class="bgrp"><button class="btn" data-a="hubTab" data-t="prof">${ico('user',16)} Mettre à jour mes informations</button><button class="btn" data-a="hubTab" data-t="etab">${ico('plus',16)} Créer ou rejoindre un établissement</button></div></section>
+   <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L (Medical, Money, Family).</p>
+    <form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password" required><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="6" required><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password" required><div class="bgrp" style="margin-top:12px"><button class="btn p">Changer le mot de passe</button></div></form></section></div>
+   <section class="card" style="margin-top:16px"><h2>Session</h2><p class="muted">Sur un appareil partagé, déconnectez-vous après usage. Vos données restent enregistrées sur cet appareil.</p><div class="bgrp"><button class="btn" data-a="logout">Se déconnecter</button></div></section>
+   <section class="card" style="margin-top:16px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
+    <p class="muted">Votre identifiant, votre mot de passe, vos profils, votre vitrine dans l’annuaire et vos données SB4LMoney et SB4LFamily seront effacés de ce navigateur${ests.length?', et vous quitterez vos établissements':''}. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité. Cette action est irréversible.</p>
+    <div class="bgrp"><button class="btn d" data-a="delacct">Supprimer mon compte…</button></div></section>`}
+async function pwChange(){const a=$('#pw0').value,b=$('#pw1').value;if(b.length<6)return toast('Nouveau mot de passe : 6 caractères minimum.');if(b!==$('#pw2').value)return toast('La confirmation ne correspond pas.');
+  if(!await ask('Changer le mot de passe ?','Le nouveau mot de passe servira pour toutes les applications SB4L.'))return;
+  try{try{await idUnlock(S.u,a)}catch(x){return toast('Mot de passe actuel incorrect.')}await idRewrap(S.u,S.raw,b);['#pw0','#pw1','#pw2'].forEach(i=>$(i)&&($(i).value=''));toast('Mot de passe changé pour toutes les applications SB4L.')}catch(x){toast(errMsg(x))}}
 function hProf(){const R=S.pf.roles;
   return`<section class="card" id="pfCard">${pfCard()}</section>${R.pre?`<section class="card" id="vitCard" style="margin-top:14px">${vitCard()}</section>`:`<p class="card note" style="margin-top:14px">Professionnel(le) de santé ? Cochez « Prestataire » ci-dessus pour publier votre vitrine dans l’annuaire et recevoir des demandes.</p>`}`}
 function vitInit(){const p=db.peek(anP.pre(S.u));if(!S.vit)S.vit=p?{...p,dispo:{...(p.dispo||{})}}:{pub:false,dispo:{cons:true},showTel:true,showMail:false,bio:'',tarif:'',horaires:''}}
@@ -1097,13 +1138,13 @@ async function hubDemoOff(){for(const k of db.keys())if(k.startsWith('annu/')&&d
 /* actions de l'Espace */
 async function hubAct(a,b){const H=S.hub,i=b.dataset.i,R=i&&db.peek(anP.req(i));
   if(a==='hub')return showHub('home');
-  if(a==='hubTab'){H.t=b.dataset.t;H.open=null;try{ss?.setItem(SESS+':med-hub',H.t)}catch(e){}renderHub();scrollTo(0,0);return}
+  if(a==='hubTab'){H.t=b.dataset.t;H.open=null;H.fresh=null;try{ss?.setItem(SESS+':med-hub',H.t)}catch(e){}renderHub();scrollTo(0,0);return}
   if(a==='hubGo'){H.t=b.dataset.t;const k=b.dataset.k;if(H.t==='annu'){H.an=k||H.an;H.f={};if(b.dataset.emploi)H.f.d_emploi=true}if(H.t==='req'&&k)H.rq=k;try{ss?.setItem(SESS+':med-hub',H.t)}catch(e){}renderHub();scrollTo(0,0);if(k==='vit')setTimeout(()=>$('#vitCard')?.scrollIntoView({behavior:'smooth'}),50);return}
   if(a==='hubRole'){const r=b.dataset.r;(S.ed??={}).pf=true;S.pf.roles[r]=true;pfDirty();H.t='prof';renderHub();setTimeout(()=>$('#pfsec_'+r)?.scrollIntoView({behavior:'smooth',block:'start'}),60);toast('Complétez votre profil puis enregistrez-le.');return}
   if(a==='hubOpen')return openEstab(b.dataset.e);
   if(a==='hubAn'){H.an=b.dataset.k;H.f={};renderHub();return}
   if(a==='hubReset'){H.f={};renderHub();return}
-  if(a==='hubRq'){H.rq=b.dataset.k;H.open=null;renderHub();return}
+  if(a==='hubRq'){H.rq=b.dataset.k;H.open=null;H.fresh=null;renderHub();return}
   if(a==='hubReq')return reqDlg(b.dataset.ty,b.dataset.to,b.dataset.job);
   if(a==='hubJobNew')return jobDlg();
   if(a==='hubJobSt'){const j=db.peek(anP.job(i));j.statut=j.statut==='fermée'?'ouverte':'fermée';j.maj=now();await db.doc(anP.job(i)).set(j);H.keepY=true;renderHub();return}
@@ -1128,6 +1169,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!S.inHub)return;
   if(t.dataset.vitd){vitInit();S.vit.dispo={...(S.vit.dispo||{}),[t.dataset.vitd]:t.checked}}});
 const H_keep=()=>{S.hub.keepY=true;renderHub()};
 document.addEventListener('submit',async e=>{const f=e.target;if(!S.inHub)return;
+  if(f.id==='fPw'){e.preventDefault();return pwChange()}
   if(f.classList.contains('fJoin')){e.preventDefault();const eid=f.dataset.e;try{await join(eid,$('#jc_'+eid).value.trim())}catch(x){$('#jerr_'+eid).textContent=typeof x==='string'?x:'Code incorrect.'}return}
   if(f.id==='fEst'){e.preventDefault();const nom=$('#en').value.trim();if(!nom)return;try{await createEstab(nom,$('#edemo').checked)}catch(x){$('#eerr').textContent=errMsg(x)}return}
   if(f.classList.contains('fRep')){e.preventDefault();const i=f.dataset.i,ta=$('#rep_'+i),t=ta.value.trim();if(!t)return;const x=db.peek(anP.req(i));x.msgs=[...(x.msgs||[]),{par:S.u,nom:myReplyName(x),at:now(),txt:t}];await reqWrite(x);await reqSeen(x);S.hub.keepY=true;renderHub()}});
@@ -1519,7 +1561,7 @@ function infTable(d,L,ALL){ALL=ALL||L;const d0=Date.parse(ALL[0].at.slice(0,10)+
    ${sec('Dispositifs / actes invasifs')}${INF_DISP.map(([k,l])=>row(l,x=>x.disp?.includes(k)?'<span class="ok">✓</span>':'')).join('')}
    ${sec('Traitements / doses')}${meds.map(m=>row(esc(m),x=>{const t=(x.ttt||[]).find(t=>t.m?.trim().toLowerCase()===m.toLowerCase());return t?(t.ok?`<span class="ok">✓</span> ${esc(t.dose||'')}<small>${esc(t.voie||'')}</small>`:`<span class="ab" title="Non administré">✗</span> <small>non donné</small>`):''})).join('')||`<tr><td colspan="${L.length+1}" class="muted">Aucun traitement enregistré.</td></tr>`}
    ${sec('Actes infirmiers facturés')}${codes.map(c=>row(esc(cat(c)?.lib||c),x=>{const q=AM[ALL.indexOf(x)][c];return q?`<span class="ok">✓</span>${q>1?' ×'+q:''}`:''})).join('')||`<tr><td colspan="${L.length+1}" class="muted">Aucun acte enregistré.</td></tr>`}
-   ${sec('Observations et transmissions')}${row('Observations',x=>x.obs?`<span class="obs" title="${esc(x.obs)}">${esc(x.obs)}</span>`:'')}${row('Infirmier(ère)',x=>`<small>${esc(nameOf(x.par))}</small>`)}
+   ${sec('Observations et transmissions')}${row('Observations',x=>x.obs?`<span class="obs" title="${esc(x.obs)}">${esc(x.obs)}</span>`:'')}${row('Infirmier(ère)',x=>`<small>${esc(whoName(x.par))}</small>`)}
    </tbody></table></div>`}
 function tInf(d,p){const dep=S.dept,own=isClin(dep)&&d.depts.includes(dep),here=own&&cur(d)===dep&&!d.clotMed,L=infAll(d);
   const lastV=L.filter(x=>x.v&&Object.values(x.v).some(v=>v!==''&&v!=null)).at(-1);
@@ -1564,12 +1606,13 @@ async function reportPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',forma
     if(k==='MOR'){P('Décès',x.deces?dT(x.deces):'');P('Cause présumée',x.cause);P('Provenance',x.provenance)}
     P('Plaintes',x.plaintes);P('Signes et constantes',x.signes);P('Diagnostic',x.diagnostic);P('Prise en charge',x.conduite);
     if(x.adm?.debut)P('Séjour',`${cat(x.adm.classe)?.lib||''}, du ${dD(x.adm.debut)} au ${dD(x.adm.fin||c?.at||today())}`);
-    if((x.notes||[]).length){P('Évolution','',{force:1});for(const n of x.notes)P(dT(n.at),n.txt?n.txt:NOTEF.filter(([f])=>n[f]).map(([f,l])=>`${l} : ${n[f]}`).join(' · '),{sz:9.5})}
-    const ac=d.lignes.filter(l=>l.dept===k);if(ac.length)P('Actes posés',ac.map(l=>l.lib+(l.qty>1?' x'+l.qty:'')).join(' ; '))}
-  const IA=infAll(d);if(IA.length){H('Soins infirmiers');P('Passages',`${IA.length}, du ${dT(IA[0].at)} au ${dT(IA.at(-1).at)} (détail dans la fiche de surveillance infirmière)`)}
-  if(d.demandes.length){H('Examens et produits');for(const x of d.demandes)P(x.lib,`${DEPTS[x.to].s}, ${dD(x.at)}${x.statut==='fait'?' : '+(x.resultat||'fait'):' : non réalisé'}`)}
-  if(c){H('Conclusion');P('Issue',c.issue);P('',c.conclusion);if(c.reco)P('Recommandations',c.reco);yy+=2;P('',`Clôture médicale le ${dT(c.at)} par ${nameOf(c.par)}, ${DEPTS[c.dept].n}.`,{sz:9,c:[90,111,119]})}
-  need(26);yy+=10;pdfF(doc,'normal',9.5,[90,111,119]);doc.text('Signature et cachet du médecin',PW-M-70,yy);doc.setDrawColor(180,195,200);doc.line(PW-M-70,yy+16,PW-M,yy+16);
+    if((x.notes||[]).length){P('Évolution','',{force:1});for(const n of x.notes)P(dT(n.at)+(n.par?' · '+whoName(n.par):''),n.txt?n.txt:NOTEF.filter(([f])=>n[f]).map(([f,l])=>`${l} : ${n[f]}`).join(' · '),{sz:9.5})}
+    const ac=d.lignes.filter(l=>l.dept===k);if(ac.length)P('Actes posés',ac.map(l=>l.lib+(l.qty>1?' x'+l.qty:'')).join(' ; '));
+    const who=[...new Set([x.par,...(x.notes||[]).map(n=>n.par),...(d.inf?.[k]||[]).map(i=>i.par)].filter(Boolean))].map(whoName);if(who.length)P('Intervenant'+(who.length>1?'s':''),who.join(' ; '),{c:[11,79,108]})}
+  const IA=infAll(d);if(IA.length){H('Soins infirmiers');P('Passages',`${IA.length}, du ${dT(IA[0].at)} au ${dT(IA.at(-1).at)} (détail dans la fiche de surveillance infirmière)`);P('Infirmier(ère)s',[...new Set(IA.map(i=>i.par))].map(whoName).join(' ; '))}
+  if(d.demandes.length){H('Examens et produits');for(const x of d.demandes)P(x.lib,`${DEPTS[x.to].s}, ${dD(x.at)}${x.statut==='fait'?' : '+(x.resultat||'fait')+(x.resPar?' (par '+whoName(x.resPar)+')':''):' : non réalisé'}`)}
+  if(c){H('Conclusion');P('Issue',c.issue);P('',c.conclusion);if(c.reco)P('Recommandations',c.reco);yy+=2;P('',`Clôture médicale le ${dT(c.at)} par ${drName(c.par)}, ${DEPTS[c.dept].n}.`,{sz:9,c:[90,111,119]})}
+  need(30);yy+=10;pdfF(doc,'normal',9.5,[90,111,119]);doc.text('Signature et cachet du médecin',PW-M-70,yy);if(c){pdfF(doc,'bold',10);doc.text(pdfTx(drName(c.par)),PW-M-70,yy+5,{maxWidth:70})}doc.setDrawColor(180,195,200);doc.line(PW-M-70,yy+20,PW-M,yy+20);
   pdfFoot(doc);return doc.output('arraybuffer')}
 /* ---------- Fiche de surveillance infirmière : rapport PDF / impression ---------- */
 function infModel(d,L,ALL){ALL=ALL||L;
@@ -1583,7 +1626,7 @@ function infModel(d,L,ALL){ALL=ALL||L;
    {s:'Dispositifs / actes invasifs'},...INF_DISP.map(([k,l])=>({l,f:x=>x.disp?.includes(k)?{ok:1}:null})),
    {s:'Traitements / doses'},...(meds.length?meds.map(m=>({l:m,f:x=>{const t=(x.ttt||[]).find(t=>t.m?.trim().toLowerCase()===m.toLowerCase());return t?(t.ok?{ok:1,t:t.dose||'',sub:t.voie||''}:{t:'Non donné',ab:1}):null}})):[{e:'Aucun traitement enregistré.'}]),
    {s:'Actes infirmiers facturés'},...(codes.length?codes.map(c=>({l:cat(c)?.lib||c,f:x=>{const q=AM[ALL.indexOf(x)][c];return q?{ok:1,t:q>1?'x'+q:''}:null}})):[{e:'Aucun acte enregistré.'}]),
-   {s:'Signature'},{l:'Infirmier(ère)',f:x=>({t:nameOf(x.par),sm:1})}]}
+   {s:'Signature'},{l:'Infirmier(ère)',f:x=>({t:whoName(x.par),sm:1})}]}
 async function infPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',format:'a4',orientation:'landscape'}),PW=297,PH=210,M=12,p=pat(d.pid),ALL=infAll(d);let yy=0;
   const tx=v=>String(v??'').replace(/[  ]/g,' ').replace(/[−–—]/g,'-').replace(/[’‘]/g,"'").replace(/[≥]/g,'>=').replace(/[≤]/g,'<=').replace(/…/g,'...').replace(/₂/g,'2').replace(/[^\x00-\xff€]/g,'');
   const F=(w,sz,c=[15,42,51])=>{doc.setFont('helvetica',w);doc.setFontSize(sz);doc.setTextColor(...c)};
@@ -1633,7 +1676,7 @@ async function infPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',format:'
   const OBS=ALL.filter(x=>x.obs);
   if(OBS.length){doc.addPage();band(0);F('bold',12);doc.text('Observations et transmissions',M,yy);yy+=7;
     for(const x of OBS){const body=doc.splitTextToSize(tx(x.obs),PW-2*M-62);const h=body.length*4.4+4;if(yy+h>PH-14){doc.addPage();band(0)}
-      F('bold',8.5);doc.text(tx(dT(x.at)),M,yy);F('normal',8,[90,111,119]);doc.text(tx((DEPTS[x.dept]?.n||'')+' · '+nameOf(x.par)),M,yy+4,{maxWidth:58});
+      F('bold',8.5);doc.text(tx(dT(x.at)),M,yy);F('normal',8,[90,111,119]);doc.text(tx((DEPTS[x.dept]?.n||'')+' · '+whoName(x.par)),M,yy+4,{maxWidth:58});
       F('normal',9.5);doc.text(body,M+62,yy);yy+=Math.max(h,10);doc.setDrawColor(220,231,234);doc.line(M,yy-3,PW-M,yy-3)}}
   pdfFoot(doc);
   return doc.output('arraybuffer')}
@@ -1699,7 +1742,7 @@ async function vitEPushFor(eid,B){const V=B.vitrine,e=B.etab;if(!V||!e)return;if
 async function metaNom(eid,nom){const m=db.peek(mP(eid));if(m&&nom&&m.nom!==nom){m.nom=nom;await db.doc(mP(eid)).set(m);if(eid===S.eid)S.meta=m}}
 async function fiDecide(id,ok){const r=(S.B.ficheReq||[]).find(x=>x.id===id);if(!r||r.statut!=='demandé')return;let motif='';
   if(ok){if(!await ask('Autoriser la modification ?',`La fiche de l’établissement sera mise à jour (${r.ch.length} rubrique(s)) et synchronisée avec le profil du propriétaire et la vitrine publique.`))return}
-  else{motif=await new Promise(res=>{openD(`<h2>Refuser la modification ?</h2><p class="muted" style="margin-top:0">Demande de ${esc(nameOf(r.par))} du ${dT(r.at)}.</p><label for="frM">Motif (facultatif)</label><textarea id="frM" rows="2"></textarea><div class="act"><button class="btn" id="frN">Annuler</button><button class="btn d" id="frY">Refuser la demande</button></div>`);$('#frN').onclick=()=>{closeD();res(null)};$('#frY').onclick=()=>{const v=$('#frM').value.trim();closeD();res(v)}});if(motif===null)return}
+  else{motif=await new Promise(res=>{openD(`<h2>Refuser la modification ?</h2><p class="muted" style="margin-top:0">Demande de ${esc(whoName(r.par))} du ${dT(r.at)}.</p><label for="frM">Motif (facultatif)</label><textarea id="frM" rows="2"></textarea><div class="act"><button class="btn" id="frN">Annuler</button><button class="btn d" id="frY">Refuser la demande</button></div>`);$('#frN').onclick=()=>{closeD();res(null)};$('#frY').onclick=()=>{const v=$('#frM').value.trim();closeD();res(v)}});if(motif===null)return}
   await mutate(B=>{const x=B.ficheReq.find(y=>y.id===id);x.statut=ok?'approuvé':'refusé';x.dec={at:now(),par:S.u,motif};if(ok){B.etab={...x.data,maj:now(),par:x.par,appr:S.u};B.nom=x.data.nomE||B.nom}});
   if(ok){await metaNom(S.eid,S.B.etab.nomE);if(S.B.vitrine?.pub)await vitEPushFor(S.eid,S.B);await ownerPull()}
   toast(ok?'Modification autorisée : fiche mise à jour.':'Demande refusée.')}
@@ -1710,7 +1753,7 @@ async function ownerPush(out){const eid=out.pro?.eid;if(!out.roles?.pro||!eid||!
   await withB(eid,B=>{if(B.owner!==S.u)return;B.etab={...ficheClean(out.pro),maj:out.pro.maj,par:S.u,src:'profil'};B.nom=B.etab.nomE||B.nom;B2=B});
   if(B2){await metaNom(eid,B2.etab.nomE);if(B2.vitrine?.pub)await vitEPushFor(eid,B2)}}
 function vFicheReqSec(){const L=fiPend();if(!L.length)return'';
-  return`<section class="card" style="margin-bottom:14px;border-color:#fed7aa"><h2>Modifications de la fiche de l’établissement à autoriser (${L.length})</h2>${L.map(r=>`<div class="sec"><p style="margin:0 0 8px"><b>Demandée le ${dT(r.at)} par ${esc(nameOf(r.par))}</b></p>
+  return`<section class="card" style="margin-bottom:14px;border-color:#fed7aa"><h2>Modifications de la fiche de l’établissement à autoriser (${L.length})</h2>${L.map(r=>`<div class="sec"><p style="margin:0 0 8px"><b>Demandée le ${dT(r.at)} par ${esc(whoName(r.par))}</b></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Rubrique</th><th>Actuellement</th><th>Proposé</th></tr></thead><tbody>${r.ch.map(k=>`<tr><td data-l="Rubrique">${esc(fiLab(k))}</td><td data-l="Actuellement" class="muted">${esc(fiVal(k,S.B.etab?.[k])||'—')}</td><td data-l="Proposé"><b>${esc(fiVal(k,r.data[k])||'—')}</b></td></tr>`).join('')}</tbody></table></div>
     <div class="act" style="justify-content:flex-start"><button class="btn p s" data-a="fiApp" data-i="${r.id}">Autoriser</button><button class="btn s d" data-a="fiRef" data-i="${r.id}">Refuser</button></div></div>`).join('')}</section>`}
 /* clôture administrative : réservée à la Réception et facturation, après confirmation de l'encaissement */
@@ -1765,13 +1808,13 @@ function tResume(d,p){const dep=S.dept,full=dep==='REC'||isClin(dep);
    <dt>Groupe sanguin</dt><dd>${esc(p.groupe)||'—'}</dd><dt>Allergies</dt><dd>${esc(p.allergies)||'Aucune connue'}</dd></dl>
    ${dep==='REC'?`<button class="btn s" data-a="editpat" data-pid="${esc(p.id)}" style="margin-top:10px">Modifier l'identité</button>`:''}</section>
   <section class="sec"><h3>Parcours dans l'hôpital</h3><div class="path">${d.orient.map((o,i)=>`${i?'<span class="arr">→</span>':''}${deptTag(o.dept)}`).join('')}</div>
-   <div style="margin-top:10px">${d.orient.map(o=>`<div class="muted" style="font-size:13px">${dT(o.at)} · ${esc(DEPTS[o.dept].s)}${o.prio?' ('+PRIO[o.prio][0]+')':''} : ${esc(o.motif||'')} — ${esc(nameOf(o.par))}</div>`).join('')}</div>
-   ${d.clotMed?`<div class="note" style="margin-top:12px"><b>Clôture médicale</b> le ${dT(d.clotMed.at)} par ${esc(nameOf(d.clotMed.par))} (${esc(DEPTS[d.clotMed.dept].s)}) · issue : ${esc(d.clotMed.issue)}</div>`:''}
-   ${d.statut==='clos'?`<div class="note">Clôture administrative le ${dT(d.clotAdm.at)} par ${esc(nameOf(d.clotAdm.par))}${d.clotAdm.impaye>0?' · impayé : '+fmt(d.clotAdm.impaye):''}</div>`:''}</section></div>
+   <div style="margin-top:10px">${d.orient.map(o=>`<div class="muted" style="font-size:13px">${dT(o.at)} · ${esc(DEPTS[o.dept].s)}${o.prio?' ('+PRIO[o.prio][0]+')':''} : ${esc(o.motif||'')} — ${esc(whoName(o.par))}</div>`).join('')}</div>
+   ${d.clotMed?`<div class="note" style="margin-top:12px"><b>Clôture médicale</b> le ${dT(d.clotMed.at)} par ${esc(drName(d.clotMed.par))} (${esc(DEPTS[d.clotMed.dept].s)}) · issue : ${esc(d.clotMed.issue)}</div>`:''}
+   ${d.statut==='clos'?`<div class="note">Clôture administrative le ${dT(d.clotAdm.at)} par ${esc(whoName(d.clotAdm.par))}${d.clotAdm.impaye>0?' · impayé : '+fmt(d.clotAdm.impaye):''}</div>`:''}</section></div>
   ${CLIN.includes(dep)?`<h3 style="margin:6px 0 10px">Éléments du dossier clinique</h3>${d.depts.filter(k=>d.clin[k]&&Object.keys(d.clin[k]).some(f=>f!=='at'&&f!=='par')).map(k=>clinBlock(d,k,false)).join('')||'<p class="muted sec">Aucun élément clinique enregistré pour le moment.</p>'}`:''}
   ${full||isClin(dep)?`<section class="sec"><h3>Dossiers précédents (${prev.length})</h3>${prev.map(x=>`<div class="it" style="cursor:default;margin-bottom:6px"><span class="av">${esc(DEPTS[x.orient[0].dept].s[0])}</span><span><b>${esc(x.id)} · ${dD(x.ouvert)}</b><small>${x.orient.map(o=>esc(DEPTS[o.dept].s)).join(' → ')}${x.clotMed&&isClin(dep)?' · '+esc(x.clotMed.issue)+' · '+esc((x.clotMed.conclusion||'').slice(0,90)):''}</small></span>${isClin(dep)&&x.clotMed?`<button class="btn s" data-a="dlrap" data-did="${esc(x.id)}">Rapport</button>`:dep==='REC'?`<button class="btn s" data-a="dos" data-did="${esc(x.id)}">Ouvrir</button>`:''}</div>`).join('')||'<p class="muted">Premier passage dans l’établissement.</p>'}</section>`:''}`}
 const NOTEF=[['plaintes','Plaintes'],['signes','Signes et constantes'],['diagnostic','Diagnostic'],['conduite','Prise en charge']];
-const noteHtml=n=>`<div class="muted" style="font-size:13px;margin-top:8px">${dT(n.at)} · ${esc(nameOf(n.par))}</div>`+(n.txt?`<div class="res">${esc(n.txt)}</div>`:`<dl class="kv res">${NOTEF.map(([f,l])=>n[f]?`<dt>${l}</dt><dd>${esc(n[f])}</dd>`:'').join('')}</dl>`);
+const noteHtml=n=>`<div class="muted" style="font-size:13px;margin-top:8px">${dT(n.at)} · ${esc(whoName(n.par))}</div>`+(n.txt?`<div class="res">${esc(n.txt)}</div>`:`<dl class="kv res">${NOTEF.map(([f,l])=>n[f]?`<dt>${l}</dt><dd>${esc(n[f])}</dd>`:'').join('')}</dl>`);
 const noteRep=n=>`<p><b>${dT(n.at)} :</b> ${n.txt?esc(n.txt):NOTEF.filter(([f])=>n[f]).map(([f,l])=>`${l} : ${esc(n[f])}`).join(' · ')}</p>`;
 function clinBlock(d,k,edit){const c=d.clin[k]||{},a=c.adm,sej=SEJ.includes(k),dead=k==='MOR';
   const classes=S.B.cat.filter(x=>x.dept===k&&x.type==='nuitee'&&x.actif);
@@ -1788,7 +1831,7 @@ function clinBlock(d,k,edit){const c=d.clin[k]||{},a=c.adm,sej=SEJ.includes(k),d
     <label for="cSi">Signes, symptômes et constantes (${SIGHINT[k]||'TA, pouls, T°, poids, SpO₂…'})</label><textarea id="cSi">${esc(c.signes||'')}</textarea>
     <label for="cDi">Diagnostic</label><textarea id="cDi">${esc(c.diagnostic||'')}</textarea>
     <label for="cCo">Prise en charge préconisée</label><textarea id="cCo">${esc(c.conduite||'')}</textarea>`}
-    <button class="btn p" style="margin-top:10px">Enregistrer</button>${c.at?` <span class="muted">Dernière mise à jour ${dT(c.at)} par ${esc(nameOf(c.par))}</span>`:''}</form>`:`<p class="muted" style="margin-top:0">Dossier clinique enregistré le ${dT(c.at)} par ${esc(nameOf(c.par))}. La suite de la prise en charge s'inscrit dans les notes d'évolution.</p><dl class="kv">${NOTEF.map(([f,l])=>c[f]?`<dt>${l}</dt><dd>${esc(c[f])}</dd>`:'').join('')}</dl>`}
+    <button class="btn p" style="margin-top:10px">Enregistrer</button>${c.at?` <span class="muted">Dernière mise à jour ${dT(c.at)} par ${esc(whoName(c.par))}</span>`:''}</form>`:`<p class="muted" style="margin-top:0">Dossier clinique enregistré le ${dT(c.at)} par ${esc(whoName(c.par))}. La suite de la prise en charge s'inscrit dans les notes d'évolution.</p><dl class="kv">${NOTEF.map(([f,l])=>c[f]?`<dt>${l}</dt><dd>${esc(c[f])}</dd>`:'').join('')}</dl>`}
    ${sej?`<h3 style="margin-top:16px">${dead?'Conservation':'Séjour et hébergement'}</h3><form id="fAdm" data-dep="${k}"><fieldset class="rofs row" ${aro?'disabled':''}>
      <div><label for="aD">Entrée le</label><input id="aD" type="date" value="${esc(a?.debut||today())}"></div><div><label for="aF">Sortie le (laisser vide si présent)</label><input id="aF" type="date" value="${esc(a?.fin||'')}"></div>
      <div style="flex:2 1 220px"><label for="aC">${dead?'Type de conservation':'Type d’hébergement'}</label><select id="aC">${classes.map(x=>`<option value="${x.code}" ${a?.classe===x.code?'selected':''}>${esc(x.lib)} · ${fmt(x.prix)} / nuit</option>`).join('')}</select></div>
@@ -1806,7 +1849,7 @@ function actsBlock(d,k){if(d.statut==='clos')return'';const items=S.B.cat.filter
 function tClin(d,p){const dep=S.dept,own=isClin(dep)&&d.depts.includes(dep),here=own&&cur(d)===dep;
   const others=d.depts.filter(k=>k!==dep||!here);
   const gone=own&&!here?d.orient.filter(o=>o.dept!==dep).at(-1):null;
-  return`${here?clinBlock(d,dep,true)+actsBlock(d,dep):own?`<p class="note w">Le patient a été orienté vers ${esc(DEPTS[cur(d)].n)}${gone?' le '+dT(gone.at):''} : votre service ne peut plus modifier ce dossier. Vos informations restent consultables ci-dessous.</p>`:'<p class="note">Votre service n’intervient pas encore dans ce dossier : vous pouvez le consulter. Pour y intervenir, le patient doit y être orienté.</p>'}
+  return`${d.clotMed?`<div class="note" style="margin-bottom:14px"><b>Dossier clôturé médicalement</b> le ${dT(d.clotMed.at)} par <b>${esc(drName(d.clotMed.par))}</b> (${esc(DEPTS[d.clotMed.dept].n)}) · issue : ${esc(d.clotMed.issue)}</div>`:''}${here?clinBlock(d,dep,true)+actsBlock(d,dep):own?`<p class="note w">Le patient a été orienté vers ${esc(DEPTS[cur(d)].n)}${gone?' le '+dT(gone.at):''} : votre service ne peut plus modifier ce dossier. Vos informations restent consultables ci-dessous.</p>`:'<p class="note">Votre service n’intervient pas encore dans ce dossier : vous pouvez le consulter. Pour y intervenir, le patient doit y être orienté.</p>'}
    ${others.filter(k=>d.clin[k]).map(k=>clinBlock(d,k,false)).join('')}`}
 function tDem(d,p){const dep=S.dept,tech=TECH.includes(dep),l=tech?d.demandes.filter(x=>x.to===dep):d.demandes;
   const canAsk=isClin(dep)&&cur(d)===dep&&!d.clotMed&&d.statut==='ouvert';const dest=S.view.dest||'LAB';
@@ -1817,15 +1860,15 @@ function tDem(d,p){const dep=S.dept,tech=TECH.includes(dep),l=tech?d.demandes.fi
      <button class="btn p" style="flex:0 0 auto">Envoyer la demande</button></form></section>`:''}
    <section class="sec"><h3>${tech?'Bilans et produits adressés à votre service':'Tous les bilans et produits'}</h3>${l.map(x=>`<div style="border-top:1px solid var(--line);padding:10px 0">
      <div class="hd" style="margin:0"><span><b>${esc(x.lib)}</b> × ${x.qty} ${deptTag(x.to)}</span>${x.statut==='fait'?'<span class="tag g">Fait</span>':x.statut==='facturé'?'<span class="tag b">Facturé, en cours</span>':'<span class="tag o">En attente</span>'}</div>
-     <div class="muted" style="font-size:13px">Demandé par ${esc(DEPTS[x.from].s)} (${esc(nameOf(x.par))}) le ${dT(x.at)}${x.note?' · '+esc(x.note):''}</div>
-     ${x.statut==='fait'?`<div class="res">${esc(x.resultat||'')}</div><div class="muted" style="font-size:12px">${x.to==='PHA'?'Délivré':'Résultat remis'} le ${dT(x.resAt)} par ${esc(nameOf(x.resPar))}${x.sansPaiement?' · <b>remis avant encaissement</b>':''}</div>`:
+     <div class="muted" style="font-size:13px">Demandé par ${esc(DEPTS[x.from].s)} (${esc(whoName(x.par))}) le ${dT(x.at)}${x.note?' · '+esc(x.note):''}</div>
+     ${x.statut==='fait'?`<div class="res">${esc(x.resultat||'')}</div><div class="muted" style="font-size:12px">${x.to==='PHA'?'Délivré':'Résultat remis'} le ${dT(x.resAt)} par ${esc(whoName(x.resPar))}${x.sansPaiement?' · <b>remis avant encaissement</b>':''}</div>`:
       tech&&x.to===dep&&d.statut!=='clos'?(x.statut==='facturé'?`<div style="margin-top:6px">${payTag(d,x.ligne)}</div><form data-res="${esc(x.id)}" class="row" style="margin-top:6px">${dep==='PHA'?`<div style="flex:3 1 200px"><label for="rn-${esc(x.id)}">Remarque (lot, substitution…)</label><input id="rn-${esc(x.id)}"></div>`:`<div style="flex:1 1 100%"><label for="r-${esc(x.id)}">Résultat</label><textarea id="r-${esc(x.id)}" required></textarea></div>`}<button class="btn p" style="flex:0 0 auto">${dep==='PHA'?'Délivrer le produit':'Remettre le résultat'}</button></form>`:
        `<form data-fac="${esc(x.id)}" class="row" style="margin-top:6px"><div style="flex:0 1 130px"><label for="fq-${esc(x.id)}">Quantité</label><input id="fq-${esc(x.id)}" inputmode="numeric" value="${x.qty}"></div><span class="muted" style="flex:2 1 200px;align-self:center">${fmt(cat(x.code)?.prix||0)} l'unité · à cocher dans la grille pour facturer</span><button class="btn p" style="flex:0 0 auto">Cocher et facturer</button></form>`):''}</div>`).join('')||'<p class="muted">Aucun bilan ni produit demandé.</p>'}</section>`}
 function lineTable(l,del,d){const st=d?payState(d):{},locked=x=>!!st[x.id]&&st[x.id]!=='due',canDel=x=>del&&!x.auto&&!locked(x)&&(S.dept==='REC'||(x.dept===S.dept&&(TECH.includes(S.dept)||cur(d)===S.dept)));
   const canAnn=x=>del&&!x.auto&&!x.annule&&locked(x)&&(S.dept==='REC'||x.dept===S.dept||isAdmin());
   const act=x=>x.annule?'<span class="tag k">Annulé</span>':!locked(x)?`<span class="tag r">Pas encore encaissé</span>${canDel(x)?` <button class="btn s d" data-a="delline" data-id="${esc(x.id)}" aria-label="Retirer la ligne">×</button>`:''}`:locked(x)?`${st[x.id]==='part'?'<span class="tag o" title="Ligne en partie couverte par les paiements : elle ne peut plus être modifiée">Partiellement encaissé</span>':'<span class="tag g" title="Ligne encaissée : elle ne peut plus être modifiée">Encaissé</span>'}${pendAnn(d,x.id)?' <span class="tag o">Annulation demandée</span>':canAnn(x)?` <button class="btn s" data-a="annreq" data-id="${esc(x.id)}">Annuler…</button>`:''}`:'';
   return`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Service</th><th>Libellé</th><th class="m">Qté</th><th class="m">P.U.</th><th class="m">Montant</th><th class="m pc">Paiement</th></tr></thead><tbody>
-   ${l.map(x=>`<tr style="${x.annule?'opacity:.6':''}"><td>${x.at?dD(x.at):'auto'}</td><td>${esc(DEPTS[x.dept].s)}</td><td>${x.annule?`<s>${esc(x.lib)}</s><br><small class="muted">Annulé le ${dD(x.annule.at)}, autorisé par ${esc(nameOf(x.annule.par))}</small>`:esc(x.lib)}</td><td class="m">${x.qty}</td><td class="m">${fmt(x.pu)}</td><td class="m">${x.annule?`<s>${fmt(x.total)}</s><br>${fmt(0)}`:fmt(x.total)}</td><td class="m pc"><div class="pact">${act(x)}</div></td></tr>`).join('')}</tbody></table></div>`}
+   ${l.map(x=>`<tr style="${x.annule?'opacity:.6':''}"><td>${x.at?dD(x.at):'auto'}</td><td>${esc(DEPTS[x.dept].s)}</td><td>${x.annule?`<s>${esc(x.lib)}</s><br><small class="muted">Annulé le ${dD(x.annule.at)}, autorisé par ${esc(whoName(x.annule.par))}</small>`:esc(x.lib)}</td><td class="m">${x.qty}</td><td class="m">${fmt(x.pu)}</td><td class="m">${x.annule?`<s>${fmt(x.total)}</s><br>${fmt(0)}`:fmt(x.total)}</td><td class="m pc"><div class="pact">${act(x)}</div></td></tr>`).join('')}</tbody></table></div>`}
 function tFact(d){const dep=S.dept,all=dep==='REC',l=all?lines(d):lines(d).filter(x=>x.dept===dep),t=r2(l.reduce((s,x)=>s+lv(x),0));
   return`<section class="sec"><div class="hd" style="margin:0"><h3>${all?'Facture du dossier':'Facturation de votre service'}</h3><span class="muted">${l.length} ligne${l.length>1?'s':''}</span></div>
    ${l.length?lineTable(l,d.statut!=='clos',d):'<p class="muted">Aucune ligne facturée.</p>'}
@@ -1837,8 +1880,8 @@ function tFact(d){const dep=S.dept,all=dep==='REC',l=all?lines(d):lines(d).filte
    ${dep==='REC'&&d.statut!=='clos'?actsBlock(d,'REC'):''}</section>`}
 function annHist(d,dep){const a=(d.annul||[]).filter(x=>!dep||x.dept===dep||d.lignes.find(l=>l.id===x.ligne)?.dept===dep),r=dep?[]:d.pay.filter(y=>y.montant<0);
   if(!a.length&&!r.length)return'';
-  return`<h3 style="margin-top:16px">Annulations et remboursements</h3><div class="list">${a.map(x=>`<div class="it" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(x.lib)} · ${fmt(x.montant)}</b><small>Demandé le ${dT(x.at)} par ${esc(nameOf(x.par))} (${esc(DEPTS[x.dept]?.s||'')}) · motif : ${esc(x.motif)}</small>${x.statut==='approuvé'?`<small>Autorisé le ${dT(x.decAt)} par l'administrateur ${esc(nameOf(x.decPar))}</small>`:x.statut==='refusé'?`<small>Refusé le ${dT(x.decAt)} par ${esc(nameOf(x.decPar))}${x.decMotif?' : '+esc(x.decMotif):''}</small>`:''}</span>${x.statut==='approuvé'?'<span class="tag g">Annulé</span>':x.statut==='refusé'?'<span class="tag r">Refusé</span>':'<span class="tag o">En attente de l’administrateur</span>'}</div>`).join('')}
-   ${r.map(y=>`<div class="it" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><b>Remboursement ${esc(y.num)} · ${fmt(-y.montant)}</b><small>${dT(y.at)} · ${esc(y.mode)}${y.ref?' · '+esc(y.ref):''} · par ${esc(nameOf(y.par))}</small></span><span class="tag b">Remboursé</span></div>`).join('')}</div>`}
+  return`<h3 style="margin-top:16px">Annulations et remboursements</h3><div class="list">${a.map(x=>`<div class="it" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(x.lib)} · ${fmt(x.montant)}</b><small>Demandé le ${dT(x.at)} par ${esc(whoName(x.par))} (${esc(DEPTS[x.dept]?.s||'')}) · motif : ${esc(x.motif)}</small>${x.statut==='approuvé'?`<small>Autorisé le ${dT(x.decAt)} par l'administrateur ${esc(nameOf(x.decPar))}</small>`:x.statut==='refusé'?`<small>Refusé le ${dT(x.decAt)} par ${esc(nameOf(x.decPar))}${x.decMotif?' : '+esc(x.decMotif):''}</small>`:''}</span>${x.statut==='approuvé'?'<span class="tag g">Annulé</span>':x.statut==='refusé'?'<span class="tag r">Refusé</span>':'<span class="tag o">En attente de l’administrateur</span>'}</div>`).join('')}
+   ${r.map(y=>`<div class="it" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><b>Remboursement ${esc(y.num)} · ${fmt(-y.montant)}</b><small>${dT(y.at)} · ${esc(y.mode)}${y.ref?' · '+esc(y.ref):''} · par ${esc(whoName(y.par))}</small></span><span class="tag b">Remboursé</span></div>`).join('')}</div>`}
 // Paiements répartis dans l'ordre réel : chaque ligne à sa date, chaque nuitée au jour où elle commence
 function payState(d){const pd=paid(d),m={},items=[],nd={};
   const ms=v=>{const t=Date.parse(v||'');return isFinite(t)?t:0};
@@ -1858,7 +1901,7 @@ function tPay(d){const r=reste(d),dep=S.dept;
      ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Libellé</th><th class="m">Montant</th><th class="m">Paiement</th></tr></thead><tbody>${l.map(x=>`<tr><td>${x.at?dD(x.at):'auto'}</td><td>${esc(x.lib)}</td><td class="m">${fmt(x.total)}</td><td>${payTag(d,x.id)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Votre service n’a rien facturé dans ce dossier.</p>'}</section>`}
   return`<section class="sec"><h3>Paiements au guichet unique</h3>
    <div class="kpis" style="margin:0 0 12px"><div class="card kpi"><div class="l">Total</div><div class="v">${fmt(total(d))}</div></div><div class="card kpi"><div class="l">Payé</div><div class="v">${fmt(paid(d))}</div></div><div class="card kpi m"><div class="l">${r<-0.004?'Crédit à rembourser':'Reste à payer'}</div><div class="v">${fmt(Math.abs(r))}</div><div class="l">${fc(Math.abs(r))}</div></div></div>
-   ${d.pay.length?`<div class="scroll"><table class="stack"><thead><tr><th>Reçu</th><th>Date</th><th>Mode</th><th>Référence</th><th>Caissier</th><th class="m">Montant</th><th></th></tr></thead><tbody>${d.pay.map(x=>`<tr><td>${esc(x.num)}${x.montant<0?' <span class="tag b">remboursement</span>':''}</td><td>${dT(x.at)}</td><td>${esc(x.mode)}</td><td>${esc(x.ref)}</td><td>${esc(nameOf(x.par))}</td><td class="m">${fmt(x.montant)}</td><td class="m"><button class="btn s" data-a="recu" data-id="${esc(x.id)}">Reçu</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement.</p>'}
+   ${d.pay.length?`<div class="scroll"><table class="stack"><thead><tr><th>Reçu</th><th>Date</th><th>Mode</th><th>Référence</th><th>Caissier</th><th class="m">Montant</th><th></th></tr></thead><tbody>${d.pay.map(x=>`<tr><td>${esc(x.num)}${x.montant<0?' <span class="tag b">remboursement</span>':''}</td><td>${dT(x.at)}</td><td>${esc(x.mode)}</td><td>${esc(x.ref)}</td><td>${esc(whoName(x.par))}</td><td class="m">${fmt(x.montant)}</td><td class="m"><button class="btn s" data-a="recu" data-id="${esc(x.id)}">Reçu</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Aucun paiement.</p>'}
    ${d.statut!=='clos'&&r<-0.004?`<div class="note w" style="margin-top:12px"><b>Crédit du patient : ${fmt(-r)}</b> (${fc(-r)}), à la suite d'une annulation autorisée par l'administrateur. Remboursez-le ici.</div><form id="fRmb" class="row" style="margin-top:8px"><div><label for="bM">Montant à rembourser ($)</label><input id="bM" inputmode="decimal" value="${String(r2(-r)).replace('.',',')}" required></div><div><label for="bMo">Mode</label><select id="bMo">${MODES.map(m=>`<option>${m}</option>`).join('')}</select></div><div style="flex:2 1 200px"><label for="bR">Référence</label><input id="bR"></div><button class="btn p" style="flex:0 0 auto">Rembourser</button></form>`:''}
    ${d.statut!=='clos'&&r>0.004?`<form id="fPay" class="row" style="margin-top:12px"><div><label for="yM">Montant ($)</label><input id="yM" inputmode="decimal" value="${String(r).replace('.',',')}" required></div><div><label for="yMo">Mode</label><select id="yMo">${MODES.map(m=>`<option>${m}</option>`).join('')}</select></div><div style="flex:2 1 200px"><label for="yR">Référence (transaction, bordereau…)</label><input id="yR"></div><button class="btn p" style="flex:0 0 auto">Encaisser</button></form>`:''}</section>`}
 function tRap(d){return`<section class="sec rep">${reportBody(d)}</section>`}
@@ -1871,9 +1914,9 @@ function reportBody(d){const p=pat(d.pid),c=d.clotMed;
    <h4>Parcours</h4><p>${d.orient.map(o=>`${dT(o.at)} : ${esc(DEPTS[o.dept].s)}${o.motif?' ('+esc(o.motif)+')':''}`).join('<br>')}</p>
    ${d.depts.map(sec).join('')}
    ${d.demandes.length?`<h4>Examens et produits</h4>${d.demandes.map(x=>`<p><b>${esc(x.lib)}</b> (${esc(DEPTS[x.to].s)}, ${dD(x.at)})${x.statut==='fait'?' : '+esc(x.resultat||'fait'):' : non réalisé'}</p>`).join('')}`:''}
-   ${c?`<h4>Conclusion</h4><p><b>Issue :</b> ${esc(c.issue)}</p><p>${esc(c.conclusion)}</p>${c.reco?`<p><b>Recommandations :</b> ${esc(c.reco)}</p>`:''}<p class="muted">Clôture médicale le ${dT(c.at)} par ${esc(nameOf(c.par))}, ${esc(DEPTS[c.dept].n)}.</p>`:''}`}
+   ${c?`<h4>Conclusion</h4><p><b>Issue :</b> ${esc(c.issue)}</p><p>${esc(c.conclusion)}</p>${c.reco?`<p><b>Recommandations :</b> ${esc(c.reco)}</p>`:''}<p class="muted">Clôture médicale le ${dT(c.at)} par ${esc(drName(c.par))}, ${esc(DEPTS[c.dept].n)}.</p>`:''}`}
 const docHtml=(title,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f2a33;max-width:800px;margin:30px auto;padding:0 20px}h1,h2{font-family:Outfit,Arial,sans-serif}h4{color:#0b7a75;border-bottom:2px solid #e3f4f2;padding-bottom:4px;margin:18px 0 6px;font-size:16px}.band{background:#0b2f3a;color:#fff;border-bottom:4px solid #13a89e;padding:14px 18px;margin:-30px -20px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.band h1{margin:0;font-size:21px;color:#fff}.band .sub{color:#a9c9cc;font-size:13px}.band .lg{white-space:nowrap}.b4l{background:#d42a2a;color:#fff;padding:0 .2em;border-radius:.18em}.muted{color:#5a6f77}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dce7ea;padding:6px;text-align:left}td.m,th.m{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #0b2f3a}@media print{body{margin:0}}</style></head><body><div class="band"><div><h1>${esc(S.B.nom)}</h1><div class="sub">${esc(title)}</div></div><b class="lg">SB<span class="b4l">4L</span><span style="color:#5eead4">Medical</span></b></div>${body}<p class="muted" style="margin-top:30px">Document édité le ${dT(now())} par ${esc(nameOf(S.u))}.</p></body></html>`;
-function receiptBody(d,y){const rb=y.montant<0;return`<h2>${rb?'Reçu de remboursement':'Reçu de paiement'} ${esc(y.num)}</h2><table><tbody><tr><td>Date</td><td class="m">${dT(y.at)}</td></tr><tr><td>${rb?'Montant remboursé':'Montant reçu'}</td><td class="m"><b>${fmt(Math.abs(y.montant))}</b> (${fc(Math.abs(y.montant))})</td></tr><tr><td>Mode</td><td class="m">${esc(y.mode)}${y.ref?' · '+esc(y.ref):''}</td></tr><tr><td>Caissier</td><td class="m">${esc(nameOf(y.par))}</td></tr></tbody></table>`}
+function receiptBody(d,y){const rb=y.montant<0;return`<h2>${rb?'Reçu de remboursement':'Reçu de paiement'} ${esc(y.num)}</h2><table><tbody><tr><td>Date</td><td class="m">${dT(y.at)}</td></tr><tr><td>${rb?'Montant remboursé':'Montant reçu'}</td><td class="m"><b>${fmt(Math.abs(y.montant))}</b> (${fc(Math.abs(y.montant))})</td></tr><tr><td>Mode</td><td class="m">${esc(y.mode)}${y.ref?' · '+esc(y.ref):''}</td></tr><tr><td>Caissier</td><td class="m">${esc(whoName(y.par))}</td></tr></tbody></table>`}
 function printDoc(html){return new Promise((res,rej)=>{try{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print();res()}catch(e){rej(e)}setTimeout(()=>f.remove(),60000)},350)}catch(e){rej(e)}})}
 async function loadJsPDF(){if(window.jspdf)return window.jspdf.jsPDF;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});return window.jspdf.jsPDF}
@@ -1884,7 +1927,7 @@ async function facturePdf(d,y){const J=await loadJsPDF(),doc=new J({unit:'mm',fo
   const need=h=>{if(yy+h>280){doc.addPage();yy=pdfBand(doc,SUB,0);np2=1}};
   yy=pdfBand(doc,SUB,1)+2;
   if(y){F('bold',14);doc.text(tx((y.montant<0?'Reçu de remboursement ':'Reçu de paiement ')+y.num),M,yy);yy+=7;F('normal',10);
-    for(const[k,v]of[['Date',dT(y.at)],[y.montant<0?'Montant remboursé':'Montant reçu',fmt(Math.abs(y.montant))+' ('+fc(Math.abs(y.montant))+')'],['Mode',y.mode+(y.ref?' · '+y.ref:'')],['Caissier',nameOf(y.par)]]){doc.setTextColor(90,111,119);doc.text(tx(k),M,yy);doc.setTextColor(15,42,51);doc.text(tx(v),M+40,yy);yy+=6}yy+=6}
+    for(const[k,v]of[['Date',dT(y.at)],[y.montant<0?'Montant remboursé':'Montant reçu',fmt(Math.abs(y.montant))+' ('+fc(Math.abs(y.montant))+')'],['Mode',y.mode+(y.ref?' · '+y.ref:'')],['Caissier',whoName(y.par)]]){doc.setTextColor(90,111,119);doc.text(tx(k),M,yy);doc.setTextColor(15,42,51);doc.text(tx(v),M+40,yy);yy+=6}yy+=6}
   F('bold',14);doc.text(tx('Facture · dossier '+d.id),M,yy);yy+=6;F('normal',10,[90,111,119]);doc.text(tx(pname(p)+' · '+p.id+(p.assurance?' · prise en charge : '+p.assurance:'')),M,yy,{maxWidth:PW-2*M});yy+=8;
   const cx=[M,M+30,PW-M-52,PW-M-28,PW-M];const head=()=>{doc.setFillColor(227,244,242);doc.rect(M,yy-4.5,PW-2*M,7,'F');F('bold',9,[11,79,108]);doc.text('Service',cx[0]+1,yy);doc.text('Libellé',cx[1],yy);doc.text('Qté',cx[2],yy,{align:'right'});doc.text('P.U.',cx[3],yy,{align:'right'});doc.text('Montant',cx[4]-1,yy,{align:'right'});yy+=7};
   head();F('normal',9);
@@ -1940,7 +1983,7 @@ function clotMedD(){const d=D();openD(`<h2>Clôture médicale</h2><p class="mute
 function approveIn(B,did,rid,auth){const d=B.dossiers[did],a=(d.annul||[]).find(x=>x.id===rid);if(!a||a.statut!=='demandé')return false;const l=d.lignes.find(x=>x.id===a.ligne);if(!l)return false;
   l.annule={at:now(),par:auth,motif:a.motif,dem:a.par};Object.assign(a,{statut:'approuvé',decAt:now(),decPar:auth});for(const y of d.demandes)if(y.ligne===l.id&&y.statut==='facturé'){y.statut='demandé';delete y.ligne}return true}
 function annReqD(lid){const d=D(),l=d.lignes.find(x=>x.id===lid);if(!l)return;const adm=isAdmin();
-  openD(`<h2>Annuler une ligne encaissée</h2><p><b>${esc(l.lib)}</b> × ${l.qty} · ${fmt(l.total)}<br><span class="muted">${esc(DEPTS[l.dept].n)} · facturé le ${dT(l.at)} par ${esc(nameOf(l.par))}</span></p>
+  openD(`<h2>Annuler une ligne encaissée</h2><p><b>${esc(l.lib)}</b> × ${l.qty} · ${fmt(l.total)}<br><span class="muted">${esc(DEPTS[l.dept].n)} · facturé le ${dT(l.at)} par ${esc(whoName(l.par))}</span></p>
    <p class="muted">Cette ligne a déjà été encaissée : son annulation demande l’autorisation d’un administrateur. Elle restera visible dans le dossier, barrée, avec le motif, le demandeur et l’administrateur qui l’a autorisée. Si le patient a trop payé, la réception pourra ensuite le rembourser au guichet.</p>
    <form id="fAnn"><label for="anM">Motif de l'annulation</label><textarea id="anM" required placeholder="Ex. : acte saisi par erreur, examen non réalisé, doublon…"></textarea>
    ${adm?`<div class="err" id="anE"></div><div class="act"><button type="button" class="btn" data-a="close">Fermer</button><button class="btn p" data-m="self">Annuler la ligne (vous êtes administrateur)</button></div>`:
@@ -2069,10 +2112,10 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.closest('#vA
     if(!/^[a-z0-9._-]{3,30}$/.test(u))return toast("Nom d'utilisateur invalide.");if(S.meta.members[u])return toast('Cette personne est déjà membre.');if(!depts.length&&!admin)return toast('Cochez au moins un département.');
     const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e6).padStart(6,'0'),salt=crypto.getRandomValues(new Uint8Array(16));
     const w=await wrapK(await derive(code,salt),S.EKraw);
+    clr();draftsSave();f.reset();
     await mutMeta(m=>{(m.invites??={})[u]={salt:b64(salt),wk:w,depts,med,admin,nom:nom||u,at:now()}});
     openD(`<h2>Invitation créée</h2><p>Communiquez ce code à <b>${esc(nom||u)}</b> (utilisateur <b>${esc(u)}</b>). Il ne sera plus affiché.</p><p style="font-family:Outfit,Inter,system-ui,sans-serif;font-size:40px;letter-spacing:.15em;text-align:center;margin:10px 0">${code}</p><p class="muted">Sur cet appareil, la personne se connecte à SB4LMedical avec son compte SB4L (ou le crée), puis saisit ce code.</p><div class="act"><button class="btn p" data-a="close">Terminé</button></div>`);return}
-  if(id==='fPw'){const a=$('#pw0').value,b=$('#pw1').value;if(b.length<6)return toast('Nouveau mot de passe : 6 caractères minimum.');if(b!==$('#pw2').value)return toast('La confirmation ne correspond pas.');
-    try{try{await idUnlock(S.u,a)}catch(x){return toast('Mot de passe actuel incorrect.')}await idRewrap(S.u,S.raw,b);['#pw0','#pw1','#pw2'].forEach(i=>$(i).value='');toast('Mot de passe changé pour toutes les applications SB4L.')}catch(x){toast(errMsg(x))}return}
+  if(id==='fPw')return pwChange();
 });
 }
 

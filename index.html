@@ -262,6 +262,12 @@ th.pc{min-width:190px;white-space:nowrap}
 .anb>*{margin:0!important}
 .anb .grid2{gap:16px;align-items:start}
 .anb .grid2>.card{margin:0}
+
+#vApp>nav.tabs{position:sticky;top:var(--hh,58px);z-index:13;transition:box-shadow .25s ease,border-color .25s ease}
+#vApp>nav.tabs.stuck{box-shadow:0 8px 16px rgb(11 47 58/.10);border-bottom-color:var(--line)}
+#vApp>nav.tabs.stuck button{padding-top:11px;padding-bottom:9px}
+#vApp>nav.tabs button{transition:padding .2s ease}
+@media(prefers-reduced-motion:reduce){#vApp>nav.tabs,#vApp>nav.tabs button{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -591,7 +597,7 @@ function render(){if(S.inHub)return renderHub();if(!S.B)return;uiSave();
   $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span></b>
    <div class="r"><label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(deptN(k))}</option>`).join('')}</select>
    <span class="u hm">${esc(nameOf(S.u))}${isMed()?' · médecin':''}</span><button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
-   ${S.view.n==='dos'?'':`<nav class="tabs">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
+   ${S.view.n==='dos'?'':`<nav class="tabs${scrollY>2?' stuck':''}">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
    <main>${S.view.n==='dos'?vDos():({accueil:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:vFile,tarifs:vTarifs,analyses:vAnalyses,autor:vAutor,rens:vRens,compte:vCompte}[S.tab]||(()=>''))()}${!myDepts().length&&S.tab==='compte'&&!isAdmin()?'<p class="muted" style="margin-top:14px">Aucun département ne vous est encore attribué : demandez à l’administrateur de vous en attribuer un.</p>':''}</main>`;
   $('#hDep')&&($('#hDep').onchange=e=>{S.dept=e.target.value;S.tab=null;S.view={n:'home'};render();scrollTo(0,0)});
   eyes($('#vApp'));restoreDrafts();requestAnimationFrame(syncBars);}
@@ -1966,13 +1972,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='anRep')return anReport();
   if(a==='anReset'){S.an.f[S.an.s]={};render();return}
   if(a==='satis')return satisDlg(b.dataset.did);
-  if(a==='tab'){S.tab=b.dataset.t;S.view={n:'home'};render();return}
+  if(a==='tab'){S.tab=b.dataset.t;S.view={n:'home'};render();tabTop();return}
   if(a==='newpat')return patForm();
   if(a==='pat')return patView(b.dataset.pid);
   if(a==='editpat'){closeD();return patForm(pat(b.dataset.pid))}
   if(a==='dos'){closeD();S.dstuck=false;S.view={n:'dos',did:b.dataset.did};render();scrollTo(0,0);return}
   if(a==='back'){S.view={n:'home'};render();return}
-  if(a==='dtab'){S.view.t=b.dataset.t;render();return}
+  if(a==='dtab'){const was=S.dstuck;S.view.t=b.dataset.t;render();if(was)dtabTop();return}
   if(a==='orient')return orientD();
   if(a==='annreq')return annReqD(b.dataset.id);
   if(a==='annok'){if(!isAdmin())return;const ok=await mutate(B=>approveIn(B,b.dataset.did,b.dataset.id,S.u));toast(ok?'Annulation autorisée : la ligne est barrée dans le dossier.':'Cette demande a déjà été traitée.');return}
@@ -2012,8 +2018,12 @@ function syncBars(){const h=$('#vApp header.top');if(!h)return;const y=scrollY;
   if(!h.classList.contains('mini')&&!S.mini)document.documentElement.style.setProperty('--hfull',h.getBoundingClientRect().height+'px');
   h.classList.toggle('mini',S.mini);
   const hh=h.getBoundingClientRect().height;document.documentElement.style.setProperty('--hh',hh+'px');
+  const nv=$('#vApp>nav.tabs');if(nv){const sn=scrollY>2&&nv.getBoundingClientRect().top<=hh+1;if(sn!==nv.classList.contains('stuck'))nv.classList.toggle('stuck',sn)}
   const pc=$('#vApp .pcard'),bar=$('#vApp .dbar');if(!pc||!bar)return;const st=pc.getBoundingClientRect().bottom<hh+6;
   if(st!==S.dstuck){S.dstuck=st;bar.classList.toggle('stuck',st);bar.querySelector('.dname')?.setAttribute('aria-hidden',String(!st))}}
+/* changement d'onglet alors que la barre est figée : afficher le haut du nouvel onglet, barre toujours figée */
+function tabTop(){const sp=$('#vApp .hsp'),h=$('#vApp header.top');if(!sp||!h)return;const thr=Math.max(0,sp.offsetHeight-h.getBoundingClientRect().height+1);if(scrollY>thr)scrollTo({top:thr,behavior:'instant'});syncBars()}
+function dtabTop(){const pc=$('#vApp .pcard'),h=$('#vApp header.top');if(!pc||!h)return;const y=scrollY+pc.getBoundingClientRect().bottom-h.getBoundingClientRect().height+8;if(scrollY>y)scrollTo({top:y,behavior:'instant'});syncBars()}
 let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;syncBars()})},{passive:true});
 addEventListener('resize',()=>syncBars());
 document.addEventListener('transitionend',e=>{if(e.target.matches?.('#vApp header.top'))syncBars()});

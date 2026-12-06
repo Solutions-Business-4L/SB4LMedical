@@ -1492,16 +1492,16 @@ function infCurve(L){const P=L.filter(x=>x.v?.t||x.v?.fc);if(P.length<2)return''
   const yT=v=>H-12-(Math.min(42,Math.max(35,v))-35)/7*(H-24),yF=v=>H-12-(Math.min(180,Math.max(40,v))-40)/140*(H-24);
   const line=(k,y,c)=>{const pts=P.map((x,i)=>x.v?.[k]?[X(i),y(+x.v[k])]:null).filter(Boolean);return pts.length?`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${pts.map(p=>p.map(z=>z.toFixed(1)).join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="${c}"/>`).join('')}`:''};
   return`<figure class="tch icurve"><svg viewBox="0 0 ${W} ${H+18}" role="img" aria-label="Courbe de température et de pouls">
-   <rect x="${pl}" y="${yT(38)}" width="${W-pl-pr}" height="${yT(37)-yT(38)}" fill="#fee2e2" opacity=".55"/>
+   <rect x="${pl}" y="${yT(42)}" width="${W-pl-pr}" height="${yT(38)-yT(42)}" fill="#fee2e2" opacity=".55"/>
    ${[36,37,38,39,40].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yT(v)}" y2="${yT(v)}" stroke="var(--line)" stroke-dasharray="${v===38?'':'3 4'}"/><text x="${pl-6}" y="${yT(v)+4}" font-size="11" text-anchor="end" fill="#c62828">${v}°</text>`).join('')}
    ${[60,100,140].map(v=>`<text x="${W-pr+6}" y="${yF(v)+4}" font-size="11" fill="#0b4f6c">${v}</text>`).join('')}
    ${line('t',yT,'#c62828')}${line('fc',yF,'#0b4f6c')}
    ${P.map((x,i)=>i%Math.ceil(n/8)?'':`<text x="${X(i).toFixed(1)}" y="${H+14}" font-size="10.5" text-anchor="middle" fill="var(--mute)">${new Date(x.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} ${x.at.slice(11,16)}</text>`).join('')}</svg>
    <figcaption><span style="color:#c62828">●</span> Température (°C, échelle de gauche) · <span style="color:#0b4f6c">●</span> Pouls (bpm, échelle de droite) · bande rose : fièvre (≥ 38 °C)</figcaption></figure>`}
-function infTable(d,L){const d0=Date.parse(L[0].at.slice(0,10)+'T12:00'),day=x=>Math.round((Date.parse(x.at.slice(0,10)+'T12:00')-d0)/864e5)+1,groups=[];
+function infTable(d,L,ALL){ALL=ALL||L;const d0=Date.parse(ALL[0].at.slice(0,10)+'T12:00'),day=x=>Math.round((Date.parse(x.at.slice(0,10)+'T12:00')-d0)/864e5)+1,groups=[];
   for(const x of L){const j=day(x),g=groups.at(-1);if(g&&g.j===j)g.n++;else groups.push({j,n:1,date:x.at.slice(0,10)})}
   const meds=[...new Map(L.flatMap(x=>(x.ttt||[]).filter(t=>t.m).map(t=>[t.m.trim().toLowerCase(),t.m.trim()]))).values()];
-  const IL=d.lignes.filter(l=>!l.annule&&cat(l.code)?.dept==='INF'),AM=L.map(()=>({}));for(const l of IL){let j=0;L.forEach((x,i)=>{if(Date.parse(x.at)<=Date.parse(l.at))j=i});AM[j][l.code]=(AM[j][l.code]||0)+l.qty}
+  const IL=d.lignes.filter(l=>!l.annule&&cat(l.code)?.dept==='INF'),AM=ALL.map(()=>({}));for(const l of IL){let j=0;ALL.forEach((x,i)=>{if(Date.parse(x.at)<=Date.parse(l.at))j=i});AM[j][l.code]=(AM[j][l.code]||0)+l.qty}
   const codes=[...new Set(IL.map(l=>l.code))];
   const row=(l,f,cls='')=>`<tr class="${cls}"><th scope="row">${l}</th>${L.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`,sec=l=>`<tr class="isec"><th colspan="${L.length+1}">${l}</th></tr>`;
   const vv=(x,k)=>{const v=x.v?.[k];return v===''||v==null?'':`<span class="${infAb(k,v)?'ab':''}">${esc(String(v).replace('.',','))}</span>`};
@@ -1512,15 +1512,128 @@ function infTable(d,L){const d0=Date.parse(L[0].at.slice(0,10)+'T12:00'),day=x=>
    ${row('Douleur (EVA)',x=>x.v?.dlr!==''&&x.v?.dlr!=null?`<span class="${+x.v.dlr>=7?'ab':''}">${esc(x.v.dlr)}/10</span>`:'')}${row('Diurèse (mL)',x=>vv(x,'diur'))}${row('Poids (kg)',x=>vv(x,'poids'))}${row('Conscience',x=>esc((x.v?.cs||'').replace(/ \(.\)$/,'')))}
    ${sec('Dispositifs / actes invasifs')}${INF_DISP.map(([k,l])=>row(l,x=>x.disp?.includes(k)?'<span class="ok">✓</span>':'')).join('')}
    ${sec('Traitements / doses')}${meds.map(m=>row(esc(m),x=>{const t=(x.ttt||[]).find(t=>t.m?.trim().toLowerCase()===m.toLowerCase());return t?(t.ok?`<span class="ok">✓</span> ${esc(t.dose||'')}<small>${esc(t.voie||'')}</small>`:`<span class="ab" title="Non administré">✗</span> <small>non donné</small>`):''})).join('')||`<tr><td colspan="${L.length+1}" class="muted">Aucun traitement enregistré.</td></tr>`}
-   ${sec('Actes infirmiers facturés')}${codes.map(c=>row(esc(cat(c)?.lib||c),x=>{const q=AM[L.indexOf(x)][c];return q?`<span class="ok">✓</span>${q>1?' ×'+q:''}`:''})).join('')||`<tr><td colspan="${L.length+1}" class="muted">Aucun acte enregistré.</td></tr>`}
+   ${sec('Actes infirmiers facturés')}${codes.map(c=>row(esc(cat(c)?.lib||c),x=>{const q=AM[ALL.indexOf(x)][c];return q?`<span class="ok">✓</span>${q>1?' ×'+q:''}`:''})).join('')||`<tr><td colspan="${L.length+1}" class="muted">Aucun acte enregistré.</td></tr>`}
    ${sec('Observations et transmissions')}${row('Observations',x=>x.obs?`<span class="obs" title="${esc(x.obs)}">${esc(x.obs)}</span>`:'')}${row('Infirmier(ère)',x=>`<small>${esc(nameOf(x.par))}</small>`)}
    </tbody></table></div>`}
 function tInf(d,p){const dep=S.dept,own=isClin(dep)&&d.depts.includes(dep),here=own&&cur(d)===dep&&!d.clotMed,L=infAll(d);
   const lastV=L.filter(x=>x.v&&Object.values(x.v).some(v=>v!==''&&v!=null)).at(-1);
   return`${here?infForm(d,dep)+infActs(d,dep):d.clotMed?'<p class="note w">Le dossier a fait l’objet d’une clôture médicale : les soins infirmiers ne sont plus modifiables.</p>':own?`<p class="note w">Le patient a été orienté vers ${esc(DEPTS[cur(d)].n)} : votre service ne peut plus ajouter de passage. La fiche reste consultable ci-dessous.</p>`:'<p class="note">Votre service n’intervient pas encore dans ce dossier : vous pouvez consulter la fiche de surveillance.</p>'}
-   <section class="sec"><h3>Fiche de surveillance infirmière <span class="muted" style="font-weight:400;font-size:13px">· ${L.length} passage${L.length>1?'s':''}</span></h3>
+   <section class="sec"><div class="hd" style="margin-bottom:6px"><h3 style="margin:0">Fiche de surveillance infirmière <span class="muted" style="font-weight:400;font-size:13px">· ${L.length} passage${L.length>1?'s':''}</span></h3>${L.length?'<button class="btn s" data-a="infPdf"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg> Imprimer · PDF</button>':''}</div>
     ${lastV?`<p class="muted" style="margin:0 0 8px;font-size:13.5px">Dernières constantes (${dT(lastV.at)}) : ${[lastV.v.t&&'T° '+lastV.v.t+' °C',(lastV.v.pas||lastV.v.pad)&&'PA '+(lastV.v.pas||'?')+'/'+(lastV.v.pad||'?'),lastV.v.fc&&'FC '+lastV.v.fc,lastV.v.spo2&&'SpO₂ '+lastV.v.spo2+' %'].filter(Boolean).map(esc).join(' · ')}</p>`:''}
     ${L.length?infCurve(L)+infTable(d,L)+'<p class="muted" style="font-size:12.5px;margin:8px 0 0">Les valeurs en rouge sont hors des normes habituelles de l’adulte : à interpréter selon l’âge et le contexte.</p>':'<p class="muted">Aucun passage infirmier enregistré pour l’instant.</p>'}</section>`}
+/* ---------- en-tête et pied de page communs des documents PDF (A4) ---------- */
+const pdfTx=v=>String(v??'').replace(/[  ]/g,' ').replace(/[−–—]/g,'-').replace(/[’‘]/g,"'").replace(/[≥]/g,'>=').replace(/[≤]/g,'<=').replace(/…/g,'...').replace(/₂/g,'2').replace(/≈/g,'~').replace(/×/g,'x').replace(/[^\x00-\xff€]/g,'');
+function pdfF(doc,w,sz,c=[15,42,51]){doc.setFont('helvetica',w);doc.setFontSize(sz);doc.setTextColor(...c)}
+/* bandeau : complet (1re page) ou compact (pages suivantes) ; renvoie l'ordonnée où écrire */
+function pdfBand(doc,sub,full){const PW=doc.internal.pageSize.getWidth(),M=12,h=full?26:17,yb=full?11:8;
+  doc.setFillColor(11,47,58);doc.rect(0,0,PW,h,'F');doc.setFillColor(19,168,158);doc.rect(0,h,PW,1.2,'F');
+  pdfF(doc,'bold',full?15:11.5,[255,255,255]);doc.text(pdfTx(S.B.nom),M,yb,{maxWidth:PW-2*M-48});
+  pdfF(doc,'normal',full?10.5:8.5,[169,201,204]);doc.text(pdfTx(sub),M,full?19:13.5,{maxWidth:PW-2*M-48});
+  pdfF(doc,'bold',10,[255,255,255]);doc.text('SB',PW-M-38,yb);doc.setFillColor(212,42,42);doc.roundedRect(PW-M-32.6,yb-3.4,7,4.6,.6,.6,'F');doc.text('4L',PW-M-31.8,yb);doc.setTextColor(94,234,212);doc.text('Medical',PW-M-24.6,yb);
+  return h+8}
+function pdfFoot(doc){const PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=12,np=doc.getNumberOfPages();
+  for(let i=1;i<=np;i++){doc.setPage(i);doc.setDrawColor(220,231,234);doc.line(M,PH-10,PW-M,PH-10);pdfF(doc,'normal',7.5,[120,140,146]);doc.text(pdfTx(`${S.B.nom} · SB4LMedical · édité le ${dT(now())} par ${nameOf(S.u)}`),M,PH-6);doc.text(`Page ${i} / ${np}`,PW-M,PH-6,{align:'right'})}}
+/* choix commun : télécharger le PDF ou l'imprimer */
+function pdfChoice(title,info,name,make,okMsg='Document téléchargé.'){openD(`<h2>${esc(title)}</h2><p class="muted">${info} Que voulez-vous faire ?</p>
+   <div style="display:grid;gap:10px;margin-top:14px"><button class="btn p" id="pcDl" style="justify-content:center">Télécharger dans l'appareil (PDF)</button><button class="btn" id="pcPr">Imprimer sur l'imprimante connectée</button></div>
+   <div class="act"><button class="btn" data-a="close">Fermer</button></div>`);
+  const busy=(b,on,t)=>{b.disabled=on;b.textContent=t};
+  $('#pcDl').onclick=async()=>{const b=$('#pcDl');busy(b,1,'Préparation du PDF…');try{await saveFile(name,await make(),'application/pdf');closeD();toast(okMsg)}catch(e){console.error(e);busy(b,0,"Télécharger dans l'appareil (PDF)");toast(e?.code==='declined'?'Téléchargement annulé.':'Le PDF n’a pas pu être créé : vérifiez la connexion internet.')}};
+  $('#pcPr').onclick=async()=>{const b=$('#pcPr');busy(b,1,'Préparation de l’impression…');let buf;
+    try{buf=await make()}catch(e){busy(b,0,"Imprimer sur l'imprimante connectée");return toast('Le PDF n’a pas pu être créé : vérifiez la connexion internet.')}
+    try{await printPdf(buf);closeD()}catch(e){try{await saveFile(name,buf,'application/pdf');closeD();toast('Impression directe indisponible sur cet appareil : le PDF a été téléchargé, imprimez-le depuis votre lecteur.')}catch(_){busy(b,0,"Imprimer sur l'imprimante connectée");toast('Impression annulée.')}}}}
+/* rapport médical global (PDF) */
+async function reportPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',format:'a4'}),PW=210,PH=297,M=14,W=PW-2*M,p=pat(d.pid),c=d.clotMed,sub='Rapport médical · '+pname(p)+' · '+d.id;
+  let yy=pdfBand(doc,sub,1);const need=h=>{if(yy+h>PH-16){doc.addPage();yy=pdfBand(doc,sub,0)}};
+  const H=t=>{need(14);yy+=3;pdfF(doc,'bold',12,[11,122,117]);doc.text(pdfTx(t),M,yy);doc.setDrawColor(200,234,230);doc.setLineWidth(.6);doc.line(M,yy+1.8,PW-M,yy+1.8);doc.setLineWidth(.2);yy+=8};
+  const P=(lab,txt,o={})=>{if(!txt&&!o.force)return;pdfF(doc,'normal',o.sz||10);const lw=lab?(pdfF(doc,'bold',o.sz||10),doc.getTextWidth(pdfTx(lab+' : '))):0;pdfF(doc,'normal',o.sz||10,o.c||[15,42,51]);
+    const first=doc.splitTextToSize(pdfTx(txt||''),W-lw),rest=first.length>1?doc.splitTextToSize(pdfTx(first.slice(1).join(' ')),W):[],n=1+rest.length;need(n*4.9+1.5);
+    if(lab){pdfF(doc,'bold',o.sz||10);doc.text(pdfTx(lab+' : '),M,yy)}pdfF(doc,'normal',o.sz||10,o.c||[15,42,51]);doc.text(first[0]||'',M+lw,yy);yy+=4.9;if(rest.length){doc.text(rest,M,yy);yy+=4.9*rest.length}yy+=1.5};
+  pdfF(doc,'bold',17);doc.text('Rapport médical global',M,yy+2);yy+=10;
+  H('Patient');
+  const id=[['Nom',pname(p)],['N° patient · dossier',p.id+' · '+d.id],['Sexe',p.sexe==='F'?'Féminin':'Masculin'],['Naissance',p.naissance?dD(p.naissance)+' ('+age(p.naissance)+')':'-'],['Groupe sanguin',p.groupe||'-'],['Allergies',p.allergies||'Aucune connue']];
+  id.forEach(([k,v],i)=>{const x=M+(i%2)*(W/2),y=yy+Math.floor(i/2)*6;pdfF(doc,'normal',9.5,[90,111,119]);doc.text(pdfTx(k),x,y);pdfF(doc,k==='Allergies'&&p.allergies?'bold':'normal',10,k==='Allergies'&&p.allergies?[198,40,40]:[15,42,51]);doc.text(pdfTx(v),x+36,y,{maxWidth:W/2-38})});yy+=Math.ceil(id.length/2)*6+2;
+  H('Parcours');for(const o of d.orient)P(dT(o.at),DEPTS[o.dept].n+(o.motif?' ('+o.motif+')':''));
+  for(const k of d.depts){const x=d.clin[k];if(!x)continue;H(DEPTS[k].n);
+    if(k==='MOR'){P('Décès',x.deces?dT(x.deces):'');P('Cause présumée',x.cause);P('Provenance',x.provenance)}
+    P('Plaintes',x.plaintes);P('Signes et constantes',x.signes);P('Diagnostic',x.diagnostic);P('Prise en charge',x.conduite);
+    if(x.adm?.debut)P('Séjour',`${cat(x.adm.classe)?.lib||''}, du ${dD(x.adm.debut)} au ${dD(x.adm.fin||c?.at||today())}`);
+    if((x.notes||[]).length){P('Évolution','',{force:1});for(const n of x.notes)P(dT(n.at),n.txt?n.txt:NOTEF.filter(([f])=>n[f]).map(([f,l])=>`${l} : ${n[f]}`).join(' · '),{sz:9.5})}
+    const ac=d.lignes.filter(l=>l.dept===k);if(ac.length)P('Actes posés',ac.map(l=>l.lib+(l.qty>1?' x'+l.qty:'')).join(' ; '))}
+  const IA=infAll(d);if(IA.length){H('Soins infirmiers');P('Passages',`${IA.length}, du ${dT(IA[0].at)} au ${dT(IA.at(-1).at)} (détail dans la fiche de surveillance infirmière)`)}
+  if(d.demandes.length){H('Examens et produits');for(const x of d.demandes)P(x.lib,`${DEPTS[x.to].s}, ${dD(x.at)}${x.statut==='fait'?' : '+(x.resultat||'fait'):' : non réalisé'}`)}
+  if(c){H('Conclusion');P('Issue',c.issue);P('',c.conclusion);if(c.reco)P('Recommandations',c.reco);yy+=2;P('',`Clôture médicale le ${dT(c.at)} par ${nameOf(c.par)}, ${DEPTS[c.dept].n}.`,{sz:9,c:[90,111,119]})}
+  need(26);yy+=10;pdfF(doc,'normal',9.5,[90,111,119]);doc.text('Signature et cachet du médecin',PW-M-70,yy);doc.setDrawColor(180,195,200);doc.line(PW-M-70,yy+16,PW-M,yy+16);
+  pdfFoot(doc);return doc.output('arraybuffer')}
+/* ---------- Fiche de surveillance infirmière : rapport PDF / impression ---------- */
+function infModel(d,L,ALL){ALL=ALL||L;
+  const IL=d.lignes.filter(l=>!l.annule&&cat(l.code)?.dept==='INF'),AM=ALL.map(()=>({}));for(const l of IL){let j=0;ALL.forEach((x,i)=>{if(Date.parse(x.at)<=Date.parse(l.at))j=i});AM[j][l.code]=(AM[j][l.code]||0)+l.qty}
+  const codes=[...new Set(IL.map(l=>l.code))],meds=[...new Map(ALL.flatMap(x=>(x.ttt||[]).filter(t=>t.m).map(t=>[t.m.trim().toLowerCase(),t.m.trim()]))).values()];
+  const V=k=>x=>{const v=x.v?.[k];return v===''||v==null?null:{t:String(v).replace('.',','),ab:infAb(k,v)}};
+  return[{s:'Signes vitaux'},{l:'Température (°C)',f:V('t')},{l:'PA (mmHg)',f:x=>x.v?.pas||x.v?.pad?{t:(x.v.pas||'?')+'/'+(x.v.pad||'?'),ab:infAb('pas',x.v.pas)||infAb('pad',x.v.pad)}:null},
+   {l:'FC (bpm)',f:V('fc')},{l:'FR (cycles/min)',f:V('fr')},{l:'SpO2 / SaO2 (%)',f:V('spo2')},{l:'Glycémie (g/L)',f:V('glyc')},
+   {l:'Douleur (EVA)',f:x=>x.v?.dlr!==''&&x.v?.dlr!=null?{t:x.v.dlr+'/10',ab:+x.v.dlr>=7}:null},{l:'Diurèse (mL)',f:V('diur')},{l:'Poids (kg)',f:V('poids')},
+   {l:'Conscience',f:x=>x.v?.cs?{t:x.v.cs.replace(/ \(.\)$/,'')}:null},
+   {s:'Dispositifs / actes invasifs'},...INF_DISP.map(([k,l])=>({l,f:x=>x.disp?.includes(k)?{ok:1}:null})),
+   {s:'Traitements / doses'},...(meds.length?meds.map(m=>({l:m,f:x=>{const t=(x.ttt||[]).find(t=>t.m?.trim().toLowerCase()===m.toLowerCase());return t?(t.ok?{ok:1,t:t.dose||'',sub:t.voie||''}:{t:'Non donné',ab:1}):null}})):[{e:'Aucun traitement enregistré.'}]),
+   {s:'Actes infirmiers facturés'},...(codes.length?codes.map(c=>({l:cat(c)?.lib||c,f:x=>{const q=AM[ALL.indexOf(x)][c];return q?{ok:1,t:q>1?'x'+q:''}:null}})):[{e:'Aucun acte enregistré.'}]),
+   {s:'Signature'},{l:'Infirmier(ère)',f:x=>({t:nameOf(x.par),sm:1})}]}
+async function infPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',format:'a4',orientation:'landscape'}),PW=297,PH=210,M=12,p=pat(d.pid),ALL=infAll(d);let yy=0;
+  const tx=v=>String(v??'').replace(/[  ]/g,' ').replace(/[−–—]/g,'-').replace(/[’‘]/g,"'").replace(/[≥]/g,'>=').replace(/[≤]/g,'<=').replace(/…/g,'...').replace(/₂/g,'2').replace(/[^\x00-\xff€]/g,'');
+  const F=(w,sz,c=[15,42,51])=>{doc.setFont('helvetica',w);doc.setFontSize(sz);doc.setTextColor(...c)};
+  const SUB='Fiche de surveillance infirmière · '+pname(p)+' · '+d.id,band=full=>{yy=pdfBand(doc,SUB,full)};
+  const check=(x,y,c=[11,122,117])=>{doc.setDrawColor(...c);doc.setLineWidth(.5);doc.line(x-1.6,y-1.3,x-.5,y-.2);doc.line(x-.5,y-.2,x+1.6,y-2.6);doc.setLineWidth(.2)};
+  /* page 1 : identité, résumé, courbe */
+  band(1);F('bold',16);doc.text('Fiche de surveillance infirmière',M,yy);yy+=8;
+  const info=[['Patient',pname(p)],['N° patient · dossier',p.id+' · '+d.id],['Sexe · âge',[p.sexe==='F'?'Femme':p.sexe==='M'?'Homme':'',age(p.naissance)].filter(Boolean).join(' · ')||'-'],['Groupe sanguin',p.groupe||'-'],['Allergies',p.allergies||'Aucune connue'],
+    ['Dossier ouvert le',dT(d.ouvert)+(d.statut==='clos'?' · clôturé':' · en cours')],['Services',d.depts.map(k=>DEPTS[k]?.n).filter(Boolean).join(', ')],['Passages infirmiers',ALL.length?`${ALL.length} · du ${dT(ALL[0].at)} au ${dT(ALL.at(-1).at)}`:'Aucun']];
+  const colW=(PW-2*M)/2;info.forEach(([k,v],i)=>{const x=M+(i%2)*colW,y=yy+Math.floor(i/2)*7;F('normal',9.5,[90,111,119]);doc.text(tx(k),x,y);F(k==='Allergies'&&p.allergies?'bold':'normal',10,k==='Allergies'&&p.allergies?[198,40,40]:[15,42,51]);doc.text(tx(v),x+40,y,{maxWidth:colW-44})});
+  yy+=Math.ceil(info.length/2)*7+4;
+  const lastV=ALL.filter(x=>x.v&&Object.values(x.v).some(v=>v!==''&&v!=null)).at(-1);
+  if(lastV){doc.setFillColor(227,244,242);doc.roundedRect(M,yy-4.6,PW-2*M,8,1.5,1.5,'F');F('bold',9.5,[11,79,108]);doc.text(tx('Dernières constantes ('+dT(lastV.at)+') : '+[lastV.v.t&&'T° '+lastV.v.t+' °C',(lastV.v.pas||lastV.v.pad)&&'PA '+(lastV.v.pas||'?')+'/'+(lastV.v.pad||'?')+' mmHg',lastV.v.fc&&'FC '+lastV.v.fc+' bpm',lastV.v.fr&&'FR '+lastV.v.fr+'/min',lastV.v.spo2&&'SpO2 '+lastV.v.spo2+' %'].filter(Boolean).join(' · ')),M+3,yy);yy+=10}
+  const P=ALL.filter(x=>x.v?.t||x.v?.fc);
+  if(P.length>=2){F('bold',12);doc.text('Courbe de température et de pouls',M,yy+2);yy+=6;
+    const gx=M+12,gw=PW-2*M-26,gh=Math.min(78,PH-yy-26),gy=yy,n=P.length,X=i=>gx+(n===1?0:gw*i/(n-1)),yT=v=>gy+gh-(Math.min(42,Math.max(35,v))-35)/7*gh,yF=v=>gy+gh-(Math.min(180,Math.max(40,v))-40)/140*gh;
+    doc.setFillColor(254,226,226);doc.rect(gx,yT(42),gw,yT(38)-yT(42),'F');
+    for(const v of[36,37,38,39,40]){doc.setDrawColor(v===38?220:225,v===38?140:231,v===38?140:234);doc.setLineDashPattern(v===38?[]:[1,1.2],0);doc.line(gx,yT(v),gx+gw,yT(v));F('normal',7.5,[198,40,40]);doc.text(v+'°',gx-2,yT(v)+1,{align:'right'})}
+    doc.setLineDashPattern([],0);for(const v of[60,100,140])F('normal',7.5,[11,79,108]),doc.text(String(v),gx+gw+2,yF(v)+1);
+    const plot=(k,y,c)=>{const pts=P.map((x,i)=>x.v?.[k]?[X(i),y(+x.v[k])]:null).filter(Boolean);doc.setDrawColor(...c);doc.setFillColor(...c);doc.setLineWidth(.6);for(let i=1;i<pts.length;i++)doc.line(...pts[i-1],...pts[i]);pts.forEach(q=>doc.circle(q[0],q[1],.8,'F'));doc.setLineWidth(.2)};
+    plot('t',yT,[198,40,40]);plot('fc',yF,[11,79,108]);
+    const st=Math.ceil(n/10);F('normal',7,[90,111,119]);P.forEach((x,i)=>{if(i%st)return;doc.text(tx(new Date(x.at).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+x.at.slice(11,16)),X(i),gy+gh+4,{align:'center'})});
+    yy=gy+gh+10;F('normal',8.5,[90,111,119]);doc.setFillColor(198,40,40);doc.circle(M+2,yy-1,1,'F');doc.text('Température (°C, échelle de gauche)',M+5,yy);doc.setFillColor(11,79,108);doc.circle(M+70,yy-1,1,'F');doc.text('Pouls (bpm, échelle de droite)',M+73,yy);doc.setFillColor(254,226,226);doc.rect(M+125,yy-2.6,5,3,'F');doc.text(tx('Fièvre (>= 38 °C)'),M+132,yy)}
+  else if(!ALL.length){F('normal',11,[90,111,119]);doc.text('Aucun passage infirmier enregistré.',M,yy+4)}
+  /* tableau de surveillance, par tranches de passages */
+  const LW=62,PER=10,MOD=(ALL.length?infModel(d,ALL,ALL):[]).filter(r=>!r.f||ALL.some(x=>r.f(x))).filter((r,i,A)=>!r.s||(A[i+1]&&!A[i+1].s)),d0=ALL.length?Date.parse(ALL[0].at.slice(0,10)+'T12:00'):0,jr=x=>Math.round((Date.parse(x.at.slice(0,10)+'T12:00')-d0)/864e5)+1;
+  for(let c0=0;c0<ALL.length;c0+=PER){const C=ALL.slice(c0,c0+PER),cw=(PW-2*M-LW)/PER;
+    const head=()=>{doc.addPage();band(0);F('bold',12);doc.text(tx(`Tableau de surveillance · passages ${c0+1} à ${c0+C.length} sur ${ALL.length}`),M,yy);yy+=4;
+      doc.setFillColor(11,47,58);doc.rect(M,yy,LW+cw*C.length,13,'F');F('bold',8,[255,255,255]);doc.text('Jour · heure · service',M+2,yy+7.8);
+      C.forEach((x,i)=>{const cx=M+LW+cw*i+cw/2;F('bold',8,[255,255,255]);doc.text(tx('J'+jr(x)+' · '+new Date(x.at).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})),cx,yy+4.2,{align:'center'});F('bold',7.6,[255,255,255]);doc.text(x.at.slice(11,16),cx,yy+7.8,{align:'center'});
+        F('normal',6.4,[169,201,204]);let sv=tx(DEPTS[x.dept]?.s||'');while(sv.length>3&&doc.getTextWidth(sv)>cw-2)sv=sv.slice(0,-2)+'.';doc.text(sv,cx,yy+11.3,{align:'center'})});
+      doc.setDrawColor(19,80,92);for(let i=0;i<=C.length;i++)doc.line(M+LW+cw*i,yy,M+LW+cw*i,yy+13);yy+=13};
+    head();
+    for(const r of MOD){if(r.s){if(yy+6.5>PH-14)head();doc.setFillColor(227,244,242);doc.rect(M,yy,LW+cw*C.length,6,'F');F('bold',7.5,[11,122,117]);doc.text(tx(r.s.toUpperCase()),M+2,yy+4.1);yy+=6;continue}
+      if(r.e){if(yy+6>PH-14)head();F('normal',8,[90,111,119]);doc.text(tx(r.e),M+2,yy+4);doc.setDrawColor(220,231,234);doc.line(M,yy+6,M+LW+cw*C.length,yy+6);yy+=6;continue}
+      const cells=C.map(x=>r.f(x)),lab=doc.splitTextToSize(tx(r.l),LW-4).slice(0,2);
+      const lines=cells.map(v=>{if(!v)return[];F('normal',v.sm?6.8:7.8);return doc.splitTextToSize(tx(v.t||''),cw-(v.ok&&v.t?6:3)).slice(0,2)});
+      const nl=Math.max(lab.length,...lines.map((l,i)=>l.length+(cells[i]?.sub?1:0)),1),h=Math.max(5.6,nl*3.3+2.4);
+      if(yy+h>PH-14)head();
+      doc.setFillColor(246,249,249);doc.rect(M,yy,LW,h,'F');F('normal',8);doc.text(lab,M+2,yy+4.1);
+      cells.forEach((v,i)=>{if(!v)return;const cx=M+LW+cw*i+cw/2;let ty=yy+4.1;
+        if(v.ok&&!v.t)check(cx,ty);else{const w=v.ok?5:0;if(v.ok)check(cx-Math.min(cw/2-2.5,doc.getTextWidth(lines[i][0]||'')/2+2.4),ty);F(v.ab?'bold':'normal',v.sm?6.8:7.8,v.ab?[198,40,40]:[15,42,51]);doc.text(lines[i],cx+(v.ok?1.4:0),ty,{align:'center'})}
+        if(v.sub){F('normal',6.6,[90,111,119]);doc.text(tx(v.sub),cx,ty+lines[i].length*3.4,{align:'center',maxWidth:cw-2})}});
+      doc.setDrawColor(220,231,234);doc.rect(M,yy,LW+cw*C.length,h);for(let i=0;i<=C.length;i++)doc.line(M+LW+cw*i,yy,M+LW+cw*i,yy+h);yy+=h}
+    F('normal',7.5,[90,111,119]);if(yy+6<PH-12)doc.text(tx('En rouge et gras : valeurs hors des normes habituelles de l’adulte, à interpréter selon l’âge et le contexte.'),M,yy+5)}
+  /* observations et transmissions, en entier */
+  const OBS=ALL.filter(x=>x.obs);
+  if(OBS.length){doc.addPage();band(0);F('bold',12);doc.text('Observations et transmissions',M,yy);yy+=7;
+    for(const x of OBS){const body=doc.splitTextToSize(tx(x.obs),PW-2*M-62);const h=body.length*4.4+4;if(yy+h>PH-14){doc.addPage();band(0)}
+      F('bold',8.5);doc.text(tx(dT(x.at)),M,yy);F('normal',8,[90,111,119]);doc.text(tx((DEPTS[x.dept]?.n||'')+' · '+nameOf(x.par)),M,yy+4,{maxWidth:58});
+      F('normal',9.5);doc.text(body,M+62,yy);yy+=Math.max(h,10);doc.setDrawColor(220,231,234);doc.line(M,yy-3,PW-M,yy-3)}}
+  pdfFoot(doc);
+  return doc.output('arraybuffer')}
+function printPdf(buf){return new Promise((res,rej)=>{try{const url=URL.createObjectURL(new Blob([buf],{type:'application/pdf'})),f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+  const to=setTimeout(()=>rej(new Error('timeout')),6000);f.onload=()=>{setTimeout(()=>{try{clearTimeout(to);f.contentWindow.focus();f.contentWindow.print();res()}catch(e){rej(e)}setTimeout(()=>{f.remove();URL.revokeObjectURL(url)},120000)},400)};f.src=url;document.body.appendChild(f)}catch(e){rej(e)}})}
+function infDoc(d){pdfChoice('Fiche de surveillance infirmière',`${esc(pname(pat(d.pid)))} · dossier ${esc(d.id)} · ${infAll(d).length} passage(s).`,`Fiche_surveillance_${d.id}_${today().replace(/-/g,'_')}.pdf`,()=>infPdf(d),'Rapport téléchargé.')}
 async function infSubmit(f,d,clr){const dep=f.dataset.dep;if(!(isClin(dep)&&cur(d)===dep&&!d.clotMed))return toast('Votre service ne peut plus modifier ce dossier.');
   const dt=$('#inD').value,hm=$('#inH').value;if(!dt||!hm)return toast('Indiquez la date et l’heure du passage.');if(dt>today())return toast('La date ne peut pas être dans le futur.');
   const v={};for(const[k,l,,,mi,ma]of INF_V){const raw=$('#inV_'+k).value.trim();if(!raw)continue;const n=num(raw);if(!(n>=mi&&n<=ma))return toast(`${l} : valeur hors limites (${mi} à ${ma}).`);v[k]=n}
@@ -1753,7 +1866,7 @@ function reportBody(d){const p=pat(d.pid),c=d.clotMed;
    ${d.depts.map(sec).join('')}
    ${d.demandes.length?`<h4>Examens et produits</h4>${d.demandes.map(x=>`<p><b>${esc(x.lib)}</b> (${esc(DEPTS[x.to].s)}, ${dD(x.at)})${x.statut==='fait'?' : '+esc(x.resultat||'fait'):' : non réalisé'}</p>`).join('')}`:''}
    ${c?`<h4>Conclusion</h4><p><b>Issue :</b> ${esc(c.issue)}</p><p>${esc(c.conclusion)}</p>${c.reco?`<p><b>Recommandations :</b> ${esc(c.reco)}</p>`:''}<p class="muted">Clôture médicale le ${dT(c.at)} par ${esc(nameOf(c.par))}, ${esc(DEPTS[c.dept].n)}.</p>`:''}`}
-const docHtml=(title,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f2a33;max-width:800px;margin:30px auto;padding:0 20px}h1,h2{font-family:Outfit,Arial,sans-serif}h4{color:#0b7a75;border-bottom:2px solid #e3f4f2;padding-bottom:4px;margin:18px 0 6px;font-size:16px}.top{border-bottom:4px solid #0b7a75;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.b4l{background:#d42a2a;color:#fff;padding:0 .2em;border-radius:.18em}.muted{color:#5a6f77}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dce7ea;padding:6px;text-align:left}td.m,th.m{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #0b2f3a}@media print{body{margin:0}}</style></head><body><div class="top"><h1 style="margin:0;font-size:22px">${esc(S.B.nom)}</h1><b>SB<span class="b4l">4L</span>Medical</b></div>${body}<p class="muted" style="margin-top:30px">Document édité le ${dT(now())} par ${esc(nameOf(S.u))}.</p></body></html>`;
+const docHtml=(title,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f2a33;max-width:800px;margin:30px auto;padding:0 20px}h1,h2{font-family:Outfit,Arial,sans-serif}h4{color:#0b7a75;border-bottom:2px solid #e3f4f2;padding-bottom:4px;margin:18px 0 6px;font-size:16px}.band{background:#0b2f3a;color:#fff;border-bottom:4px solid #13a89e;padding:14px 18px;margin:-30px -20px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.band h1{margin:0;font-size:21px;color:#fff}.band .sub{color:#a9c9cc;font-size:13px}.band .lg{white-space:nowrap}.b4l{background:#d42a2a;color:#fff;padding:0 .2em;border-radius:.18em}.muted{color:#5a6f77}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dce7ea;padding:6px;text-align:left}td.m,th.m{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #0b2f3a}@media print{body{margin:0}}</style></head><body><div class="band"><div><h1>${esc(S.B.nom)}</h1><div class="sub">${esc(title)}</div></div><b class="lg">SB<span class="b4l">4L</span><span style="color:#5eead4">Medical</span></b></div>${body}<p class="muted" style="margin-top:30px">Document édité le ${dT(now())} par ${esc(nameOf(S.u))}.</p></body></html>`;
 function receiptBody(d,y){const rb=y.montant<0;return`<h2>${rb?'Reçu de remboursement':'Reçu de paiement'} ${esc(y.num)}</h2><table><tbody><tr><td>Date</td><td class="m">${dT(y.at)}</td></tr><tr><td>${rb?'Montant remboursé':'Montant reçu'}</td><td class="m"><b>${fmt(Math.abs(y.montant))}</b> (${fc(Math.abs(y.montant))})</td></tr><tr><td>Mode</td><td class="m">${esc(y.mode)}${y.ref?' · '+esc(y.ref):''}</td></tr><tr><td>Caissier</td><td class="m">${esc(nameOf(y.par))}</td></tr></tbody></table>`}
 function printDoc(html){return new Promise((res,rej)=>{try{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print();res()}catch(e){rej(e)}setTimeout(()=>f.remove(),60000)},350)}catch(e){rej(e)}})}
@@ -1761,29 +1874,23 @@ async function loadJsPDF(){if(window.jspdf)return window.jspdf.jsPDF;await new P
 async function facturePdf(d,y){const J=await loadJsPDF(),doc=new J({unit:'mm',format:'a4'}),PW=210,M=14,p=pat(d.pid),l=lines(d);let yy=0;
   const tx=v=>String(v??'').replace(/[\u202f\u00a0]/g,' ').replace(/[−–]/g,'-').replace(/[’]/g,"'").replace(/[≈]/g,'~').replace(/[…]/g,'...');
   const F=(w,sz,c=[15,42,51])=>{doc.setFont('helvetica',w);doc.setFontSize(sz);doc.setTextColor(...c)};
-  const need=h=>{if(yy+h>282){doc.addPage();yy=18}};
-  doc.setFillColor(11,47,58);doc.rect(0,0,PW,30,'F');doc.setFillColor(19,168,158);doc.rect(0,30,PW,1.4,'F');
-  F('bold',16,[255,255,255]);doc.text(tx(S.B.nom),M,14,{maxWidth:130});F('bold',10,[255,255,255]);doc.text('SB',PW-M-38,14);doc.setFillColor(212,42,42);doc.roundedRect(PW-M-32.6,10.6,7,4.6,.6,.6,'F');doc.text('4L',PW-M-31.8,14);doc.setTextColor(94,234,212);doc.text('Medical',PW-M-24.6,14);
-  F('normal',9,[169,201,204]);doc.text(tx('Édité le '+dT(now())+' par '+nameOf(S.u)),M,23);yy=42;
+  const SUB=(y?(y.montant<0?'Reçu de remboursement ':'Reçu de paiement ')+y.num+' · ':'Facture · ')+pname(p)+' · '+d.id;let np2=0;
+  const need=h=>{if(yy+h>280){doc.addPage();yy=pdfBand(doc,SUB,0);np2=1}};
+  yy=pdfBand(doc,SUB,1)+2;
   if(y){F('bold',14);doc.text(tx((y.montant<0?'Reçu de remboursement ':'Reçu de paiement ')+y.num),M,yy);yy+=7;F('normal',10);
     for(const[k,v]of[['Date',dT(y.at)],[y.montant<0?'Montant remboursé':'Montant reçu',fmt(Math.abs(y.montant))+' ('+fc(Math.abs(y.montant))+')'],['Mode',y.mode+(y.ref?' · '+y.ref:'')],['Caissier',nameOf(y.par)]]){doc.setTextColor(90,111,119);doc.text(tx(k),M,yy);doc.setTextColor(15,42,51);doc.text(tx(v),M+40,yy);yy+=6}yy+=6}
   F('bold',14);doc.text(tx('Facture · dossier '+d.id),M,yy);yy+=6;F('normal',10,[90,111,119]);doc.text(tx(pname(p)+' · '+p.id+(p.assurance?' · prise en charge : '+p.assurance:'')),M,yy,{maxWidth:PW-2*M});yy+=8;
   const cx=[M,M+30,PW-M-52,PW-M-28,PW-M];const head=()=>{doc.setFillColor(227,244,242);doc.rect(M,yy-4.5,PW-2*M,7,'F');F('bold',9,[11,79,108]);doc.text('Service',cx[0]+1,yy);doc.text('Libellé',cx[1],yy);doc.text('Qté',cx[2],yy,{align:'right'});doc.text('P.U.',cx[3],yy,{align:'right'});doc.text('Montant',cx[4]-1,yy,{align:'right'});yy+=7};
   head();F('normal',9);
-  for(const x of l){const lib=doc.splitTextToSize(tx(x.lib+(x.annule?' (annulé)':'')),cx[2]-cx[1]-12);need(5*lib.length+2);if(yy===18){head();F('normal',9)}
+  for(const x of l){const lib=doc.splitTextToSize(tx(x.lib+(x.annule?' (annulé)':'')),cx[2]-cx[1]-12);need(5*lib.length+2);if(np2){np2=0;head();F('normal',9)}
     doc.text(tx(DEPTS[x.dept].s),cx[0]+1,yy);doc.text(lib,cx[1],yy);doc.text(String(x.qty),cx[2],yy,{align:'right'});doc.text(tx(fmt(x.pu)),cx[3],yy,{align:'right'});doc.text(tx(fmt(lv(x))),cx[4]-1,yy,{align:'right'});yy+=4.6*lib.length+1.6;doc.setDrawColor(220,231,234);doc.line(M,yy-3,PW-M,yy-3)}
   need(30);yy+=3;doc.setDrawColor(11,47,58);doc.setLineWidth(.6);doc.line(PW-M-80,yy-1,PW-M,yy-1);doc.setLineWidth(.2);yy+=5;
   for(const[k,v,b]of[['Total',fmt(total(d)),1],['Payé',fmt(paid(d)),0],['Reste à payer',fmt(reste(d))+'  ('+fc(reste(d))+')',1]]){F(b?'bold':'normal',10.5);doc.text(tx(k),PW-M-80,yy);doc.text(tx(v),PW-M,yy,{align:'right'});yy+=6.5}
   if(d.pay.length){need(10+6*d.pay.length);yy+=4;F('bold',11);doc.text('Paiements',M,yy);yy+=6;F('normal',9.5);for(const x of d.pay){doc.text(tx(`${x.num} · ${dT(x.at)} · ${x.mode}${x.ref?' · '+x.ref:''}`),M,yy);doc.text(tx(fmt(x.montant)),PW-M,yy,{align:'right'});yy+=5.5}}
-  const np=doc.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);F('normal',8,[120,140,146]);doc.text(tx(S.B.nom+' · SB4LMedical'),M,290);doc.text(`Page ${i} / ${np}`,PW-M,290,{align:'right'})}
+  pdfFoot(doc);
   return doc.output('arraybuffer')}
 function docChoice(d,y){const t=y?(y.montant<0?`Remboursement de ${fmt(-y.montant)} effectué`:`Paiement de ${fmt(y.montant)} encaissé`):`Facture du dossier ${d.id}`;
-  openD(`<h2>${esc(t)}</h2><p class="muted">${y?`Reçu ${esc(y.num)} · reste à payer ${fmt(reste(d))}. `:''}Que voulez-vous faire de ${y?'la facture et du reçu':'la facture'} ?</p>
-   <div style="display:grid;gap:10px;margin-top:14px"><button class="btn p" id="dcDl" style="justify-content:center">Télécharger dans l'appareil (PDF)</button><button class="btn" id="dcPr">Imprimer sur l'imprimante connectée</button></div>
-   <div class="act"><button class="btn" data-a="close">Fermer</button></div>`);
-  const name=`${y?(y.montant<0?'Remboursement_':'Recu_')+y.num+'_':'Facture_'}${d.id}.pdf`;
-  $('#dcDl').onclick=async()=>{const b=$('#dcDl');b.disabled=true;b.textContent='Préparation du PDF…';try{await saveFile(name,await facturePdf(d,y),'application/pdf');closeD();toast('Document téléchargé.')}catch(e){b.disabled=false;b.textContent="Télécharger dans l'appareil (PDF)";toast(e?.code==='declined'?'Téléchargement annulé.':'Le PDF n’a pas pu être créé : vérifiez la connexion internet.')}};
-  $('#dcPr').onclick=async()=>{try{await printDoc(docHtml(t,(y?receiptBody(d,y)+'<hr style="margin:24px 0">':'')+factureBody(d)));closeD()}catch(e){toast("L'impression n'est pas disponible ici : téléchargez le document, puis imprimez-le.")}};}
+  pdfChoice(t,`${y?`Reçu ${esc(y.num)} · reste à payer ${fmt(reste(d))}. `:''}${y?'La facture et le reçu sont réunis dans un même document.':''}`,`${y?(y.montant<0?'Remboursement_':'Recu_')+y.num+'_':'Facture_'}${d.id}.pdf`,()=>facturePdf(d,y))}
 function factureBody(d){const p=pat(d.pid),l=lines(d);
   return`<h2>Facture · dossier ${esc(d.id)}</h2><p>${esc(pname(p))} · ${esc(p.id)}${p.assurance?' · prise en charge : '+esc(p.assurance):''}</p>
    <table><thead><tr><th>Service</th><th>Libellé</th><th class="m">Qté</th><th class="m">P.U.</th><th class="m">Montant</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(DEPTS[x.dept].s)}</td><td>${esc(x.lib)}${x.annule?' (annulé)':''}</td><td class="m">${x.qty}</td><td class="m">${fmt(x.pu)}</td><td class="m">${fmt(lv(x))}</td></tr>`).join('')}
@@ -1850,6 +1957,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='logout'){if(!await ask('Se déconnecter ?','Vous devrez saisir à nouveau votre mot de passe pour accéder à l’établissement. Toutes les données enregistrées restent sur cet appareil.'))return;sessEnd();return location.reload()}
   if(a==='edOn'||a==='edCancel'||a==='edSave')return edAct(a,b.dataset.k);
   if(a==='fiApp'||a==='fiRef')return fiDecide(b.dataset.i,a==='fiApp');
+  if(a==='infPdf'){const d=S.B.dossiers[S.view.did];if(d)infDoc(d);return}
   if(a==='infRow'){(S.infRows??={})[S.view.did]=document.querySelectorAll('[id^=inM_]').length+1;render();return}
   if(a.startsWith('hub')||a==='vitSave')return hubAct(a,b);
   if(a==='vitESave')return vitESave();
@@ -1872,7 +1980,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
     $('#fAk').onsubmit=e=>{e.preventDefault();const mo=$('#akM').value.trim();mutate(B=>{const x=(B.dossiers[b.dataset.did].annul||[]).find(z=>z.id===b.dataset.id);if(x&&x.statut==='demandé')Object.assign(x,{statut:'refusé',decAt:now(),decPar:S.u,decMotif:mo})}).then(()=>{closeD();toast('Demande refusée.')})};return}
   if(a==='clotmed')return clotMedD();
   if(a==='clotadm')return clotAdmD();
-  if(a==='dlrap'){const d=S.B.dossiers[b.dataset.did||S.view.did];if(!d?.clotMed)return;try{await saveFile(`Rapport_${d.id}.html`,docHtml('Rapport médical '+d.id,reportBody(d)),'text/html');toast('Rapport téléchargé.')}catch(x){toast('Téléchargement annulé.')}return}
+  if(a==='dlrap'){const d=S.B.dossiers[b.dataset.did||S.view.did];if(!d?.clotMed)return;pdfChoice('Rapport médical global',`${esc(pname(pat(d.pid)))} · dossier ${esc(d.id)}.`,`Rapport_medical_${d.id}.pdf`,()=>reportPdf(d),'Rapport téléchargé.');return}
   if(a==='facture')return docChoice(D());
   if(a==='recu'){const d=D(),y=d.pay.find(z=>z.id===b.dataset.id);if(y)docChoice(d,y);return}
   if(a==='act'){const code=b.dataset.code,n=Math.round(num($('#q-'+code)?.value));if(!(n>0))return toast('Indiquez un nombre valide.');const c=cat(code);

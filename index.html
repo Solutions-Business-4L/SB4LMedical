@@ -314,6 +314,14 @@ th.pc{min-width:190px;white-space:nowrap}
 @media(max-width:600px){.dlf .chk{margin-top:0!important}.dlf>div:nth-child(3){flex-basis:100%!important}}
 .kpis+.sec,.kpis+section.sec{margin-top:16px}
 .svb{margin-top:18px}
+main>.grid2+.grid2,main>.grid2+section,main>section+.grid2,main>section.card+section.card,main>.grid2+.cols,main>.cols+.grid2{margin-top:16px}
+.pcard{grid-template-columns:minmax(min(100%,300px),1fr) minmax(0,max-content)}
+.pcard>div:first-child{min-width:0}.pcard .id{white-space:nowrap}
+.pcard .acts{min-width:0}
+@media(max-width:700px){.pcard{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:601px){.scroll>table.stack{min-width:720px}.scroll>table.stack td>b:first-child{display:inline-block;min-width:200px}}
+.sec h3 .tag,h3 .tag{white-space:nowrap;flex:none}
+.nw{white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -460,7 +468,7 @@ const TYPES={acte:'Acte',examen:'Examen',produit:'Produit',nuitee:'Nuitée',forf
 const S={drafts:{},mini:false,u:null,key:null,raw:null,eid:null,meta:null,EK:null,B:null,bct:'',dept:null,tab:null,view:{n:'home'},q:'',tq:'',tdep:'',unsub:[],pending:false};
 const me=()=>S.meta?.members?.[S.u]||{};
 const isAdmin=()=>!!me().admin,isMed=()=>!!me().med;
-const myDepts=()=>(me().depts||[]).filter(d=>DEPTS[d]);
+const myDepts=()=>[...new Set((me().depts||[]).map(d=>isOff()&&d==='DIS'?'REC':d))].filter(d=>DEPTS[d]&&!DEPTS[d].cat);
 const canTar=()=>isAdmin()||myDepts().includes('REC');
 const deptN=k=>k==='ADM'?'Leadership':DEPTS[k]?.n||k;
 const idName=d=>[d?.nom,d?.postnom,d?.prenom].map(x=>String(x||'').trim()).filter(Boolean).join(' ');
@@ -827,7 +835,7 @@ function pfField(sec,f){const[k,l,o={}]=f,d=pfData(sec),v=d[k]??'',id=`pf_${sec}
   if(o.cat){const L=proCats(),other=d._catAutre||(v&&!L.includes(v));
     return`<div>${lab}<select ${a} data-cat-sel="1">${`<option value="">—</option>`+L.map(x=>`<option${x===v&&!other?' selected':''}>${esc(x)}</option>`).join('')}<option value="__autre"${other?' selected':''}>Autre (préciser)…</option></select></div>
      ${other?`<div><label for="pf_${sec}_catX">Préciser la catégorie</label><input id="pf_${sec}_catX" data-pf="${sec}.cat" value="${esc(v)}" placeholder="ex. : Psychomotricien(ne)">${hubAdm()?`<button type="button" class="btn s" data-a="catAddPf" data-s="${sec}" style="margin-top:6px">Ajouter à la liste de l’établissement</button>`:''}</div>`:''}`}
-  if(o.gps)return`<div>${lab}<div style="display:flex;gap:6px"><input ${a} value="${esc(v)}" inputmode="decimal" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="pfGps" data-s="${sec}" title="Utiliser ma position actuelle">Ma position</button></div></div>`;
+  if(o.gps)return`<div>${lab}<div style="display:flex;gap:6px"><input ${a} value="${esc(v)}" inputmode="decimal" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="pfGps" data-s="${sec}" title="Utiliser ma position actuelle" style="flex:none;white-space:nowrap">Ma position</button></div></div>`;
   const t=o.type||'text';return`<div>${lab}<input ${a} type="${t}" value="${esc(v)}"${t==='tel'?' inputmode="tel" autocomplete="tel"':t==='email'?' autocomplete="email"':t==='number'?' inputmode="numeric" min="0"':''}></div>`}
 const pfBody=sec=>`<div class="pfgrid" id="pfsec_${sec}">${pfSchema(sec).map(f=>pfField(sec,f)).join('')}</div>`;
 async function pfLoad(){if(S.pfLoading)return;S.pfLoading=true;let P=null;await null;
@@ -2062,7 +2070,7 @@ function annReqD(lid){const d=D(),l=d.lignes.find(x=>x.id===lid);if(!l)return;co
    OFFICINE PHARMACEUTIQUE : 2e modèle d'établissement
    Pièce maîtresse : l'ordonnance médicale (comme le dossier médical pour l'établissement des soins de santé)
    ===================================================================== */
-const DEPTS_OFF={REC:{n:'Comptoir et caisse',s:'Comptoir',c:'#0b4f6c'},DIS:{n:'Dispensation pharmaceutique',s:'Dispensation',c:'#15803d'},STK:{n:'Stock et approvisionnement',s:'Stock',c:'#b45309'},PAR:{n:'Parapharmacie et services',s:'Parapharmacie',c:'#7c3aed',cat:1}};
+const DEPTS_OFF={REC:{n:'Comptoir et dispensation',s:'Comptoir',c:'#0b4f6c'},DIS:{n:'Dispensation',s:'Dispensation',c:'#15803d',cat:1},STK:{n:'Stock et approvisionnement',s:'Stock',c:'#b45309'},PAR:{n:'Parapharmacie et services',s:'Parapharmacie',c:'#7c3aed',cat:1}};
 const ETYPES={sante:{n:'Établissement des soins de santé',s:'Soins de santé',piece:'le dossier médical',ex:'Hôpital, clinique, centre de santé, polyclinique…'},officine:{n:'Officine pharmaceutique',s:'Officine',piece:'l’ordonnance médicale',ex:'Pharmacie d’officine, dépôt pharmaceutique…'}};
 const etype=m=>m?.type==='officine'?'officine':'sante';
 const isOff=()=>S.B?.type==='officine';
@@ -2122,9 +2130,8 @@ const ordTag=d=>{const[t,c]=ordState(d);return`<span class="tag ${c}">${t}</span
 const ordType=d=>isLibre(d)?'Vente sans ordonnance':'Ordonnance médicale';
 function ordLine(d){if(isLibre(d))return`Vente sans ordonnance${d.ord?.obs?' · '+esc(d.ord.obs.slice(0,60)):''}`;const o=d.ord||{},n=(o.lignes||[]).length;
   return`${esc(o.presc?.nom||'Prescripteur ?')}${o.presc?.etab?' · '+esc(o.presc.etab):''} · ${n} médicament${n>1?'s':''} prescrit${n>1?'s':''}`}
-function accessOff(dep){return dep==='REC'?['resume','ord','fact']:dep==='DIS'?['resume','ord','disp']:['resume','ord']}
+function accessOff(dep){return dep==='REC'?['resume','ord','fact']:['resume','ord']}
 function tabsOff(dep){if(dep==='REC')return[['accueil','Comptoir et ordonnances'],['guichet','Caisse'],['archives','Archives'],['rens','Administration']];
-  if(dep==='DIS')return[['file','Ordonnances à traiter'],['archives','Ordonnances clôturées']];
   if(dep==='STK'){const n=stkAlerts().n;return[['stock','Inventaire'],['mouv','Entrées et mouvements'],['alertes','Alertes'+(n?' ('+n+')':'')]]}return[]}
 /* ---------- listes ---------- */
 function offItem(d,extra){return dosItem(d,`${ordLine(d)}${extra?' · '+extra:''}`).replace(/<span style="display:grid;gap:4px;justify-items:end">[\s\S]*?<\/span><\/button>$/,`<span style="display:grid;gap:4px;justify-items:end"><span class="tag ${isLibre(d)?'o':'b'}">${isLibre(d)?'Sans ordonnance':'Ordonnance'}</span>${ordTag(d)}</span></button>`)}
@@ -2135,7 +2142,7 @@ function clientsCard(){const B=S.B,qq=S.q.trim().toLowerCase(),ps=Object.values(
    <label for="qP">Rechercher par nom, identifiant ou téléphone</label><input id="qP" data-live="1" value="${esc(S.q)}" placeholder="Ex. : PAT-000012, Kabila, +243…">
    <div class="list" id="pList" style="margin-top:12px">${patList(found)}</div></section>`}
 function vAccueilOff(){const B=S.B,od=openDos().sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),dues=od.reduce((s,d)=>s+Math.max(0,reste(d)),0),tdy=Object.values(B.dossiers).filter(d=>d.ouvert.slice(0,10)===today()).length;
-  return`<div class="kpis">${kpi('Ordonnances et ventes en cours',od.length,'',1)}${kpi('Reçues aujourd’hui',tdy)}${kpi('Clients enregistrés',Object.values(B.patients).filter(p=>!p.passage).length)}${kpi('Reste à encaisser',fmt(dues))}</div>
+  return`<div class="kpis">${kpi('Ordonnances et ventes en cours',od.length,'',1)}${kpi('À valider par le pharmacien',od.filter(needValid).length)}${kpi('Reçues aujourd’hui',tdy)}${kpi('Reste à encaisser',fmt(dues))}</div>
   <div class="grid2">${clientsCard()}<section class="card"><h2>Ordonnances et ventes en cours</h2>${sqBox('ouv',sqF('ouv',od).length,'Rechercher : client, n° d’ordonnance, prescripteur…')}<div class="list">${sqF('ouv',od).map(d=>offItem(d,`reste à payer <b>${fmt(reste(d))}</b>`)).join('')||'<p class="empty">Aucune ordonnance en cours.</p>'}</div></section></div>`}
 function vFileOff(){const l=openDos().filter(d=>cur(d)==='DIS'&&!d.clotMed).sort((a,b)=>a.ouvert.localeCompare(b.ouvert));
   const av=l.filter(needValid),pr=l.filter(d=>(d.disp||[]).length),dt=Object.values(S.B.dossiers).filter(d=>d.clotMed&&d.clotMed.at.slice(0,10)===today()).length;
@@ -2177,14 +2184,14 @@ function ordForm(pid,type,did){const d=did?S.B.dossiers[did]:null,o=d?.ord||{typ
     if(d){if(d.valid||(d.disp||[]).length)return toast('L’ordonnance a déjà été validée ou servie : elle ne peut plus être modifiée.');
       await mutate(B=>{const x=B.dossiers[d.id];x.ord={...x.ord,...ord,maj:now(),majPar:S.u};x.orient[0].motif=lib?'Vente sans ordonnance':'Ordonnance du '+(ord.presc.nom||'prescripteur')});closeD();toast('Ordonnance mise à jour.');return}
     const id=await mutate(B=>{const id=newOrdId(B);B.dossiers[id]={id,pid,ouvert:now(),par:S.u,statut:'ouvert',kind:'ord',orient:[{dept:'DIS',at:now(),par:S.u,motif:lib?'Vente sans ordonnance':'Ordonnance du '+(ord.presc.nom||'prescripteur'),prio:null}],depts:['DIS'],clin:{},demandes:[],lignes:[],pay:[],ord:{...ord,at:now(),par:S.u},disp:[]};return id});
-    closeD();toast(lib?`Vente ${id} ouverte : à servir en dispensation.`:`Ordonnance ${id} enregistrée : à valider par le pharmacien.`);S.view={n:'dos',did:id,t:lib?(S.dept==='DIS'?'disp':'fact'):'ord'};render();scrollTo(0,0)}}
+    closeD();toast(lib?`Vente ${id} ouverte : choisissez les produits.`:`Ordonnance ${id} enregistrée : à valider par le pharmacien.`);S.view={n:'dos',did:id,t:lib?'fact':'ord'};render();scrollTo(0,0)}}
 async function offPassage(){let p=Object.values(S.B.patients).find(x=>x.passage);if(!p){const pid=await mutate(B=>{const id=newPatientId(B);B.patients[id]={id,cree:now(),par:S.u,nom:'CLIENT DE PASSAGE',postnom:'',prenom:'',sexe:'M',passage:true};return id});p=pat(pid)}
   ordForm(p.id,'libre')}
 /* ---------- l'ordonnance ouverte ---------- */
 function vDosOff(){const d=S.B.dossiers[S.view.did];if(!d)return'<p class="empty">Ordonnance introuvable.</p>';const p=pat(d.pid),dep=S.dept,acc=accessOff(dep);
-  if(S.view.t==='pay')S.view.t='fact';if(!acc.includes(S.view.t))S.view.t=dep==='DIS'?(needValid(d)?'ord':'disp'):'resume';
-  const here=dep==='DIS'&&cur(d)==='DIS',canClo=isMed()&&(here||dep==='REC')&&!d.clotMed&&d.statut==='ouvert',canAdm=dep==='REC'&&(d.clotMed||(isLibre(d)&&(d.disp||[]).length))&&d.statut!=='clos';
-  const TN={resume:'Synthèse',ord:isLibre(d)?'Demande du client':'Ordonnance',disp:'Dispensation',fact:'Facturation et paiements'};
+  if(S.view.t==='pay'||S.view.t==='disp')S.view.t='fact';if(!acc.includes(S.view.t))S.view.t='resume';
+  const canClo=isMed()&&dep==='REC'&&!d.clotMed&&d.statut==='ouvert',canAdm=dep==='REC'&&(d.clotMed||(isLibre(d)&&(d.disp||[]).length))&&d.statut!=='clos';
+  const TN={resume:'Synthèse',ord:isLibre(d)?'Demande du client':'Ordonnance',fact:'Délivrance et facturation'};
   return`<button class="btn s" data-a="back" style="margin-bottom:12px">‹ Retour</button>
   <div class="pcard"><div><h2>${esc(pname(p))}</h2><span class="id">${esc(p.id)}</span> <span class="id">${esc(d.id)}</span>
    <div class="meta" style="margin-top:8px">${p.passage?'Client de passage':(p.sexe==='F'?'Femme':'Homme')+(p.naissance?' · '+age(p.naissance):'')}${p.allergies?' · <b>allergies : '+esc(p.allergies)+'</b>':''}</div>
@@ -2203,7 +2210,7 @@ function tResumeOff(d,p){const prev=Object.values(S.B.dossiers).filter(x=>x.pid=
    ${d.clotMed?`<div class="note" style="margin-top:12px"><b>Clôture pharmaceutique</b> le ${dT(d.clotMed.at)} par ${esc(phName(d.clotMed.par))} · ${esc(d.clotMed.issue)}</div>`:''}
    ${d.statut==='clos'?`<div class="note">Clôture administrative le ${dT(d.clotAdm.at)} par ${esc(whoName(d.clotAdm.par))}${d.clotAdm.impaye>0?' · impayé : '+fmt(d.clotAdm.impaye):''}</div>`:''}</section></div>
   <section class="sec"><h3>Historique médicamenteux du client (${prev.length})</h3>${prev.map(x=>{const it=(x.disp||[]).flatMap(y=>y.items);return`<div class="it" style="cursor:default;margin-bottom:6px"><span class="av">${isLibre(x)?'V':'O'}</span><span><b>${esc(x.id)} · ${dD(x.ouvert)}</b><small>${ordLine(x)}</small><small>${it.length?esc(it.map(y=>y.lib+' × '+y.qty).join(' ; ').slice(0,180)):'aucun produit délivré'}</small></span><button class="btn s" data-a="dos" data-did="${esc(x.id)}">Ouvrir</button></div>`}).join('')||'<p class="muted">Premier passage du client.</p>'}</section>`}
-function tOrd(d,p){const o=d.ord||{},dep=S.dept,open=d.statut==='ouvert'&&!d.clotMed,canEd=open&&!d.valid&&!(d.disp||[]).length&&(dep==='REC'||dep==='DIS');
+function tOrd(d,p){const o=d.ord||{},dep=S.dept,open=d.statut==='ouvert'&&!d.clotMed,canEd=open&&!d.valid&&!(d.disp||[]).length&&dep==='REC';
   const L=o.lignes||[];
   const head=isLibre(d)?`<section class="sec"><div class="hd" style="margin-bottom:6px"><h3 style="margin:0">Vente sans ordonnance</h3>${canEd?`<button class="btn s" data-a="ordEdit">Modifier</button>`:''}</div><dl class="kv"><dt>Demande du client</dt><dd>${esc(o.obs)||'—'}</dd><dt>Enregistrée</dt><dd>${dT(o.at||d.ouvert)} par ${esc(whoName(o.par||d.par))}</dd></dl>
      <p class="note" style="margin-top:10px">Pas de validation d’ordonnance : les produits sont choisis à l’onglet Dispensation. Les médicaments réservés à la prescription demandent l’accord du pharmacien.</p></section>`
@@ -2215,14 +2222,14 @@ function tOrd(d,p){const o=d.ord||{},dep=S.dept,open=d.statut==='ouvert'&&!d.clo
   let val='';if(!isLibre(d)){if(d.valid){const v=d.valid,c=(AVIS.find(a=>a[0]===v.avis)||[,'k'])[1];
       val=`<section class="sec"><h3>Validation pharmaceutique</h3><p style="margin:0 0 8px"><span class="tag ${c}">${esc(v.avis)}</span> <span class="muted">le ${dT(v.at)} par <b>${esc(phName(v.par))}</b></span></p>
        <dl class="kv">${(v.ctrl||[]).length?`<dt>Contrôles effectués</dt><dd>${v.ctrl.map(esc).join(' · ')}</dd>`:''}${v.inter?`<dt>Interactions, contre-indications</dt><dd>${esc(v.inter)}</dd>`:''}${v.obs?`<dt>Avis du pharmacien</dt><dd>${esc(v.obs)}</dd>`:''}</dl></section>`}
-    else if((dep==='DIS'||dep==='REC')&&open){val=isMed()?`<section class="sec" style="border-color:#15803d55"><h3>${deptTag('DIS')} Validation pharmaceutique</h3>
+    else if(dep==='REC'&&open){val=isMed()?`<section class="sec" style="border-color:#15803d55"><h3>${deptTag('DIS')} Validation pharmaceutique</h3>
        ${p.allergies?`<p class="note w"><b>Allergies connues du client :</b> ${esc(p.allergies)}</p>`:''}
        <form id="fVal"><label>Contrôles effectués</label><div class="chks">${CTRL.map((c,i)=>`<label class="chk"><input type="checkbox" id="vC_${i}" checked> ${c}</label>`).join('')}</div>
         <label for="vA">Avis pharmaceutique</label><select id="vA">${AVIS.map(([a])=>`<option>${a}</option>`).join('')}</select>
         <label for="vI">Interactions, contre-indications ou doublons relevés</label><textarea id="vI" placeholder="Rien à signaler, ou détail du problème relevé"></textarea>
         <label for="vO">Avis et conduite à tenir (contact du prescripteur, adaptation…)</label><textarea id="vO"></textarea>
         <div class="bgrp" style="margin-top:12px"><button class="btn p">Enregistrer la validation</button></div></form></section>`:'<p class="note w">La validation de l’ordonnance est réservée au pharmacien (membre autorisé à valider et clôturer les ordonnances).</p>'}
-    else val='<p class="note">Validation pharmaceutique en attente (Dispensation pharmaceutique).</p>'}
+    else val='<p class="note">Validation pharmaceutique en attente.</p>'}
   return head+val}
 /* choix du produit pour une ligne : les produits dont le nom ressemble au médicament prescrit d'abord */
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -2241,21 +2248,21 @@ function prodBox(i,code){const c=code?cat(code):null;return`<div class="pcb"><in
 const dlvRow=(i,o={})=>{const code=o.code??prodBest(o.med);return`<div class="dlr" data-lid="${esc(o.lid||'')}">${o.med?`<div class="dlm"><b>${esc(o.med)}</b><small>${esc([o.poso,o.duree].filter(Boolean).join(' · '))}${o.reste!=null?` · reste à délivrer : ${o.reste}`:''}</small></div>`:''}
   <div class="dlf"><div style="flex:3 1 260px"><label for="dP_${i}">Produit délivré</label>${prodBox(i,code)}</div><div style="flex:0 1 90px"><label for="dQ_${i}">Quantité</label><input id="dQ_${i}" class="q" inputmode="numeric" value="${o.qte??1}"></div>
    ${o.med?`<div style="flex:1 1 200px"><label class="chk" style="margin-top:26px"><input type="checkbox" id="dS_${i}" class="sb"> Substitution (générique, équivalent)</label></div><div style="flex:2 1 220px" class="mow" hidden><label for="dM_${i}">Motif de la substitution</label><input id="dM_${i}" class="mo" placeholder="Ex. : générique moins cher, rupture du princeps…"></div>`:''}</div></div>`};
-const canSell=d=>d.statut==='ouvert'&&!d.clotMed&&(S.dept==='REC'||(S.dept==='DIS'&&cur(d)==='DIS'));
+const canSell=d=>d.statut==='ouvert'&&!d.clotMed&&S.dept==='REC';
 function dispForm(d){const o=d.ord||{},dep=S.dept;if(!canSell(d))return'';
   if(needValid(d))return`<p class="note w">L’ordonnance doit d’abord être validée par le pharmacien (onglet Ordonnance) avant de facturer les médicaments prescrits.${isMed()?' Vous êtes pharmacien : validez-la depuis cet onglet.':''}</p>`;
   if(refused(d))return`<p class="note w">Ordonnance non conforme : la délivrance a été refusée par le pharmacien.</p>`;
   const R=isLibre(d)?[]:(o.lignes||[]).map(x=>({...x,lid:x.id,reste:resteQ(d,x)})).filter(x=>x.reste>0);let i=0;
-  return`<section class="sec" style="border-color:${DEPTS[dep].c}55"><h3>${deptTag(dep)} ${dep==='REC'?'Facturer des produits':'Délivrer et facturer'}</h3><p class="muted" style="margin-top:0">Chaque produit facturé sort du stock (lot qui périme le premier) et s’ajoute à la facture du client.</p>
+  return`<section class="sec" style="border-color:${DEPTS[dep].c}55"><h3>${deptTag(dep)} Délivrer et facturer</h3><p class="muted" style="margin-top:0">Chaque produit facturé sort du stock (lot qui périme le premier) et s’ajoute à la facture du client.</p>
    <form id="fDisp">${R.length?`<h3 style="font-size:14px;margin:6px 0">Médicaments prescrits</h3>${R.map(x=>dlvRow(i++,{...x,qte:x.reste})).join('')}`:''}
     <h3 style="font-size:14px;margin:12px 0 6px">${isLibre(d)?'Produits vendus':R.length?'Autres produits (conseil, hors ordonnance)':'Produits'}</h3><div id="dXs">${[...Array(isLibre(d)||!R.length?2:1)].map(()=>dlvRow(i++,{code:''})).join('')}</div>
     <button type="button" class="btn s" id="dAdd" style="margin-top:8px">+ Ajouter un produit</button>
     <label for="dCo">Conseils donnés au client (prise, précautions, conservation)</label><textarea id="dCo" placeholder="Ex. : à prendre au milieu du repas, terminer le traitement…"></textarea>
-    <div class="bgrp" style="margin-top:12px"><button class="btn p">${dep==='REC'?'Facturer les produits':'Délivrer et facturer'}</button></div></form></section>`}
+    <div class="bgrp" style="margin-top:12px"><button class="btn p">Délivrer et facturer</button></div></form></section>`}
 const dispDone=d=>`<section class="sec"><h3>Délivrances effectuées (${(d.disp||[]).length})</h3>${(d.disp||[]).map(x=>`<div class="dsp"><div class="muted" style="font-size:13px">${dT(x.at)} · ${esc(whoName(x.par))}</div><ul>${x.items.map(y=>`<li><b>${esc(y.lib)}</b> × ${y.qty} <span class="muted">· ${fmt(y.pu*y.qty)}${y.lots?.length?' · lot '+esc(y.lots.join(', ')):''}</span>${y.subst?` <span class="tag o">Substitution</span> <span class="muted">${esc(y.motif)}</span>`:''}${y.med&&!y.subst?` <span class="muted">· pour « ${esc(y.med)} »</span>`:''}</li>`).join('')}</ul>${x.conseils?`<p style="margin:6px 0 0"><b>Conseils :</b> ${esc(x.conseils)}</p>`:''}</div>`).join('')||'<p class="muted">Aucun produit délivré pour le moment.</p>'}</section>`;
 function tDisp(d,p){return`${d.clotMed?`<div class="note" style="margin-bottom:14px"><b>Clôture pharmaceutique</b> le ${dT(d.clotMed.at)} par <b>${esc(phName(d.clotMed.par))}</b> · ${esc(d.clotMed.issue)}${d.clotMed.conclusion?' · '+esc(d.clotMed.conclusion):''}</div>`:''}${dispForm(d)}${dispDone(d)}${tFact(d,p)}`}
-function tFactOff(d,p){let f=dispForm(d);const sv=S.dept==='REC'&&d.statut!=='clos'?actsBlock(d,'REC'):'';
-  if(sv)f=f.endsWith('</section>')?f.slice(0,-10)+`<div class="svb">${sv}</div></section>`:f+sv;return`${f}${tFact(d,p)}${tPay(d,p)}`}
+function tFactOff(d,p){let f=(d.clotMed?`<div class="note" style="margin-bottom:14px"><b>Clôture pharmaceutique</b> le ${dT(d.clotMed.at)} par <b>${esc(phName(d.clotMed.par))}</b> · ${esc(d.clotMed.issue)}${d.clotMed.conclusion?' · '+esc(d.clotMed.conclusion):''}</div>`:'')+dispForm(d);const sv=S.dept==='REC'&&d.statut!=='clos'?actsBlock(d,'REC'):'';
+  if(sv)f=f.endsWith('</section>')?f.slice(0,-10)+`<div class="svb">${sv}</div></section>`:f+sv;return`${f}${(d.disp||[]).length?dispDone(d):''}${tFact(d,p)}${tPay(d,p)}`}
 function pcbWire(box){const inp=box.querySelector('.ps'),hid=box.querySelector('.pp'),drop=box.querySelector('.pdrop'),info=box.querySelector('.pinfo');let L=[],k=-1;
   const close=()=>{drop.hidden=true;inp.setAttribute('aria-expanded','false');k=-1};
   const pick=c=>{inp.value=c.lib;hid.value=c.code;info.textContent=prodMeta(c,tracked(c)?stAvail(c.code):null);keepDraft(inp);keepDraft(hid);close();box.closest('.dlr')?.querySelector('.q')?.focus()};
@@ -2292,7 +2299,7 @@ async function dispSubmit(f){const d=D();if(!d)return;
 async function valSubmit(){const d=D(),avis=$('#vA').value,o={at:now(),par:S.u,avis,ctrl:CTRL.filter((_,i)=>$('#vC_'+i)?.checked),inter:$('#vI').value.trim(),obs:$('#vO').value.trim()};
   if(/refus/.test(avis)&&!o.obs)return toast('Expliquez le motif du refus dans l’avis du pharmacien.');
   if(!await ask('Enregistrer la validation ?',`Avis : ${avis}. Il sera signé à votre nom et ne pourra plus être modifié.`))return;
-  await mutate(B=>{B.dossiers[d.id].valid=o});S.view.t=/refus/.test(avis)?'ord':S.dept==='REC'?'fact':'disp';render();toast(/refus/.test(avis)?'Ordonnance refusée : clôturez-la pour informer la caisse.':'Ordonnance validée : vous pouvez délivrer.')}
+  await mutate(B=>{B.dossiers[d.id].valid=o});S.view.t=/refus/.test(avis)?'ord':'fact';render();toast(/refus/.test(avis)?'Ordonnance refusée : clôturez-la pour informer la caisse.':'Ordonnance validée : vous pouvez délivrer.')}
 function clotPhaD(){const d=D(),L=d.ord?.lignes||[],tot=L.length,full=L.filter(x=>!resteQ(d,x)).length,any=(d.disp||[]).length;
   const def=refused(d)?ISS_OFF[3]:!any?ISS_OFF[2]:isLibre(d)||full===tot?ISS_OFF[0]:ISS_OFF[1];
   openD(`<h2>Clôture pharmaceutique</h2><p class="muted">Elle termine la dispensation. ${isLibre(d)?'':`${full} médicament(s) sur ${tot} servi(s) entièrement.`} La caisse pourra ensuite encaisser et clôturer administrativement.</p>
@@ -2325,7 +2332,7 @@ function vMouv(){const M=(S.B.mouv||[]).slice().reverse(),f=S.mvf||'',qq=norm0(S
   <section class="card"><div class="hd"><h2>Entrées et mouvements de stock</h2>${S.dept==='STK'||isAdmin()?'<button class="btn p" data-a="stkIn">+ Entrée en stock</button>':''}</div>
    <div class="row" style="align-items:end"><div style="flex:3 1 260px">${sqBox('mv',L.length,'Rechercher : produit, lot, fournisseur, n° d’ordonnance')}</div><div style="flex:1 1 180px"><label for="mvF">Type</label><select id="mvF" data-live="1"><option value="">Tous</option>${Object.keys(MVT).map(x=>`<option${x===f?' selected':''}>${x}</option>`).join('')}</select></div></div>
    <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Produit</th><th class="m">Quantité</th><th>Lot · péremption</th><th>Référence</th><th>Par</th></tr></thead><tbody>
-    ${L.map(m=>`<tr><td>${dT(m.at)}</td><td><span class="tag ${MVT[m.type]||'k'}">${esc(m.type)}</span></td><td>${esc(cat(m.code)?.lib||m.code)}</td><td class="m"><b>${m.qte>0?'+':''}${nf0.format(m.qte)}</b></td><td>${esc(m.lot||'—')}${m.per?' · '+dD(m.per):''}</td><td>${esc([m.ref,m.fourn,m.motif].filter(Boolean).join(' · '))||'—'}${m.pa?` <small class="muted">· ${fmt(m.pa)}/u</small>`:''}</td><td>${esc(whoName(m.par))}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucun mouvement.</td></tr>'}</tbody></table></div></section>`}
+    ${L.map(m=>`<tr><td class="nw">${dT(m.at)}</td><td><span class="tag ${MVT[m.type]||'k'}">${esc(m.type)}</span></td><td>${esc(cat(m.code)?.lib||m.code)}</td><td class="m"><b>${m.qte>0?'+':''}${nf0.format(m.qte)}</b></td><td class="nw">${esc(m.lot||'—')}${m.per?' · '+dD(m.per):''}</td><td>${esc([m.ref,m.fourn,m.motif].filter(Boolean).join(' · '))||'—'}${m.pa?` <small class="muted">· ${fmt(m.pa)}/u</small>`:''}</td><td>${esc(whoName(m.par))}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucun mouvement.</td></tr>'}</tbody></table></div></section>`}
 function vAlertes(){const A=stkAlerts(),can=S.dept==='STK'||isAdmin(),t=today();
   const li=(r,x)=>`<div class="it" style="cursor:default"><span class="av" style="background:${r.st[1]==='r'?'#fde2e2':'#fef3c7'};color:${r.st[1]==='r'?'#c62828':'#b45309'}">!</span><span><b>${esc(r.c.lib)}</b><small>${x}</small></span>${can?`<button class="btn s" data-a="stkIn" data-code="${esc(r.c.code)}">Entrée</button>`:''}</div>`;
   return`<div class="kpis">${kpi('Ruptures',A.rup.length,'',1)}${kpi('Sous le seuil',A.low.length)}${kpi('Lots périmés',A.exp.length)}${kpi('Péremption sous 90 jours',A.soon.length)}</div>

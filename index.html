@@ -280,6 +280,30 @@ th.pc{min-width:190px;white-space:nowrap}
 .rqb .act{margin-top:6px;gap:10px}
 @media(min-width:481px){.btn{flex-shrink:0}}
 @media(max-width:480px){.btn{white-space:normal;min-width:0;line-height:1.25}}
+
+/* officine pharmaceutique */
+.etyp{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#15803d;color:#fff;font:600 11.5px/1.6 Inter,system-ui,sans-serif;vertical-align:middle;letter-spacing:.02em}
+.etypes{border:0;padding:0;margin:0 0 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.etypes legend{font-weight:600;font-size:14px;margin-bottom:8px;padding:0}
+.etc{display:block;margin:0;cursor:pointer;position:relative}.etc input{position:absolute;opacity:0;pointer-events:none}
+.etc>span{display:grid;gap:3px;height:100%;box-sizing:border-box;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.etc>span svg{color:var(--pri)}.etc b{font-size:15px}.etc small{color:var(--mute);font-size:13px;line-height:1.35}.etc small.pc{color:var(--pri);font-weight:600}
+.etc input:checked+span{border-color:var(--pri);box-shadow:0 0 0 3px rgb(19 168 158/.18);background:linear-gradient(180deg,#f2fbfa,#fff)}
+.etc input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.otc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.ocard{display:grid;gap:4px;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;color:var(--ink);font:inherit}
+.ocard:hover{border-color:var(--pri);box-shadow:0 6px 16px rgb(11 47 58/.08)}.ocard svg{color:var(--pri)}.ocard b{font-size:15px}.ocard small{color:var(--mute);font-size:13px;line-height:1.35}
+.olr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(0,1.3fr) 90px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
+.olr label{margin-top:0}
+@media(max-width:600px){.olr{grid-template-columns:1fr 1fr}.olr>div:first-child{grid-column:1/-1}}
+.dlr{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);margin-bottom:8px}
+.dlm{display:grid;gap:2px;margin-bottom:4px}.dlm small{color:var(--mute);font-size:13px}
+.dlf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}.dlf label{margin-top:0}
+.dsp{padding:10px 0;border-bottom:1px solid var(--line)}.dsp:last-child{border-bottom:0}.dsp ul{margin:6px 0 0;padding-left:18px}.dsp li{margin:3px 0}
+.chks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px 12px}
+.top .pill{flex-shrink:0;white-space:nowrap}
+@media(max-width:480px){.etyp{margin-left:4px;padding:0 6px;font-size:10.5px}}
+.pfests .it.on{border-color:var(--pri);background:#f2fbfa}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -389,7 +413,8 @@ async function unwrapK(key,w){return new Uint8Array(await crypto.subtle.decrypt(
 
 /* ================= référentiel hospitalier ================= */
 const DEPTS={REC:{n:'Réception et facturation',s:'Réception',c:'#0b4f6c'},CON:{n:'Consultation médicale',s:'Consultation',c:'#0b7a75'},URG:{n:'Urgences médicales',s:'Urgences',c:'#c62828'},MAT:{n:'Maternité',s:'Maternité',c:'#db2777'},ORL:{n:'Oto-rhino-laryngologie (ORL)',s:'ORL',c:'#0891b2'},DEN:{n:'Dentisterie',s:'Dentisterie',c:'#4f46e5'},OPH:{n:'Ophtalmologie',s:'Ophtalmologie',c:'#0d9488'},LAB:{n:'Laboratoire',s:'Laboratoire',c:'#7c3aed'},IMG:{n:'Imagerie médicale',s:'Imagerie',c:'#1d4ed8'},PHA:{n:'Pharmacie',s:'Pharmacie',c:'#15803d'},HOS:{n:'Hospitalisation',s:'Hospitalisation',c:'#0e7490'},BLO:{n:'Bloc opératoire',s:'Bloc',c:'#9a3412'},REA:{n:'Soins intensifs et réanimation',s:'Réanimation',c:'#be185d'},MOR:{n:'Morgue',s:'Morgue',c:'#475569'},INF:{n:'Soins infirmiers',s:'Soins infirmiers',c:'#7c3aed',cat:1}};
-const DK=Object.keys(DEPTS).filter(k=>!DEPTS[k].cat),CK=Object.keys(DEPTS),CLIN=['CON','URG','MAT','ORL','DEN','OPH','HOS','BLO','REA'],SEJ=['MAT','HOS','BLO','REA','MOR'],TECH=['LAB','IMG','PHA'],ORIENT=['CON','URG','MAT','ORL','DEN','OPH','HOS','BLO','REA','MOR'],QUEUE=['CON','ORL','DEN','OPH'],NEWD=['MAT','ORL','DEN','OPH'];
+const DEPTS_SAN=Object.assign({},DEPTS);
+let DK=Object.keys(DEPTS).filter(k=>!DEPTS[k].cat),CK=Object.keys(DEPTS);const CLIN=['CON','URG','MAT','ORL','DEN','OPH','HOS','BLO','REA'],SEJ=['MAT','HOS','BLO','REA','MOR'],TECH=['LAB','IMG','PHA'],ORIENT=['CON','URG','MAT','ORL','DEN','OPH','HOS','BLO','REA','MOR'],QUEUE=['CON','ORL','DEN','OPH'],NEWD=['MAT','ORL','DEN','OPH'];
 // aide à la saisie des signes, propre à chaque service
 const SIGHINT={MAT:'TA, pouls, T°, hauteur utérine, bruits du cœur fœtal, âge gestationnel, dilatation…',ORL:'otoscopie, rhinoscopie, examen de la gorge, audition…',DEN:'dents concernées (numérotation), état gingival, douleur, mobilité…',OPH:'acuité visuelle OD/OG, tension oculaire, segment antérieur, fond d’œil…'};
 const isClin=d=>CLIN.includes(d)||d==='MOR';
@@ -432,7 +457,7 @@ const idName=d=>[d?.nom,d?.postnom,d?.prenom].map(x=>String(x||'').trim()).filte
 /* identité d'un prestataire : Nom Postnom Prénom tirés de son profil prestataire (fiche du personnel), à défaut le nom d'invitation */
 const nameOf=u=>idName(S.B?.staff?.[u])||S.meta?.members?.[u]?.nom||db.peek(idP(u))?.nom||u;
 const drName=u=>'Dr '+nameOf(u).replace(/^dr\.?\s+/i,'');
-const whoName=u=>S.meta?.members?.[u]?.med||/^dr\.?\s/i.test(S.meta?.members?.[u]?.nom||'')?drName(u):nameOf(u);
+const whoName=u=>isOff()?(S.meta?.members?.[u]?.med?phName(u):nameOf(u)):S.meta?.members?.[u]?.med||/^dr\.?\s/i.test(S.meta?.members?.[u]?.nom||'')?drName(u):nameOf(u);
 const mP=eid=>'medical/'+eid,bP=eid=>'medical/'+eid+'/db';
 
 /* ================= données de l'établissement ================= */
@@ -450,7 +475,7 @@ const pendAnn=(d,lid)=>(d.annul||[]).find(a=>a.ligne===lid&&a.statut==='demandé
 const allPend=()=>Object.values(S.B.dossiers).flatMap(d=>(d.annul||[]).filter(a=>a.statut==='demandé').map(a=>({a,d})));
 const paid=d=>r2(d.pay.reduce((s,p)=>s+p.montant,0));
 const reste=d=>r2(total(d)-paid(d));
-const statTag=d=>d.statut==='clos'?'<span class="tag k">Clôturé</span>':d.clotMed?'<span class="tag b">Clôture médicale faite</span>':'<span class="tag g">Ouvert</span>';
+const statTag=d=>isOff()?ordTag(d):d.statut==='clos'?'<span class="tag k">Clôturé</span>':d.clotMed?'<span class="tag b">Clôture médicale faite</span>':'<span class="tag g">Ouvert</span>';
 const deptTag=k=>`<span class="tag" style="background:${DEPTS[k].c}1a;color:${DEPTS[k].c}">${esc(DEPTS[k].s)}</span>`;
 function newPatientId(B){B.seq.pat++;return'PAT-'+pad(B.seq.pat,6)}
 function newDossierId(B){B.seq.dos++;return'DOS-'+new Date().getFullYear()+'-'+pad(B.seq.dos,5)}
@@ -502,10 +527,10 @@ async function afterLogin(){sessSave(S.u,S.raw);const all=metas(),mine=all.find(
   let hf=null;try{hf=ss?.getItem(SESS+':med-hub')}catch(e){}
   if(mine&&!hf)return openEstab(mine.eid);
   showHub(hf||'home')}
-async function createEstab(nom,demo){const eid=uid(),raw=crypto.getRandomValues(new Uint8Array(32));
-  const meta={v:1,nom,cree:now(),members:{[S.u]:{wk:await wrapK(S.key,raw),depts:[...DK],med:true,admin:true,nom:nameOf(S.u)}},invites:{}};
-  S.eid=eid;S.meta=meta;S.EK=await dek(raw);const B=newDB(nom);if(demo)seedDemo(B);B.owner=S.u;if(S.pf?.roles?.pro)B.etab={...ficheClean(S.pf.pro),nomE:nom,maj:now(),par:S.u};
-  await db.doc(mP(eid)).set(meta);const box=await enc(S.EK,B);await db.doc(bP(eid)).set({v:1,box});await openEstab(eid);toast('Établissement créé. Vous en êtes l’administrateur.')}
+async function createEstab(nom,demo,type){type=type==='officine'?'officine':'sante';applyType(type);const eid=uid(),raw=crypto.getRandomValues(new Uint8Array(32));
+  const meta={v:1,type,nom,cree:now(),members:{[S.u]:{wk:await wrapK(S.key,raw),depts:[...DK],med:true,admin:true,nom:nameOf(S.u)}},invites:{}};
+  S.eid=eid;S.meta=meta;S.EK=await dek(raw);const B=type==='officine'?newDBOff(nom):newDB(nom);if(demo){const sv=S.B;S.B=B;try{type==='officine'?seedDemoOff(B):seedDemo(B)}finally{S.B=sv}}B.owner=S.u;if(S.pf?.roles?.pro)B.etab={...ficheClean(S.pf.pro),nomE:nom,maj:now(),par:S.u};if(type==='officine')B.etab={...(B.etab||{}),nomE:nom,typeE:'Pharmacie / officine',maj:now(),par:S.u};
+  await db.doc(mP(eid)).set(meta);const box=await enc(S.EK,B);await db.doc(bP(eid)).set({v:1,box});await openEstab(eid);toast(type==='officine'?'Officine créée. Vous en êtes l’administrateur et le pharmacien.':'Établissement créé. Vous en êtes l’administrateur.')}
 async function join(eid,code){const m=db.peek(mP(eid)),iv=m?.invites?.[S.u];if(!iv)throw'Invitation introuvable.';
   let raw;try{raw=await unwrapK(await derive(code,ub64(iv.salt)),iv.wk)}catch(e){throw'Code incorrect.'}
   m.members[S.u]={wk:await wrapK(S.key,raw),depts:iv.depts,med:iv.med,admin:iv.admin,nom:iv.nom||nameOf(S.u)};delete m.invites[S.u];
@@ -521,10 +546,10 @@ async function uiRestore(){try{const d=JSON.parse(ss?.getItem(SESS+':med-drafts'
     S.restoreY=x.y||0}catch(e){}}
 async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;S.inHub=false;try{ss?.removeItem(SESS+':med-hub')}catch(e){}
   try{raw=await unwrapK(S.key,mm.wk)}catch(e){showHub();toast("La clé de l'établissement ne correspond pas à ce compte.");return}
-  S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;S.ef=null;S.efDirty=false;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;
+  S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;S.ef=null;S.efDirty=false;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;applyType(S.B.type);
   S.dept=myDepts()[0]||'ADM';S.tab=null;S.view={n:'home'};await uiRestore();
   $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vSetup').innerHTML='';$('#vApp').hidden=false;render();scrollTo(0,0);if(S.restoreY){const y=S.restoreY;S.restoreY=0;requestAnimationFrame(()=>scrollTo(0,y))}
-  if(CAT0.some(([dp,code])=>(NEWD.includes(dp)||dp==='INF')&&!S.B.cat.some(c=>c.code===code)))await mutate(B=>{for(const[dept,code,lib,type,prix]of CAT0)if((NEWD.includes(dept)||dept==='INF')&&!B.cat.some(c=>c.code===code))B.cat.push({dept,code,lib,type,prix,actif:true})});
+  if(!isOff()&&CAT0.some(([dp,code])=>(NEWD.includes(dp)||dp==='INF')&&!S.B.cat.some(c=>c.code===code)))await mutate(B=>{for(const[dept,code,lib,type,prix]of CAT0)if((NEWD.includes(dept)||dept==='INF')&&!B.cat.some(c=>c.code===code))B.cat.push({dept,code,lib,type,prix,actif:true})});
   if(!S.B.owner&&mm.admin)await mutate(B=>{B.owner=Object.keys(m.members)[0]});
   ownerPull();
   if(!m.deptsV2&&mm.admin)await mutMeta(x=>{for(const v of Object.values(x.members))if(v.admin)v.depts=DK.filter(k=>v.depts.includes(k)||NEWD.includes(k));x.deptsV2=true});
@@ -602,7 +627,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contai
 function ask(title,text){return new Promise(res=>{openD(`<h2>${esc(title)}</h2><p class="muted">${esc(text)}</p><div class="act"><button class="btn" id="aN">Annuler</button><button class="btn p" id="aY">Confirmer</button></div>`);$('#aN').onclick=()=>{closeD();res(false)};$('#aY').onclick=()=>{closeD();res(true)}})}
 
 /* ================= rendu ================= */
-function tabsFor(dep){const t=[];
+function tabsFor(dep){const t=[];if(isOff()&&dep!=='ADM')return tabsOff(dep);
   if(dep==='ADM'){if(isAdmin()){const n=nAut();t.push(['analyses','Analyses'],['autor','Autorisations'+(n?' ('+n+')':'')])}if(canTar())t.push(['tarifs','Tarifs']);t.push(['compte','Mon compte']);return t}
   if(dep==='REC')t.push(['accueil','Accueil et dossiers'],['guichet','Guichet unique'],['archives','Archives']);
   else if(TECH.includes(dep))t.push(['demandes','Demandes'],['archives','Traitées']);
@@ -613,13 +638,13 @@ function render(){if(S.inHub)return renderHub();if(!S.B)return;uiSave();
   if(!S.dept||(S.dept!=='ADM'&&!myDepts().includes(S.dept)))S.dept=myDepts()[0]||'ADM';
   const ds=[...myDepts(),'ADM'],tabs=tabsFor(S.dept);
   if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs[0]?.[0];
-  $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span></b>
+  $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span>${isOff()?' <span class="etyp">Officine</span>':''}</b>
    <div class="r"><label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(deptN(k))}</option>`).join('')}</select>
-   <span class="u hm">${esc(nameOf(S.u))}${isMed()?' · médecin':''}</span><button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
+   <span class="u hm">${esc(nameOf(S.u))}${isMed()?(isOff()?' · pharmacien':' · médecin'):''}</span><button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
    ${S.view.n==='dos'?'':`<nav class="tabs${scrollY>2?' stuck':''}">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
-   <main>${S.view.n==='dos'?vDos():({accueil:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:vFile,tarifs:vTarifs,analyses:vAnalyses,autor:vAutor,rens:vRens,compte:vCompte}[S.tab]||(()=>''))()}${!myDepts().length&&S.tab==='compte'&&!isAdmin()?'<p class="muted" style="margin-top:14px">Aucun département ne vous est encore attribué : demandez à l’administrateur de vous en attribuer un.</p>':''}</main>`;
+   <main>${S.view.n==='dos'?(isOff()?vDosOff():vDos()):({accueil:isOff()?vAccueilOff:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:isOff()?vFileOff:vFile,stock:vStock,mouv:vMouv,alertes:vAlertes,tarifs:vTarifs,analyses:vAnalyses,autor:vAutor,rens:vRens,compte:vCompte}[S.tab]||(()=>''))()}${!myDepts().length&&S.tab==='compte'&&!isAdmin()?'<p class="muted" style="margin-top:14px">Aucun département ne vous est encore attribué : demandez à l’administrateur de vous en attribuer un.</p>':''}</main>`;
   $('#hDep')&&($('#hDep').onchange=e=>{S.dept=e.target.value;S.tab=null;S.view={n:'home'};render();scrollTo(0,0)});
-  eyes($('#vApp'));restoreDrafts();requestAnimationFrame(syncBars);}
+  eyes($('#vApp'));restoreDrafts();if(isOff())dispWire();requestAnimationFrame(syncBars);}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!ov.classList.contains('on')&&!document.activeElement?.closest?.('#vApp main'))render()},60));
 
 /* ---------- listes ---------- */
@@ -634,7 +659,7 @@ function vAccueil(){const B=S.B,qq=S.q.trim().toLowerCase(),ps=Object.values(B.p
    <label for="qP">Rechercher par nom, identifiant ou téléphone</label><input id="qP" data-live="1" value="${esc(S.q)}" placeholder="Ex. : PAT-000012, Kabila, +243…">
    <div class="list" id="pList" style="margin-top:12px">${patList(found)}</div></section>
   <section class="card"><h2>Dossiers ouverts</h2>${sqBox('ouv',sqF('ouv',od).length)}<div class="list">${sqF('ouv',od).map(d=>dosItem(d,`Ouvert le ${dT(d.ouvert)} · reste à payer <b>${fmt(reste(d))}</b>`)).join('')||'<p class="empty">Aucun dossier ouvert.</p>'}</div></section></div>`}
-const patList=l=>l.map(p=>{const o=Object.values(S.B.dossiers).find(d=>d.pid===p.id&&d.statut!=='clos');return`<button class="it" data-a="pat" data-pid="${esc(p.id)}"><span class="av">${esc((p.nom||'?')[0])}${esc((p.prenom||'')[0]||'')}</span><span><b>${esc(pname(p))}</b><small>${esc(p.id)} · ${p.sexe==='F'?'F':'M'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}</small></span><span>${o?'<span class="tag g">Dossier ouvert</span>':''}</span></button>`}).join('')||'<p class="empty">Aucun patient trouvé.</p>';
+const patList=l=>l.map(p=>{const o=Object.values(S.B.dossiers).find(d=>d.pid===p.id&&d.statut!=='clos');return`<button class="it" data-a="pat" data-pid="${esc(p.id)}"><span class="av">${esc((p.nom||'?')[0])}${esc((p.prenom||'')[0]||'')}</span><span><b>${esc(pname(p))}</b><small>${esc(p.id)} · ${p.sexe==='F'?'F':'M'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}</small></span><span>${o?`<span class="tag g">${isOff()?'En cours':'Dossier ouvert'}</span>`:''}</span></button>`}).join('')||'<p class="empty">Aucun patient trouvé.</p>';
 function vGuichet(){const l=openDos().filter(d=>Math.abs(reste(d))>0.004).sort((a,b)=>b.ouvert.localeCompare(a.ouvert));
   const enc=Object.values(S.B.dossiers).flatMap(d=>d.pay).filter(p=>p.at.slice(0,10)===today()).reduce((s,p)=>s+p.montant,0);
   return`<div class="kpis"><div class="card kpi m"><div class="l">Encaissé aujourd'hui</div><div class="v">${fmt(enc)}</div></div><div class="card kpi"><div class="l">Factures à régler</div><div class="v">${l.length}</div></div><div class="card kpi"><div class="l">Reste à encaisser</div><div class="v">${fmt(l.reduce((s,d)=>s+reste(d),0))}</div></div><div class="card kpi"><div class="l">Taux</div><div class="v">1 $ = ${nf0.format(S.B.taux)} FC</div></div></div>
@@ -642,7 +667,7 @@ function vGuichet(){const l=openDos().filter(d=>Math.abs(reste(d))>0.004).sort((
 function vArchives(){const dep=S.dept,l=Object.values(S.B.dossiers).filter(d=>(d.statut==='clos'||(d.clotMed&&dep!=='REC'))&&(dep==='REC'||d.depts.includes(dep)||d.demandes.some(x=>x.to===dep&&x.statut==='fait'))).sort((a,b)=>(b.clotAdm?.at||b.clotMed?.at||'').localeCompare(a.clotAdm?.at||a.clotMed?.at||''));
   if(TECH.includes(dep)){const done=Object.values(S.B.dossiers).flatMap(d=>d.demandes.filter(x=>x.to===dep&&x.statut==='fait').map(x=>({x,d}))).sort((a,b)=>b.x.resAt.localeCompare(a.x.resAt)).slice(0,100);
     return`<section class="card"><h2>Demandes traitées</h2>${sqBox('arc',sqF('arc',done).length)}<div class="list">${sqF('arc',done).map(({x,d})=>dosItem(d,`${esc(x.lib)} × ${x.qty} · traité le ${dT(x.resAt)} par ${esc(whoName(x.resPar))}`)).join('')||'<p class="empty">Aucune demande traitée.</p>'}</div></section>`}
-  return`<section class="card"><h2>${dep==='REC'?'Dossiers clôturés':'Dossiers clôturés passés par le service'}</h2>${sqBox('arc',sqF('arc',l).length)}<div class="list">${sqF('arc',l).map(d=>dosItem(d,`${d.clotMed?'Issue : '+esc(d.clotMed.issue)+' · ':''}${d.statut==='clos'?'clôture administrative le '+dD(d.clotAdm.at):'en attente de clôture administrative'}`)).join('')||'<p class="empty">Aucun dossier clôturé.</p>'}</div></section>`}
+  return`<section class="card"><h2>${isOff()?(dep==='REC'?'Ordonnances et ventes clôturées':'Ordonnances clôturées'):dep==='REC'?'Dossiers clôturés':'Dossiers clôturés passés par le service'}</h2>${sqBox('arc',sqF('arc',l).length)}<div class="list">${sqF('arc',l).map(d=>isOff()?offItem(d,d.clotMed?esc(d.clotMed.issue):''):dosItem(d,`${d.clotMed?'Issue : '+esc(d.clotMed.issue)+' · ':''}${d.statut==='clos'?'clôture administrative le '+dD(d.clotAdm.at):'en attente de clôture administrative'}`)).join('')||'<p class="empty">Aucun dossier clôturé.</p>'}</div></section>`}
 function vFile(){const dep=S.dept,here=openDos().filter(d=>cur(d)===dep&&!d.clotMed);
   let l;if(dep==='URG')l=here.sort((a,b)=>(a.orient.at(-1).prio||3)-(b.orient.at(-1).prio||3)||a.orient.at(-1).at.localeCompare(b.orient.at(-1).at));
   else l=here.sort((a,b)=>a.orient.at(-1).at.localeCompare(b.orient.at(-1).at));
@@ -727,11 +752,11 @@ function vAutor(){const m=S.meta,mem=Object.entries(m.members),inv=Object.entrie
   const dchk=(pre,sel)=>`<div class="chips">${DK.map(k=>`<label class="chk" style="margin:0 10px 0 0"><input type="checkbox" name="${pre}" value="${k}" ${sel?.includes(k)?'checked':''}>${esc(DEPTS[k].s)}</label>`).join('')}</div>`;
   return`${annSec}${vFicheReqSec()}<section class="card"><h2>Inviter un membre du personnel</h2><form id="fInv"><div class="row"><div><label for="iU">Nom d'utilisateur SB4L</label><input id="iU" autocapitalize="off" required></div><div><label for="iN">Nom affiché</label><input id="iN" placeholder="Dr Bokwala"></div></div>
     <label>Départements accessibles</label>${dchk('iD',[])}
-    <label class="chk"><input type="checkbox" id="iM"> Médecin (peut clôturer médicalement un dossier)</label><label class="chk"><input type="checkbox" id="iA"> Administrateur</label>
+    <label class="chk"><input type="checkbox" id="iM"> ${isOff()?'Pharmacien (valide et clôture les ordonnances)':'Médecin (peut clôturer médicalement un dossier)'}</label><label class="chk"><input type="checkbox" id="iA"> Administrateur</label>
     <button class="btn p">Créer l'invitation</button></form><p class="muted">La personne crée son compte SB4L (ou utilise celui qu'elle a déjà), puis saisit le code d'invitation.</p></section>
   <section class="card" style="margin-top:14px"><div class="hd"><h2>Personnel</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${edBtns('staff',true,{save:'Enregistrer les droits'})}</div></div><div class="scroll"><table class="stack"><thead><tr><th>Utilisateur</th><th>Départements</th><th>Rôle</th><th></th></tr></thead><tbody>
    ${mem.map(([u,x0])=>{const x=isEd('staff')?S.staffBuf[u]||x0:x0,se=isEd('staff')?'':'disabled';return`<tr><td><b>${esc(x.nom||u)}</b><br><span class="muted">${esc(u)}</span></td><td><div class="chips">${DK.map(k=>`<label class="chk" style="margin:0 8px 0 0"><input type="checkbox" data-mu="${esc(u)}" data-dep="${k}" ${x.depts.includes(k)?'checked':''} ${se}>${esc(DEPTS[k].s)}</label>`).join('')}</div></td>
-    <td><label class="chk"><input type="checkbox" data-mu="${esc(u)}" data-role="med" ${x.med?'checked':''} ${se}>Médecin</label><label class="chk"><input type="checkbox" data-mu="${esc(u)}" data-role="admin" ${x.admin?'checked':''} ${u===S.u?'disabled':se}>Admin</label></td>
+    <td><label class="chk"><input type="checkbox" data-mu="${esc(u)}" data-role="med" ${x.med?'checked':''} ${se}>${isOff()?'Pharmacien':'Médecin'}</label><label class="chk"><input type="checkbox" data-mu="${esc(u)}" data-role="admin" ${x.admin?'checked':''} ${u===S.u?'disabled':se}>Admin</label></td>
     <td class="m"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn s" data-a="pfView" data-u="${esc(u)}">Profil${S.B.staff?.[u]?'':' (vide)'}</button>${u===S.u?'<span class="muted" style="align-self:center">vous</span>':`<button class="btn s d" data-a="delmem" data-u="${esc(u)}">Retirer</button>`}</div></td></tr>`}).join('')}</tbody></table></div>
    ${inv.length?`<h3 style="margin-top:16px">Invitations en attente</h3><div class="list">${inv.map(([u,x])=>`<div class="it" style="cursor:default"><span class="av">?</span><span><b>${esc(x.nom||u)}</b><small>${esc(u)} · ${x.depts.map(k=>esc(DEPTS[k].s)).join(', ')}${x.med?' · médecin':''}</small></span><button class="btn s d" data-a="delinv" data-u="${esc(u)}">Annuler</button></div>`).join('')}</div>`:''}</section>
   ${vitEtabCard()}
@@ -747,7 +772,7 @@ const RDC_ZS={"Bas-Uele":"Aketi|Ango|Bili|Bondo|Buta|Ganga|Likati|Monga|Poko|Tit
 const prP=u=>'profil/'+u;
 const PROCATS0=['Médecin généraliste','Médecin spécialiste','Chirurgien','Gynécologue-obstétricien','Pédiatre','Anesthésiste-réanimateur','Médecin radiologue','Médecin biologiste','Chirurgien-dentiste','Pharmacien','Infirmier(ère) licencié(e) – A0','Infirmier(ère) gradué(e) – A1','Infirmier(ère) diplômé(e) – A2','Infirmier(ère) accoucheur(se)','Sage-femme','Technicien(ne) de laboratoire (laborantin)','Technicien(ne) en imagerie médicale','Technicien(ne) en anesthésie','Kinésithérapeute','Nutritionniste / diététicien(ne)','Psychologue clinicien(ne)','Optométriste / opticien(ne)','Orthophoniste','Ergothérapeute','Préparateur(trice) / assistant(e) en pharmacie','Technicien(ne) en santé publique / épidémiologiste','Hygiéniste / technicien(ne) d’assainissement','Aide-soignant(e)','Relais communautaire / agent de santé communautaire','Ambulancier(ère)','Brancardier(ère)','Administrateur(trice) gestionnaire','Agent administratif / réceptionniste','Comptable / caissier(ère)','Informaticien(ne) de santé / data manager','Agent d’entretien'];
 const proCats=()=>(!S.inHub&&S.B?.proCats)||PROCATS0;const hubAdm=()=>!S.inHub&&!!S.meta&&isAdmin();
-const ROLES=[['cli','Client des soins de santé','Patient ou usager des services de santé'],['pre','Prestataire des soins de santé','Professionnel ou agent qui fournit les soins'],['pro','Propriétaire d’un établissement de soins','Personne qui possède ou dirige un établissement']];
+const ROLES=[['cli','Client des soins de santé','Patient ou usager des services de santé'],['pre','Prestataire des soins de santé','Professionnel ou agent qui fournit les soins'],['pro','Propriétaire d’un établissement de santé ou d’une officine','Personne qui possède ou dirige un établissement']];
 const SYNC=new Set(['nom','postnom','prenom','sexe','naiss','lieuN','nat','pieceT','pieceN','adr','tel','tel2','email','web']);
 const ID_F=[['nom','Nom',{req:1}],['postnom','Post-nom',{req:1}],['prenom','Prénom'],['sexe','Sexe',{sel:['Homme','Femme']}],['naiss','Date de naissance',{type:'date',req:1}],['lieuN','Lieu de naissance'],['nat','Nationalité',{country:1}],
   ['pieceT','Pièce d’identité',{sel:['Carte d’électeur','Passeport','Permis de conduire','Carte de service','Carte d’étudiant','Autre']}],['pieceN','N° de la pièce']];
@@ -801,11 +826,11 @@ async function pfLoad(){if(S.pfLoading)return;S.pfLoading=true;let P=null;await 
   for(const k of['cli','pre','pro'])S.pf[k]=S.pf[k]||{};if(!S.pf.pre.etabE&&!S.inHub&&S.B?.nom)S.pf.pre.etabE=S.B.nom;
   S.pfLoading=false;render()}
 const pfDirty=()=>{S.drafts.__pf=S.pf;draftsSave()};
-function pfCard(){const P=S.pf,both=P.roles.cli&&P.roles.pre;
+function pfCard(){const P=S.pf;if(ownEstabs().length&&!P.roles.pro){P.roles.pro=true;P.pro=P.pro||{}}const both=P.roles.cli&&P.roles.pre;
   return`<h2>Mes profils</h2><p class="muted" style="margin-top:0">Cochez les profils qui vous concernent : une même personne peut les cumuler. Les champs marqués <span class="req">*</span> sont obligatoires.</p>
   <fieldset class="rofs" ${edRO('pf',!!S.pfSaved)?'disabled':''}>${ROLES.map(([r,t,s])=>`<div class="pfbox${P.roles[r]?' on':''}"><label class="pfhd"><input type="checkbox" data-pfr="${r}" ${P.roles[r]?'checked':''}><span><b>${t}</b><small>${s}</small></span><svg class="pfchev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
     ${P.roles[r]?`<div class="pfbd">${both&&r!=='pro'?`<p class="pfnote">Les renseignements communs (identité, adresse et contacts) sont repris automatiquement du profil ${r==='cli'?'prestataire':'client'}, et inversement.</p>`:''}
-     ${r==='pro'&&hubAdm()?`<p class="pfnote">Administrateur : vous pourrez reprendre ces renseignements dans la fiche de l’établissement (Réception et facturation › Administration).</p>`:''}${pfBody(r)}</div>`:''}</div>`).join('')}</fieldset>
+     ${r==='pro'?proList():''}${r==='pro'&&hubAdm()?`<p class="pfnote">Administrateur : vous pourrez reprendre ces renseignements dans la fiche de l’établissement (Réception et facturation › Administration).</p>`:''}${pfBody(r)}</div>`:''}</div>`).join('')}</fieldset>
   <div class="act" style="justify-content:flex-start;align-items:center">${edBtns('pf',!!S.pfSaved,{save:'Enregistrer mes profils'})}${S.pfSaved?.maj?`<span class="muted" style="font-size:13px">Dernier enregistrement : ${esc(new Date(S.pfSaved.maj).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}))}</span>`:''}</div>
   <p class="muted" style="font-size:13px">Vos profils sont chiffrés avec votre compte SB4L. Le profil prestataire est aussi visible par les administrateurs de vos établissements.</p>`}
 function pfRefresh(sec){const el=$('#pfsec_'+sec);if(el)el.outerHTML=pfBody(sec)}
@@ -832,7 +857,7 @@ function pfCheck(sec){const d=pfData(sec),bad=[];
 const pfClean=d=>{const o={};for(const[k,v]of Object.entries(d||{}))if(!k.startsWith('_')&&String(v??'').trim()!=='')o[k]=typeof v==='string'?v.trim():v;return o};
 async function pfSave(){const P=S.pf,bad=[];for(const r of['cli','pre','pro'])if(P.roles[r])for(const b of pfCheck(r))bad.push([r,b]);
   if(bad.length){const[r,[k,msg]]=bad[0];toast(`${ROLES.find(x=>x[0]===r)[1]} — ${msg}${bad.length>1?` (et ${bad.length-1} autre${bad.length>2?'s':''})`:''}`);const el=$(`#pf_${r}_${k}`);el?.scrollIntoView({block:'center'});el?.focus();return false}
-  const out={v:1,roles:{...P.roles},cli:pfClean(P.cli),pre:pfClean(P.pre),pro:pfClean(P.pro),maj:new Date().toISOString()};
+  const out={v:1,roles:{...P.roles},cli:pfClean(P.cli),pre:pfClean(P.pre),pro:pfClean(P.pro),etabs:P.etabs||S.pfSaved?.etabs||{},maj:new Date().toISOString()};
   if(out.roles.pro){out.pro.maj=out.maj;if(!out.pro.eid&&!S.inHub&&S.B?.owner===S.u)out.pro.eid=S.eid}
   await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,out)});S.pfSaved=out;delete S.drafts.__pf;draftsSave();
   for(const x of myEstabs())try{await withB(x.eid,B=>{B.staff=B.staff||{};if(out.roles.pre)B.staff[S.u]={...out.pre,maj:out.maj};else delete B.staff[S.u]})}catch(e){}
@@ -961,9 +986,9 @@ function etabCard(x){const mine=myEstabs().some(e=>e.eid===x.eid);
   return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.sigle||x.nomE))}</span><div><h3>${esc(x.nomE)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Votre établissement</span>':''}</h3>
     <p class="muted">${[x.typeE,x.aut].filter(Boolean).map(esc).join(' · ')}</p></div></div>
    <p class="loc">${esc(where(x))}${x.adr?`<br><span class="muted">${esc(x.adr)}</span>`:''}</p>
-   <div class="chips">${x.urg?'<span class="tag rd">Urgences 24 h/24</span>':''}${x.rdv?'<span class="tag">Rendez-vous</span>':''}${x.lits?`<span class="tag gr">${esc(x.lits)} lits</span>`:''}${x.horaires?`<span class="tag gr">${esc(x.horaires)}</span>`:''}</div>
+   <div class="chips">${x.off?'<span class="tag gr">Officine pharmaceutique</span>':''}${x.urg?`<span class="tag rd">${x.off?'Pharmacie de garde 24 h/24':'Urgences 24 h/24'}</span>`:''}${x.rdv?`<span class="tag">${x.off?'Réservation de produits':'Rendez-vous'}</span>`:''}${x.lits?`<span class="tag gr">${esc(x.lits)} lits</span>`:''}${x.horaires?`<span class="tag gr">${esc(x.horaires)}</span>`:''}</div>
    ${x.desc?`<p class="desc">${esc(x.desc)}</p>`:''}${x.services?`<p class="desc"><b>Services :</b> ${esc(x.services)}</p>`:''}
-   ${contactRow(x)}${mine?'':`<div class="act" style="justify-content:flex-start">${x.rdv?`<button class="btn p s" data-a="hubReq" data-ty="rdv" data-to="E:${x.eid}">Demander un rendez-vous</button>`:''}<button class="btn s" data-a="hubReq" data-ty="contact" data-to="E:${x.eid}">Envoyer un message</button></div>`}</article>`}
+   ${contactRow(x)}${mine?'':`<div class="act" style="justify-content:flex-start">${x.rdv?`<button class="btn p s" data-a="hubReq" data-ty="rdv" data-to="E:${x.eid}">${x.off?'Réserver ou envoyer une ordonnance':'Demander un rendez-vous'}</button>`:''}<button class="btn s" data-a="hubReq" data-ty="contact" data-to="E:${x.eid}">Envoyer un message</button></div>`}</article>`}
 function preCard(x){const mine=x.u===S.u,own=myAdminEstabs().length,d=x.dispo||{};
   return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.nomAff))}</span><div><h3>${esc(x.nomAff)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Vous</span>':''}</h3>
     <p class="muted">${[x.cat,x.spec].filter(Boolean).map(esc).join(' · ')}</p></div></div>
@@ -1003,11 +1028,11 @@ function jobDlg(){const adm=myAdminEstabs();if(!adm.length){showHub('etab');retu
 /* demandes : création */
 function reqDlg(ty,to,job){const isE=to.startsWith('E:'),tid=to.slice(2),tgt=isE?db.peek(anP.etab(tid))||{nomE:db.peek(mP(tid))?.nom}:db.peek(anP.pre(tid)),tn=isE?tgt?.nomE:tgt?.nomAff,J=job&&db.peek(anP.job(job));
   if(ty==='candidature'&&!(S.pf.roles.pre&&S.pf.pre?.nom)){S.hub.vitNudge=true;showHub('prof');return toast('Complétez d’abord votre profil prestataire : il sera joint à votre candidature.')}
-  const d=tgt?.dispo||{},modes=[d.cons&&'Au cabinet',d.dom&&'À domicile',d.tele&&'Téléconsultation'].filter(Boolean),adm=myAdminEstabs();
-  openD(`<h2>${{rdv:'Demander un rendez-vous',contact:'Envoyer un message',candidature:'Postuler',poste:'Proposer un poste'}[ty]}</h2><p class="muted" style="margin-top:0">${ty==='candidature'?esc(J?.titre||'')+' · ':''}${esc(tn||'')}</p><form id="fReq">
+  const off=!!tgt?.off,d=tgt?.dispo||{},modes=[d.cons&&'Au cabinet',d.dom&&'À domicile',d.tele&&'Téléconsultation'].filter(Boolean),adm=myAdminEstabs();
+  openD(`<h2>${{rdv:off?'Réserver des produits ou envoyer une ordonnance':'Demander un rendez-vous',contact:'Envoyer un message',candidature:'Postuler',poste:'Proposer un poste'}[ty]}</h2><p class="muted" style="margin-top:0">${ty==='candidature'?esc(J?.titre||'')+' · ':''}${esc(tn||'')}</p><form id="fReq">
    ${ty==='rdv'?`<label for="rPour">Pour qui ?</label><input id="rPour" value="${esc(myName())}">
-     <label for="rM">Motif de la consultation <span class="req">*</span></label><input id="rM" required placeholder="ex. : consultation prénatale, fièvre persistante…">
-     <div class="row"><div><label for="rD">Date souhaitée <span class="req">*</span></label><input id="rD" type="date" min="${today()}" required></div><div><label for="rC">Moment</label><select id="rC"><option>Indifférent</option><option>Matin</option><option>Après-midi</option><option>Soir</option></select></div></div>
+     <label for="rM">${off?'Produits ou médicaments de l’ordonnance':'Motif de la consultation'} <span class="req">*</span></label><input id="rM" required placeholder="${off?'ex. : amoxicilline 500 mg (2 boîtes), paracétamol…':'ex. : consultation prénatale, fièvre persistante…'}">
+     <div class="row"><div><label for="rD">${off?'Date de passage':'Date souhaitée'} <span class="req">*</span></label><input id="rD" type="date" min="${today()}" required></div><div><label for="rC">Moment</label><select id="rC"><option>Indifférent</option><option>Matin</option><option>Après-midi</option><option>Soir</option></select></div></div>
      ${modes.length>1?`<label for="rMo">Type de rendez-vous</label><select id="rMo">${modes.map(m=>`<option>${m}</option>`).join('')}</select>`:''}`:''}
    ${ty==='contact'?`<label for="rO">Objet <span class="req">*</span></label><input id="rO" required>`:''}
    ${ty==='poste'?`<label for="rE">Établissement</label><select id="rE">${adm.map(x=>`<option value="${x.eid}">${esc(x.m.nom)}</option>`).join('')}</select><label for="rO">Poste proposé <span class="req">*</span></label><input id="rO" required placeholder="ex. : médecin de garde le week-end">`:''}
@@ -1096,13 +1121,14 @@ async function vitSave(quiet){vitInit();const V=S.vit,pre=pfClean(S.pf.pre);if(V
 /* établissements */
 function hEtab(){const E=myEstabs(),inv=metas().filter(x=>x.m.invites?.[S.u]),pro=S.pf.roles.pro?S.pf.pro||{}:{};
   return`${E.length?`<h2 class="hsec" style="margin-top:0">Mes établissements</h2><div class="rlist">${E.map(x=>{const me=x.m.members[S.u],pub=db.peek(anP.etab(x.eid)),nj=anList('annu/job/').filter(j=>j.eid===x.eid&&j.statut!=='fermée').length;
-    return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.m.nom))}</span><div><h3>${esc(x.m.nom)}</h3><p class="muted">${me.admin?'Administrateur':'Membre du personnel'} · ${Object.keys(x.m.members).length} membre(s)</p></div></div>
+    return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.m.nom))}</span><div><h3>${esc(x.m.nom)}</h3><p class="muted">${ETYPES[etype(x.m)].n} · ${me.admin?'Administrateur':'Membre du personnel'} · ${Object.keys(x.m.members).length} membre(s)</p></div></div>
      <div class="chips">${pub?'<span class="tag">Visible dans l’annuaire</span>':'<span class="tag gr">Pas encore dans l’annuaire</span>'}${nj?`<span class="tag gr">${nj} offre(s) d’emploi</span>`:''}</div>
      <div class="act" style="justify-content:flex-start"><button class="btn p s" data-a="hubOpen" data-e="${x.eid}">Ouvrir</button>${me.admin?`<button class="btn s" data-a="hubVit" data-e="${x.eid}">${pub?'Gérer la vitrine':'Publier la vitrine'}</button><button class="btn s" data-a="hubJobNew">Publier une offre</button>`:''}</div></article>`}).join('')}</div>`:''}
   ${inv.length?`<p class="card note" style="margin-top:14px">Vous avez ${inv.length} invitation(s) en attente : <button class="lnk" data-a="hubTab" data-t="home">la ou les accepter</button>.</p>`:''}
   <section class="card" style="margin-top:14px"><h2>${E.length?'Créer un autre établissement':'Créer mon établissement'}</h2><p class="muted" style="margin-top:0">Vous en deviendrez l’administrateur : dossiers patients, facturation, personnel et vitrine publique.${pro.nomE?' Les renseignements de votre profil propriétaire seront repris dans la fiche.':''}</p>
-   <form id="fEst"><label for="en">Nom de l’établissement <span class="req">*</span></label><input id="en" value="${esc(E.some(x=>x.m.nom===pro.nomE)?'':pro.nomE||'')}" placeholder="Ex. : Hôpital Saint-Luc de Lubumbashi" required>
-    <label class="chk"><input type="checkbox" id="edemo"> Ajouter 3 patients de démonstration</label><div class="err" id="eerr"></div><button class="btn p">Créer l’établissement</button></form></section>`}
+   <form id="fEst"><fieldset class="etypes"><legend>Type d’établissement <span class="req">*</span></legend>${Object.entries(ETYPES).map(([k,t],i)=>`<label class="etc"><input type="radio" name="etyp" value="${k}"${(S.hub.etyp||(/pharmacie|officine/i.test(pro.typeE||'')?'officine':'sante'))===k?' checked':''}><span>${ico(k==='officine'?'bag':'hosp',22)}<b>${t.n}</b><small>${t.ex}</small><small class="pc">Pièce maîtresse : ${t.piece}</small></span></label>`).join('')}</fieldset>
+    <label for="en">Nom de l’établissement <span class="req">*</span></label><input id="en" value="${esc(E.some(x=>x.m.nom===pro.nomE)?'':pro.nomE||'')}" placeholder="Ex. : Hôpital Saint-Luc de Lubumbashi" required>
+    <label class="chk"><input type="checkbox" id="edemo"> Ajouter des données de démonstration (3 patients ou clients)</label><div class="err" id="eerr"></div><button class="btn p">Créer l’établissement</button></form></section>`}
 async function hubVit(eid){await openEstab(eid);S.dept='ADM';S.tab='autor';S.view={n:'home'};render();setTimeout(()=>$('#vitE')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}
 /* vitrine d'établissement (onglet Administration) */
 function vitEtabCard(){const V=S.B.vitrine||{},e=S.B.etab,pub=db.peek(anP.etab(S.eid));
@@ -1111,7 +1137,7 @@ function vitEtabCard(){const V=S.B.vitrine||{},e=S.B.etab,pub=db.peek(anP.etab(S
     <fieldset class="rofs" ${edRO('vitE',!!S.B.vitrine)?'disabled':''}><label class="chk sw"><input type="checkbox" id="veP" ${V.pub??!!pub?'checked':''}> <b>Publier l’établissement dans l’annuaire</b></label>
     <label for="veD">Présentation</label><textarea id="veD" rows="3" placeholder="Spécialités, équipements, ce qui vous distingue…">${esc(V.desc||'')}</textarea>
     <div class="row"><div><label for="veH">Horaires</label><input id="veH" value="${esc(V.horaires||'')}" placeholder="ex. : 7 j/7, 24 h/24"></div></div>
-    <label class="chk"><input type="checkbox" id="veU" ${V.urg?'checked':''}> Urgences 24 h/24</label><label class="chk"><input type="checkbox" id="veR" ${V.rdv??true?'checked':''}> Accepter les demandes de rendez-vous</label><label class="chk"><input type="checkbox" id="veT" ${V.showTel??true?'checked':''}> Afficher le téléphone et l’e-mail de la fiche</label>
+    <label class="chk"><input type="checkbox" id="veU" ${V.urg?'checked':''}> ${isOff()?'Pharmacie de garde 24 h/24':'Urgences 24 h/24'}</label><label class="chk"><input type="checkbox" id="veR" ${V.rdv??true?'checked':''}> ${isOff()?'Accepter les réservations de produits et les ordonnances envoyées':'Accepter les demandes de rendez-vous'}</label><label class="chk"><input type="checkbox" id="veT" ${V.showTel??true?'checked':''}> Afficher le téléphone et l’e-mail de la fiche</label>
     </fieldset><div class="act" style="justify-content:flex-start;align-items:center">${edBtns('vitE',!!S.B.vitrine,{save:'Enregistrer la vitrine'})}${pub?'<span class="tag">Visible dans l’annuaire</span>':''}</div>`
    :'<p class="muted" style="margin:0">Complétez et enregistrez d’abord la fiche de l’établissement (Réception et facturation › Administration) : la vitrine publique est construite à partir d’elle.</p>'}</section>`}
 async function vitESave(){const e=S.B.etab;if(!e?.nomE){toast('Enregistrez d’abord la fiche de l’établissement.');return false}
@@ -1120,7 +1146,7 @@ async function vitESave(){const e=S.B.etab;if(!e?.nomE){toast('Enregistrez d’a
   await mutate(B=>{B.vitrine=V});await vitEPush();toast(V.pub?'Établissement publié dans l’annuaire.':'Établissement retiré de l’annuaire.')}
 async function vitEPush(){const V=S.B.vitrine,e=S.B.etab;if(!V||!e)return;if(!V.pub){await db.doc(anP.etab(S.eid)).delete();return}
   await db.doc(anP.etab(S.eid)).set({eid:S.eid,nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
-    tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,maj:now()})}
+    tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:isOff(),maj:now()})}
 /* exemples fictifs pour essayer l'Espace */
 async function hubDemo(){const t=now(),E=[
   {eid:'demo-e1',nomE:'Clinique La Colombe (exemple)',sigle:'CLC',typeE:'Clinique',aut:'Privé',pays:'CD',prov:'Kinshasa',zs:'Gombe',ville:'Kinshasa',adr:'Avenue de l’Équateur 12',lits:'40',services:'Maternité, pédiatrie, laboratoire, échographie',tel:'+243 81 000 0001',desc:'Clinique familiale orientée mère et enfant.',horaires:'7 j/7, 24 h/24',urg:true,rdv:true},
@@ -1171,7 +1197,7 @@ const H_keep=()=>{S.hub.keepY=true;renderHub()};
 document.addEventListener('submit',async e=>{const f=e.target;if(!S.inHub)return;
   if(f.id==='fPw'){e.preventDefault();return pwChange()}
   if(f.classList.contains('fJoin')){e.preventDefault();const eid=f.dataset.e;try{await join(eid,$('#jc_'+eid).value.trim())}catch(x){$('#jerr_'+eid).textContent=typeof x==='string'?x:'Code incorrect.'}return}
-  if(f.id==='fEst'){e.preventDefault();const nom=$('#en').value.trim();if(!nom)return;try{await createEstab(nom,$('#edemo').checked)}catch(x){$('#eerr').textContent=errMsg(x)}return}
+  if(f.id==='fEst'){e.preventDefault();const nom=$('#en').value.trim();if(!nom)return;try{await createEstab(nom,$('#edemo').checked,f.querySelector('[name=etyp]:checked')?.value)}catch(x){$('#eerr').textContent=errMsg(x)}return}
   if(f.classList.contains('fRep')){e.preventDefault();const i=f.dataset.i,ta=$('#rep_'+i),t=ta.value.trim();if(!t)return;const x=db.peek(anP.req(i));x.msgs=[...(x.msgs||[]),{par:S.u,nom:myReplyName(x),at:now(),txt:t}];await reqWrite(x);await reqSeen(x);S.hub.keepY=true;renderHub()}});
 /* ---------- Analyses : tableau de bord de l'établissement ---------- */
 const AN_P=[['7','7 jours'],['30','30 jours'],['90','3 mois'],['365','12 mois'],['all','Tout']];
@@ -1315,13 +1341,14 @@ function anPat2(X){const M={};for(const d of X.inD){const seen=new Set(),p=pat(d
   return Object.values(M).sort((a,b)=>b.total-a.total)}
 function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R,s=S.an.s,few=Object.keys(S.B.dossiers).length<15;
   const per=R.all?'depuis le début':`du ${dD(R.from)} au ${dD(R.to)}`,hm=R.days<=14?'d':R.days<=200?'w':'m';
-  const head=`<div class="anbar"><div class="seg">${AN_S.map(([k,l])=>`<button data-a="anS" data-k="${k}" aria-selected="${s===k}">${l}</button>`).join('')}</div>
+  const head=`<div class="anbar"><div class="seg">${anTabs().map(([k,l])=>`<button data-a="anS" data-k="${k}" aria-selected="${s===k}">${l}</button>`).join('')}</div>
     <div class="anp"><label for="anP" class="muted" style="margin:0">Période</label><select id="anP" data-live="1">${AN_P.map(([k,l])=>`<option value="${k}"${k===S.an.p?' selected':''}>${l}</option>`).join('')}</select><button class="btn p s anrep" data-a="anRep"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Télécharger le rapport</button></div></div>
     <p class="muted" style="margin:0 0 10px;font-size:13.5px">Période ${per} (${R.days} jour${R.days>1?'s':''}) · montants en dollars (1 $ = ${nf0.format(S.B.taux)} FC).</p>${anFiltBar()}`;
   const demo=few&&isAdmin()?`<section class="card note" style="margin-bottom:16px"><b>Peu de données pour l’instant.</b> <span class="muted">Le tableau de bord se remplit au fil des dossiers. Pour le découvrir dès maintenant, vous pouvez</span> <button class="lnk" data-a="anDemo">simuler 3 mois d’activité (démonstration)</button>.</section>`:'';
   const card=(t,body,sub)=>`<section class="card"><h2>${t}</h2>${sub?`<p class="muted" style="margin-top:-4px;font-size:13px">${sub}</p>`:''}${body}</section>`;
   let body='';
-  if(s==='syn'){const f=anFin(X),q=anFre(X),sa=anSat(X),pa=anPat2(X),it=X.inD.map(d=>({at:d.ouvert,g:d.orient?.[0]?.dept||'REC',v:1})),gr=topGroups(it,5),rec=f.fact?(f.enc-f.rmb)/f.fact:0;
+  if(isOff()&&['syn','fre','prod','presc'].includes(s))body=anOff(s,X,R,card,hm);
+  if(s==='syn'&&!isOff()){const f=anFin(X),q=anFre(X),sa=anSat(X),pa=anPat2(X),it=X.inD.map(d=>({at:d.ouvert,g:d.orient?.[0]?.dept||'REC',v:1})),gr=topGroups(it,5),rec=f.fact?(f.enc-f.rmb)/f.fact:0;
     body=`<div class="kpis">${kpiA('Dossiers ouverts',nf0.format(q.n),`${nf0.format(q.pat)} patients, dont ${nf0.format(q.newP)} nouveaux`,null,1)}${kpiA('Facturé',fmt(f.fact),fc(f.fact),'#0b4f6c')}${kpiA('Encaissé net',fmt(f.enc-f.rmb),fc(f.enc-f.rmb),'#0b7a75')}${kpiA('Reste à encaisser',fmt(f.due),'dossiers en cours','#d97706')}</div>
      <div class="grid2 g21">${card('Fréquentation et cumul des dossiers',combo(R,it,gr,{title:'Dossiers ouverts'}),'Par service d’entrée')}
       <section class="card"><h2>Indicateurs clés</h2><div class="gauges">${gauge(rec,pct(f.enc-f.rmb,f.fact),'encaissé net ÷ facturé',{title:'Recouvrement'})}${gauge(sa.moy/5,sa.n?nf2.format(sa.moy)+'/5':'—',sa.n?`${sa.n} avis`:'aucun avis',{title:'Satisfaction'})}${q.occ!=null?gauge(q.occ,Math.round(q.occ*100)+' %',`${q.lits} lits`,{title:'Occupation des lits',good:.85,mid:.4,color:'#0b4f6c'}):''}</div></section></div>
@@ -1336,7 +1363,7 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
       ${card('Part de chaque département dans la facturation',`<div class="hbs">${f.byDept.map(([l,v,c])=>`<div class="hb"><span class="hbl">${esc(l)}</span><span class="hbt"><span style="width:${v/f.byDept[0][1]*100}%;background:${c}"></span></span><span class="hbv">${fmt(v)}<small>${Math.round(v/tot*100)} %</small></span></div>`).join('')||'<p class="empty">Pas de données.</p>'}</div>`)}</div>
      <section class="card" style="margin-top:14px"><h2>Les 10 actes et produits qui rapportent le plus</h2>${barTable(['Montant','Quantité'],acts,{first:'Acte ou produit',money:[1,0]})}</section>
      <section class="card" style="margin-top:14px"><h2>Encaissements ${bkName(bkMode(R))}</h2>${combo(R,X.pays.filter(p=>p.montant>0).map(p=>({at:p.at,g:p.mode||'Espèces',v:p.montant})),f.modes.map(([l],i)=>[l,l,PAL[i]]),{money:1})}</section>`}
-  if(s==='fre'){const q=anFre(X),it=X.inD.map(d=>({at:d.ouvert,g:d.orient?.[0]?.dept||'REC',v:1})),gr=topGroups(it,6),P=[...new Set(X.inD.map(d=>d.pid))].map(id=>S.B.patients[id]).filter(Boolean);
+  if(s==='fre'&&!isOff()){const q=anFre(X),it=X.inD.map(d=>({at:d.ouvert,g:d.orient?.[0]?.dept||'REC',v:1})),gr=topGroups(it,6),P=[...new Set(X.inD.map(d=>d.pid))].map(id=>S.B.patients[id]).filter(Boolean);
     const pyr=AGES.map(([l,a,b])=>[l,P.filter(p=>p.sexe!=='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length,P.filter(p=>p.sexe==='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length]);
     const K=bkKeys(R,hm),HD=DK.filter(k=>k!=='REC'&&X.inD.some(d=>d.depts.includes(k))),HM=HD.map(k=>K.map(b=>X.inD.filter(d=>d.depts.includes(k)&&bkOf(d.ouvert,hm)===b).length));
     const entry=groupSum(X.inD,d=>d.orient?.[0]?.dept||'REC',()=>1);
@@ -1365,10 +1392,10 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
     const NC=['#c62828','#ef6c00','#d97706','#4d9e6a','#0b7a75'];
     const byD=DK.filter(k=>k!=='REC').map(k=>{const l=av.filter(d=>d.depts.includes(k));return[dn(k),[l.filter(d=>d.satis.note<=2).length,l.filter(d=>d.satis.note===3).length,l.filter(d=>d.satis.note>=4).length],l.length]}).filter(r=>r[2]);
     body=`<div class="grid2 g12"><section class="card"><h2>Note moyenne</h2>${gauge(a.moy/5,a.n?nf2.format(a.moy)+' / 5':'—',a.n?`<span class="stars">${stars(a.moy)}</span> · ${a.n} avis`:'aucun avis recueilli',{title:'Satisfaction globale'})}</section>
-      ${card('Du dossier clôturé à la recommandation',funnel([['Dossiers clôturés',a.closN,'#0b4f6c'],['Avis recueillis',a.n,'#0891b2'],['Satisfaits (4–5 ★)',sat,'#0b7a75'],['Recommanderaient',a.reco,'#15803d']]))}</div>
+      ${card((isOff()?'De la vente à la recommandation':'Du dossier clôturé à la recommandation'),funnel([['Dossiers clôturés',a.closN,'#0b4f6c'],['Avis recueillis',a.n,'#0891b2'],['Satisfaits (4–5 ★)',sat,'#0b7a75'],['Recommanderaient',a.reco,'#15803d']]))}</div>
      <div class="grid2" style="margin-top:14px">${card('Répartition des notes',vcols([1,2,3,4,5].map((k,i)=>[k+' ★',av.filter(d=>d.satis.note===k).length,NC[i]])))}${card('Satisfaction par département',stack100(byD,[['b','Insatisfaits (1–2 ★)','#c62828'],['m','Moyens (3 ★)','#d97706'],['s','Satisfaits (4–5 ★)','#0b7a75']]))}</div>
      <section class="card" style="margin-top:14px"><h2>Derniers commentaires</h2>${a.com.length?`<div class="list">${a.com.map(d=>`<div class="it" style="cursor:default"><span class="av">${d.satis.note}★</span><span><b>${esc(d.satis.com)}</b><small>${esc(pname(pat(d.pid)))} · ${esc(dD(d.satis.at))}${d.satis.reco?' · recommande : '+esc(d.satis.reco.toLowerCase()):''}</small></span></div>`).join('')}</div>`:'<p class="empty">Aucun commentaire sur la période.</p>'}</section>
-     ${a.miss.length?`<section class="card" data-norep="1" style="margin-top:14px"><h2>Recueillir l’avis des patients</h2><p class="muted" style="margin-top:0">Dossiers clôturés sans avis : appelez le patient ou demandez-lui son avis à la sortie.</p>${sqBox('sat',sqF('sat',a.miss).length)}<div class="list">${sqF('sat',a.miss).slice(0,12).map(d=>`<div class="it" style="cursor:default"><span class="av">${esc((pat(d.pid)?.nom||'?')[0])}</span><span><b>${esc(pname(pat(d.pid)))}</b><small>${esc(d.id)} · clôturé le ${esc(dD(d.clotAdm.at))}${pat(d.pid)?.tel?' · '+esc(pat(d.pid).tel):''}</small></span><button class="btn s" data-a="satis" data-did="${esc(d.id)}">Saisir l’avis</button></div>`).join('')}</div></section>`:''}`}
+     ${a.miss.length?`<section class="card" data-norep="1" style="margin-top:14px"><h2>${isOff()?'Recueillir l’avis des clients':'Recueillir l’avis des patients'}</h2><p class="muted" style="margin-top:0">${isOff()?'Ordonnances clôturées':'Dossiers clôturés'} sans avis : appelez le patient ou demandez-lui son avis à la sortie.</p>${sqBox('sat',sqF('sat',a.miss).length)}<div class="list">${sqF('sat',a.miss).slice(0,12).map(d=>`<div class="it" style="cursor:default"><span class="av">${esc((pat(d.pid)?.nom||'?')[0])}</span><span><b>${esc(pname(pat(d.pid)))}</b><small>${esc(d.id)} · clôturé le ${esc(dD(d.clotAdm.at))}${pat(d.pid)?.tel?' · '+esc(pat(d.pid).tel):''}</small></span><button class="btn s" data-a="satis" data-did="${esc(d.id)}">Saisir l’avis</button></div>`).join('')}</div></section>`:''}`}
   return head+demo+`<div class="anb">${body}</div>`}
 /* ---------- filtres des analyses ---------- */
 const AN_FILT={syn:['dept','sexe','age'],fin:['dept','type','mode'],fre:['dept','sexe','age'],pat:['q','dept','sexe','age'],rh:['dept','role','cat'],sat:['dept','note','reco','sexe']};
@@ -1377,17 +1404,18 @@ const anF=()=>((S.an.f??={})[S.an.s]??={});
 function anFiltOpts(){const modes=[...new Set(Object.values(S.B.dossiers).flatMap(d=>d.pay.filter(p=>p.montant>0).map(p=>p.mode||'Espèces')))].sort();
   return{dept:['Département',DK.map(k=>[k,DEPTS[k].s])],sexe:['Sexe',[['F','Femmes'],['M','Hommes']]],age:['Tranche d’âge',AGES.map(a=>[a[0],a[0]])],type:['Type de prestation',Object.entries(TYPES)],mode:['Mode de paiement',modes.map(m=>[m,m])],
     role:['Rôle',[['med','Médecins'],['admin','Administrateurs'],['autre','Autres membres']]],cat:['Catégorie professionnelle',[...new Set([...proCats(),...Object.values(S.B.staff||{}).map(x=>x.cat).filter(Boolean)])].sort().map(c=>[c,c])],
+    otype:['Type de vente',OTC.map(([k,l])=>[k,l])],pcat:['Catégorie de produits',[['DIS','Médicaments'],['PAR','Parapharmacie et services']]],pq:['Qualité du prescripteur',PQUAL.map(q=>[q,q])],q2:['Prescripteur',[]],
     note:['Niveau de satisfaction',[['s','Satisfaits (4–5 ★)'],['m','Moyens (3 ★)'],['b','Insatisfaits (1–2 ★)']]],reco:['Recommandation',[['Oui','Oui'],['Peut-être','Peut-être'],['Non','Non']]]}}
 function anFiltBar(){const s=S.an.s,F=anF(),O=anFiltOpts(),n=Object.values(F).filter(Boolean).length;
-  const fld=k=>k==='q'?`<div class="fq"><label for="anf_q">Pathologie</label><input id="anf_q" data-anf="q" data-live="1" type="search" value="${esc(F.q||'')}" placeholder="ex. : paludisme"></div>`
+  const fld=k=>k==='q2'?`<div class="fq"><label for="anf_q2">Prescripteur ou structure</label><input id="anf_q2" data-anf="q2" data-live="1" type="search" value="${esc(F.q2||'')}" placeholder="ex. : Bokwala"></div>`:k==='q'?`<div class="fq"><label for="anf_q">Pathologie</label><input id="anf_q" data-anf="q" data-live="1" type="search" value="${esc(F.q||'')}" placeholder="ex. : paludisme"></div>`
     :`<div><label for="anf_${k}">${O[k][0]}</label><select id="anf_${k}" data-anf="${k}" data-live="1"><option value="">${k==='dept'?'Tous les départements':'Tous'}</option>${O[k][1].map(([v,t])=>`<option value="${esc(v)}"${String(F[k]??'')===String(v)?' selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
-  return`<section class="card filt anf" data-norep="1"><div class="fgrid fg${AN_FILT[s].length}">${AN_FILT[s].map(fld).join('')}</div>${n?`<p class="muted" style="margin:8px 0 0;font-size:13px">${n} filtre${n>1?'s':''} actif${n>1?'s':''} : ${esc(anFiltTxt())} · <button class="lnk" data-a="anReset">Tout effacer</button></p>`:''}</section>`}
-function anFiltTxt(){const F=anF(),O=anFiltOpts();return Object.entries(F).filter(([,v])=>v).map(([k,v])=>k==='q'?`pathologie « ${v} »`:`${O[k][0].toLowerCase()} : ${(O[k][1].find(o=>String(o[0])===String(v))||[,v])[1]}`).join(' · ')}
+  return`<section class="card filt anf" data-norep="1"><div class="fgrid fg${anFilt(s).length}">${anFilt(s).map(fld).join('')}</div>${n?`<p class="muted" style="margin:8px 0 0;font-size:13px">${n} filtre${n>1?'s':''} actif${n>1?'s':''} : ${esc(anFiltTxt())} · <button class="lnk" data-a="anReset">Tout effacer</button></p>`:''}</section>`}
+function anFiltTxt(){const F=anF(),O=anFiltOpts();return Object.entries(F).filter(([,v])=>v).map(([k,v])=>k==='q2'?`prescripteur « ${v} »`:k==='q'?`pathologie « ${v} »`:`${O[k][0].toLowerCase()} : ${(O[k][1].find(o=>String(o[0])===String(v))||[,v])[1]}`).join(' · ')}
 function anApply(X){const F=anF(),ageOk=p=>{if(!F.age)return true;const g=AGES.find(a=>a[0]===F.age),y=yrs(p?.naissance);return y!=null&&y>=g[1]&&y<=g[2]};
   const dOk=d=>{const p=S.B.patients[d.pid];return(!F.dept||d.depts.includes(F.dept)||d.lignes.some(l=>l.dept===F.dept))&&(!F.sexe||(F.sexe==='F'?p?.sexe==='F':p?.sexe!=='F'))&&ageOk(p)
-    &&(!F.note||(d.satis&&satBand(d.satis.note)===F.note))&&(!F.reco||d.satis?.reco===F.reco)};
+    &&(!F.otype||(d.ord?.type||'ord')===F.otype)&&(!F.note||(d.satis&&satBand(d.satis.note)===F.note))&&(!F.reco||d.satis?.reco===F.reco)};
   const D=X.D.filter(dOk),ids=new Set(D.map(d=>d.id));let rev=X.rev.filter(x=>ids.has(x.did)),pays=X.pays.filter(p=>ids.has(p.did));
-  if(F.dept)rev=rev.filter(x=>x.dept===F.dept);if(F.type)rev=rev.filter(x=>(x.night?'nuitee':cat(x.code)?.type)===F.type);if(F.mode)pays=pays.filter(p=>(p.mode||'Espèces')===F.mode);
+  if(F.dept)rev=rev.filter(x=>x.dept===F.dept);if(F.pcat)rev=rev.filter(x=>(cat(x.code)?.dept==='DIS'?'DIS':'PAR')===F.pcat);if(F.type)rev=rev.filter(x=>(x.night?'nuitee':cat(x.code)?.type)===F.type);if(F.mode)pays=pays.filter(p=>(p.mode||'Espèces')===F.mode);
   const M=Object.fromEntries(Object.entries(S.meta.members).filter(([u,x])=>(!F.dept||x.depts?.includes(F.dept))&&(!F.role||(F.role==='med'?x.med:F.role==='admin'?x.admin:!x.med&&!x.admin))&&(!F.cat||S.B.staff?.[u]?.cat===F.cat)));
   return{...X,D,inD:D.filter(d=>inR(d.ouvert,X.R)),rev,revR:rev.filter(x=>inR(x.at,X.R)),pays,annR:D.flatMap(d=>d.lignes.filter(l=>l.annule&&inR(l.annule.at,X.R)&&(!F.dept||l.dept===F.dept))),M,F}}
 /* ---------- rapport PowerPoint / PDF (modèle : bandeau bleu nuit, panneau blanc titré, pied de page) ---------- */
@@ -1404,10 +1432,10 @@ function coverBg(jpg){const c=document.createElement('canvas');c.width=2400;c.he
 function coverInfo(sec,period,ft){const e=S.B.etab||{},nom=e.nomE||S.B.nom;
   return{nom,sec,period:period.replace(/^Période : /,'').replace(/ · .*$/,''),ft,lieu:[e.typeE,e.aut,[e.ville,e.prov].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
     by:`Généré le ${dD(today())} à ${hhmm()} par ${nameOf(S.u)}`}}
-function repChoice(){return new Promise(res=>{const sec=AN_S.find(x=>x[0]===S.an.s)[1];openD(`<h2>Télécharger le rapport « ${esc(sec)} »</h2><p class="muted" style="margin-top:0">Une page de garde au nom de l’établissement, les chiffres clés, puis une page par visuel de l’onglet, avec la période et les filtres actifs.</p>
+function repChoice(){return new Promise(res=>{const sec=anTabs().find(x=>x[0]===S.an.s)[1];openD(`<h2>Télécharger le rapport « ${esc(sec)} »</h2><p class="muted" style="margin-top:0">Une page de garde au nom de l’établissement, les chiffres clés, puis une page par visuel de l’onglet, avec la période et les filtres actifs.</p>
   <div class="act"><button class="btn" id="rpN">Annuler</button><button class="btn" id="rpF">PDF</button><button class="btn p" id="rpP">PowerPoint (.pptx)</button></div>`);$('#rpP').focus();
   $('#rpN').onclick=()=>{closeD();res(null)};$('#rpF').onclick=()=>{closeD();res('pdf')};$('#rpP').onclick=()=>{closeD();res('pptx')}})}
-async function anReport(){const fmtR=await repChoice();if(!fmtR)return;const R=anRange(),sec=AN_S.find(x=>x[0]===S.an.s)[1],etab=S.B.etab?.nomE||S.B.nom,ft=anFiltTxt();
+async function anReport(){const fmtR=await repChoice();if(!fmtR)return;const R=anRange(),sec=anTabs().find(x=>x[0]===S.an.s)[1],etab=S.B.etab?.nomE||S.B.nom,ft=anFiltTxt();
   const title=`${etab} · Analyses · ${sec}`.toUpperCase(),period=`Période : ${R.all?'depuis le début':'du '+dD(R.from)+' au '+dD(R.to)}${ft?' · '+ft:''}`,foot=`Généré le ${dD(today())} à ${hhmm()} · SB4LMedical — Leadership › Analyses › ${sec}`;
   toast('Préparation du rapport…');let H2C;
   try{H2C=await loadJs(LIBU.h2c,'html2canvas')}catch(e){return toast('Bibliothèque de capture indisponible : vérifiez la connexion internet (elle sera ensuite gardée pour le hors-ligne).')}
@@ -1468,7 +1496,7 @@ async function anReport(){const fmtR=await repChoice();if(!fmtR)return;const R=a
   catch(e){toast(e?.code==='declined'?'Téléchargement annulé.':e==='lib'?'Bibliothèque indisponible : vérifiez la connexion internet.':'Le rapport n’a pas pu être créé.')}}
 /* avis du patient (satisfaction) */
 function satisDlg(did,after){const d=S.B.dossiers[did],p=pat(d?.pid);if(!d)return;let note=0;
-  openD(`<h2>Avis du patient</h2><p class="muted" style="margin-top:0">${esc(pname(p))} · ${esc(did)}</p><form id="fSat">
+  openD(`<h2>${isOff()?'Avis du client':'Avis du patient'}</h2><p class="muted" style="margin-top:0">${esc(pname(p))} · ${esc(did)}</p><form id="fSat">
    <label>Satisfaction globale <span class="req">*</span></label><div class="starp" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(k=>`<button type="button" role="radio" aria-checked="false" data-n="${k}" aria-label="${k} sur 5">★</button>`).join('')}</div><div class="muted" id="sLab" style="font-size:13px;min-height:18px"></div>
    <label for="sR">Recommanderait-il l’établissement à un proche ?</label><select id="sR"><option value="">—</option><option>Oui</option><option>Peut-être</option><option>Non</option></select>
    <label for="sC">Commentaire (accueil, attente, soins, propreté…)</label><textarea id="sC" rows="3"></textarea><div class="err" id="sE"></div>
@@ -1725,7 +1753,7 @@ async function admSave(did,k){const o={debut:$('#aD').value,fin:$('#aF').value,c
   if(!o.debut){toast('Indiquez la date d’entrée.');return false}if(o.fin&&o.fin<o.debut){toast('La sortie précède l’entrée.');return false}
   ['aD','aF','aC','aX'].forEach(i=>delete S.drafts[dk(i)]);await mutate(B=>{const x=B.dossiers[did];x.clin[k]={...(x.clin[k]||{}),adm:o}});toast('Séjour enregistré.')}
 /* fiche de l'établissement : demandes d'autorisation et synchronisation avec le profil propriétaire */
-const FI_SYS=new Set(['maj','par','appr','src','eid']);
+const FI_SYS=new Set(['maj','par','appr','src','eid','etype']);
 const ficheClean=o=>Object.fromEntries(Object.entries(pfClean(o)).filter(([k])=>!FI_SYS.has(k)));
 const fiPend=()=>(S.B.ficheReq||[]).filter(r=>r.statut==='demandé');
 const nAut=()=>allPend().length+fiPend().length;
@@ -1738,7 +1766,7 @@ async function efRequest(){const bad=pfCheck('etab');if(bad.length){toast('Fiche
   toast('Demande envoyée : la fiche sera mise à jour après autorisation (Leadership › Autorisations).')}
 async function vitEPushFor(eid,B){const V=B.vitrine,e=B.etab;if(!V||!e)return;if(!V.pub){await db.doc(anP.etab(eid)).delete();return}
   await db.doc(anP.etab(eid)).set({eid,nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
-    tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,maj:now()})}
+    tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:B.type==='officine',maj:now()})}
 async function metaNom(eid,nom){const m=db.peek(mP(eid));if(m&&nom&&m.nom!==nom){m.nom=nom;await db.doc(mP(eid)).set(m);if(eid===S.eid)S.meta=m}}
 async function fiDecide(id,ok){const r=(S.B.ficheReq||[]).find(x=>x.id===id);if(!r||r.statut!=='demandé')return;let motif='';
   if(ok){if(!await ask('Autoriser la modification ?',`La fiche de l’établissement sera mise à jour (${r.ch.length} rubrique(s)) et synchronisée avec le profil du propriétaire et la vitrine publique.`))return}
@@ -1747,8 +1775,26 @@ async function fiDecide(id,ok){const r=(S.B.ficheReq||[]).find(x=>x.id===id);if(
   if(ok){await metaNom(S.eid,S.B.etab.nomE);if(S.B.vitrine?.pub)await vitEPushFor(S.eid,S.B);await ownerPull()}
   toast(ok?'Modification autorisée : fiche mise à jour.':'Demande refusée.')}
 async function ownerPull(){try{if(!S.B?.owner||S.B.owner!==S.u||!S.B.etab?.maj)return;const d=db.peek(prP(S.u));let P=null;if(d?.box)P=await dec(S.key,d.box);P=P||pfBlank();
-  if(P.pro?.eid&&P.pro.eid!==S.eid)return;if(P.pro?.nomE&&!P.pro.eid&&norm0(P.pro.nomE)!==norm0(S.B.etab.nomE))return;if((P.pro?.maj||'')>=S.B.etab.maj)return;
-  P.roles={...(P.roles||{}),pro:true};P.pro={...ficheClean(S.B.etab),eid:S.eid,maj:S.B.etab.maj};P.maj=now();await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,P)});S.pfSaved=P;if(!isEd('pf'))S.pf=null}catch(e){}}
+  const fi={...ficheClean(S.B.etab),eid:S.eid,maj:S.B.etab.maj,etype:S.B.type==='officine'?'officine':'sante'};P.etabs=P.etabs||{};let ch=false;
+  const prim=(!P.pro?.nomE&&!P.pro?.eid)||P.pro?.eid===S.eid||(!P.pro?.eid&&norm0(P.pro.nomE)===norm0(S.B.etab.nomE));
+  if(prim){if((P.pro?.maj||'')<S.B.etab.maj||P.pro?.eid!==S.eid){P.pro={...fi};ch=true}if(P.etabs[S.eid]){delete P.etabs[S.eid];ch=true}}
+  else if(!P.etabs[S.eid]||(P.etabs[S.eid].maj||'')<S.B.etab.maj){P.etabs[S.eid]=fi;ch=true}
+  if(!ch)return;P.roles={...(P.roles||{}),pro:true};P.maj=now();await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,P)});S.pfSaved=P;const Q=P;if(!isEd('pf'))S.pf=null;else if(S.pf){S.pf.roles={...S.pf.roles,pro:true};S.pf.etabs={...(Q.etabs||{})};if(!S.pf.pro?.nomE||S.pf.pro.eid===Q.pro?.eid)S.pf.pro={...Q.pro}}}catch(e){}}
+/* profil propriétaire : tous les établissements possédés (santé et officines) */
+const ownEstabs=()=>metas().filter(x=>x.m.members?.[S.u]?.admin);
+async function pfEtabsSync(){if(S.pfEsync)return;S.pfEsync=true;try{const P=S.pfSaved;if(!P)return;const miss=ownEstabs().filter(x=>x.eid!==P.pro?.eid&&!P.etabs?.[x.eid]);if(!miss.length)return;
+  const add={};for(const x of miss){try{const raw=await unwrapK(S.key,x.m.members[S.u].wk),EK=await dek(raw),B=await dec(EK,db.peek(bP(x.eid)).box);if(!B.owner||B.owner===S.u)add[x.eid]=B.etab?.nomE?{...ficheClean(B.etab),eid:x.eid,maj:B.etab.maj||now(),etype:B.type==='officine'?'officine':'sante'}:{nomE:B.nom||x.m.nom,...(B.type==='officine'?{typeE:'Pharmacie / officine'}:{}),eid:x.eid,maj:'',etype:B.type==='officine'?'officine':'sante'}}catch(e){}}
+  if(!Object.keys(add).length)return;const Q={...P,roles:{...P.roles,pro:true},etabs:{...(P.etabs||{})},maj:now()};
+  for(const[eid,f]of Object.entries(add)){if(!Q.pro?.nomE&&!Q.pro?.eid)Q.pro=f;else if(Q.pro?.eid!==eid&&!(Q.pro&&!Q.pro.eid&&norm0(Q.pro.nomE)===norm0(f.nomE)))Q.etabs[eid]=f;else Q.pro={...f}}
+  await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,Q)});S.pfSaved=Q;if(!isEd('pf'))S.pf=null;else if(S.pf){S.pf.roles={...S.pf.roles,pro:true};S.pf.etabs={...(Q.etabs||{})};if(!S.pf.pro?.nomE||S.pf.pro.eid===Q.pro?.eid)S.pf.pro={...Q.pro}};S.inHub?renderHub():render()}catch(e){}}
+function proList(){const P=S.pf,own=ownEstabs();if(!own.length)return'';const cur=P.pro?.eid;setTimeout(pfEtabsSync,0);
+  const L=own.map(x=>{const f=x.eid===cur?P.pro:P.etabs?.[x.eid];return{x,f,prim:x.eid===cur}});
+  return`<div class="pfests"><p class="pfnote" style="margin-bottom:8px">Vous êtes propriétaire de ${own.length} établissement${own.length>1?'s':''}. ${own.length>1?'Choisissez celui dont la fiche s’affiche ci-dessous : elle reste synchronisée avec la fiche de l’établissement.':'Sa fiche ci-dessous reste synchronisée avec celle de l’établissement.'}</p>
+   ${L.map(({x,f,prim})=>{const t=etype(x.m);return`<div class="it${prim?' on':''}" style="cursor:default;margin-bottom:6px"><span class="av" style="${t==='officine'?'background:#dcfce7;color:#15803d':''}">${ico(t==='officine'?'bag':'hosp',18)}</span><span><b>${esc(f?.nomE||x.m.nom)}</b><small>${ETYPES[t].n}${f?.typeE?' · '+esc(f.typeE):''}${f&&(f.ville||f.prov)?' · '+esc([f.ville,f.prov].filter(Boolean).join(', ')):''}</small></span>
+    ${prim?'<span class="tag g">Fiche affichée</span>':f?`<a href="#" role="button" class="btn s" data-a="pfEtab" data-e="${x.eid}">Afficher sa fiche</a>`:`<span class="tag gr">Synchronisation…</span>`}</div>`}).join('')}</div>`}
+async function pfEtabSwap(eid){const P=S.pf;P.etabs=P.etabs||{};const f=P.etabs[eid];if(!f)return;if(P.pro?.nomE)P.etabs[P.pro.eid||('x'+uid())]={...P.pro};P.pro={...f};delete P.etabs[eid];P.roles.pro=true;
+  if(S.pfSaved){const Q={...S.pfSaved,roles:{...S.pfSaved.roles,pro:true},pro:P.pro,etabs:P.etabs,maj:now()};await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,Q)});S.pfSaved=Q}
+  S.inHub?renderHub():render();toast('Fiche de « '+(f.nomE||'')+' » affichée dans votre profil propriétaire.')}
 async function ownerPush(out){const eid=out.pro?.eid;if(!out.roles?.pro||!eid||!db.peek(mP(eid))?.members?.[S.u])return;let B2=null;
   await withB(eid,B=>{if(B.owner!==S.u)return;B.etab={...ficheClean(out.pro),maj:out.pro.maj,par:S.u,src:'profil'};B.nom=B.etab.nomE||B.nom;B2=B});
   if(B2){await metaNom(eid,B2.etab.nomE);if(B2.vitrine?.pub)await vitEPushFor(eid,B2)}}
@@ -1758,8 +1804,8 @@ function vFicheReqSec(){const L=fiPend();if(!L.length)return'';
     <div class="act" style="justify-content:flex-start"><button class="btn p s" data-a="fiApp" data-i="${r.id}">Autoriser</button><button class="btn s d" data-a="fiRef" data-i="${r.id}">Refuser</button></div></div>`).join('')}</section>`}
 /* clôture administrative : réservée à la Réception et facturation, après confirmation de l'encaissement */
 async function clotAdmD(){const d=D();if(!d)return;const p=pat(d.pid);
-  if(S.dept!=='REC')return toast('Seule la Réception et facturation peut clôturer administrativement un dossier.');
-  if(!d.clotMed)return toast('Le dossier doit d’abord être clôturé médicalement.');if(d.statut==='clos')return toast('Ce dossier est déjà clôturé.');
+  if(S.dept!=='REC')return toast(isOff()?'Seule la caisse (Comptoir et caisse) peut clôturer administrativement une ordonnance.':'Seule la Réception et facturation peut clôturer administrativement un dossier.');
+  if(!d.clotMed)return toast(isOff()?'La dispensation doit d’abord être clôturée par le pharmacien.':'Le dossier doit d’abord être clôturé médicalement.');if(d.statut==='clos')return toast('Ce dossier est déjà clôturé.');
   const pa=(d.annul||[]).filter(a=>a.statut==='demandé');if(pa.length)return ask('Clôture impossible pour l’instant',`${pa.length} demande(s) d’annulation attendent une décision dans Leadership › Autorisations. Le montant à encaisser dépend de cette décision.`);
   const open=SEJ.filter(k=>d.clin[k]?.adm?.debut&&!d.clin[k].adm.fin),r=reste(d),T=total(d),P=paid(d);
   openD(`<h2>Clôture administrative</h2><p class="muted" style="margin-top:0">${esc(pname(p))} · ${esc(d.id)}</p>
@@ -1959,7 +2005,7 @@ function patForm(p){p=p||{};openD(`<h2>${p.id?'Modifier le patient':'Nouveau pat
   $('#fPat').onsubmit=e=>{e.preventDefault();const o={nom:$('#pN').value.trim().toUpperCase(),postnom:$('#pPn').value.trim().toUpperCase(),prenom:$('#pPr').value.trim(),sexe:$('#pS').value,naissance:$('#pB').value,tel:$('#pT').value.trim(),adresse:$('#pA').value.trim(),contact:$('#pC').value.trim(),groupe:$('#pG').value.trim(),allergies:$('#pAl').value.trim(),assurance:$('#pAs').value.trim()};
     if(!o.nom)return $('#pErr').textContent='Le nom est obligatoire.';
     mutate(B=>{if(p.id){Object.assign(B.patients[p.id],o);return p.id}const id=newPatientId(B);B.patients[id]={id,cree:now(),par:S.u,...o};return id}).then(id=>{closeD();toast(p.id?'Patient modifié.':'Patient '+id+' créé.');if(!p.id)patView(id)},x=>$('#pErr').textContent=errMsg(x))}}
-function patView(pid){const p=pat(pid),ds=Object.values(S.B.dossiers).filter(d=>d.pid===pid).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=ds.find(d=>d.statut!=='clos');
+function patView(pid){if(isOff())return patViewOff(pid);const p=pat(pid),ds=Object.values(S.B.dossiers).filter(d=>d.pid===pid).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=ds.find(d=>d.statut!=='clos');
   openD(`<h2>${esc(pname(p))}</h2><p class="muted" style="margin-top:0">${esc(p.id)} · ${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}</p>
    ${o?`<div class="note">Un dossier est déjà ouvert pour ce patient : ${esc(o.id)}, actuellement en ${esc(DEPTS[cur(o)].s)}.</div>`:`<h3 style="margin-top:14px">Ouvrir un dossier et orienter le patient</h3><form id="fNd"><div class="row"><div><label for="nD">Vers</label><select id="nD">${ORIENT.map(k=>`<option value="${k}">${esc(DEPTS[k].n)}</option>`).join('')}</select></div><div id="nPw"><label for="nP">Gravité (urgences)</label><select id="nP">${Object.entries(PRIO).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div>
     <label for="nM">Motif de venue</label><input id="nM" placeholder="Ex. : fièvre depuis 3 jours" required>
@@ -1981,7 +2027,7 @@ function clotMedD(){const d=D();openD(`<h2>Clôture médicale</h2><p class="mute
   $('#fCm').onsubmit=e=>{e.preventDefault();const o={at:now(),par:S.u,dept:S.dept,issue:$('#mI').value,conclusion:$('#mC').value.trim(),reco:$('#mR').value.trim()};
     mutate(B=>{const x=B.dossiers[d.id];x.clotMed=o;for(const k of SEJ)if(x.clin[k]?.adm&&!x.clin[k].adm.fin)x.clin[k].adm.fin=today()}).then(()=>{closeD();S.view.t='rap';render();toast('Clôture médicale enregistrée. Le rapport médical global est prêt.')})}}
 function approveIn(B,did,rid,auth){const d=B.dossiers[did],a=(d.annul||[]).find(x=>x.id===rid);if(!a||a.statut!=='demandé')return false;const l=d.lignes.find(x=>x.id===a.ligne);if(!l)return false;
-  l.annule={at:now(),par:auth,motif:a.motif,dem:a.par};Object.assign(a,{statut:'approuvé',decAt:now(),decPar:auth});for(const y of d.demandes)if(y.ligne===l.id&&y.statut==='facturé'){y.statut='demandé';delete y.ligne}return true}
+  l.annule={at:now(),par:auth,motif:a.motif,dem:a.par};if(l.lots?.length)stBack(B,l,'Annulation : '+a.motif);Object.assign(a,{statut:'approuvé',decAt:now(),decPar:auth});for(const y of d.demandes)if(y.ligne===l.id&&y.statut==='facturé'){y.statut='demandé';delete y.ligne}return true}
 function annReqD(lid){const d=D(),l=d.lignes.find(x=>x.id===lid);if(!l)return;const adm=isAdmin();
   openD(`<h2>Annuler une ligne encaissée</h2><p><b>${esc(l.lib)}</b> × ${l.qty} · ${fmt(l.total)}<br><span class="muted">${esc(DEPTS[l.dept].n)} · facturé le ${dT(l.at)} par ${esc(whoName(l.par))}</span></p>
    <p class="muted">Cette ligne a déjà été encaissée : son annulation demande l’autorisation d’un administrateur. Elle restera visible dans le dossier, barrée, avec le motif, le demandeur et l’administrateur qui l’a autorisée. Si le patient a trop payé, la réception pourra ensuite le rembourser au guichet.</p>
@@ -2001,8 +2047,383 @@ function annReqD(lid){const d=D(),l=d.lignes.find(x=>x.id===lid);if(!l)return;co
     await mutate(B=>{const x=B.dossiers[d.id];(x.annul??=[]).push(req);if(auth)approveIn(B,d.id,req.id,auth)});closeD();
     toast(auth?'Ligne annulée avec l’autorisation de '+nameOf(auth)+'.':'Demande envoyée à l’administrateur.')}}
 
+/* =====================================================================
+   OFFICINE PHARMACEUTIQUE : 2e modèle d'établissement
+   Pièce maîtresse : l'ordonnance médicale (comme le dossier médical pour l'établissement des soins de santé)
+   ===================================================================== */
+const DEPTS_OFF={REC:{n:'Comptoir et caisse',s:'Comptoir',c:'#0b4f6c'},DIS:{n:'Dispensation pharmaceutique',s:'Dispensation',c:'#15803d'},STK:{n:'Stock et approvisionnement',s:'Stock',c:'#b45309'},PAR:{n:'Parapharmacie et services',s:'Parapharmacie',c:'#7c3aed',cat:1}};
+const ETYPES={sante:{n:'Établissement des soins de santé',s:'Soins de santé',piece:'le dossier médical',ex:'Hôpital, clinique, centre de santé, polyclinique…'},officine:{n:'Officine pharmaceutique',s:'Officine',piece:'l’ordonnance médicale',ex:'Pharmacie d’officine, dépôt pharmaceutique…'}};
+const etype=m=>m?.type==='officine'?'officine':'sante';
+const isOff=()=>S.B?.type==='officine';
+function applyType(t){for(const k of Object.keys(DEPTS))delete DEPTS[k];Object.assign(DEPTS,t==='officine'?DEPTS_OFF:DEPTS_SAN);DK=Object.keys(DEPTS).filter(k=>!DEPTS[k].cat);CK=Object.keys(DEPTS)}
+const phName=u=>'Ph. '+nameOf(u).replace(/^(dr|ph)\.?\s+/i,'');
+/* catalogue de départ : [service, code, libellé, type, prix de vente $, sur ordonnance, prix d'achat $] */
+const CAT_OFF=[
+ ['DIS','DIS001','Paracétamol 500 mg, comprimés (plaquette de 10)','produit',0.5,0,0.25],['DIS','DIS002','Ibuprofène 400 mg, comprimés (boîte de 20)','produit',1.5,0,0.8],
+ ['DIS','DIS003','Amoxicilline 500 mg, gélules (boîte de 12)','produit',3,1,1.6],['DIS','DIS004','Amoxicilline + acide clavulanique 1 g (boîte de 14)','produit',9,1,5.5],
+ ['DIS','DIS005','Artéméther + luméfantrine 20/120 mg (boîte de 24)','produit',4,1,2.2],['DIS','DIS006','Artésunate injectable 60 mg (flacon)','produit',3.5,1,2],
+ ['DIS','DIS007','Quinine 300 mg, comprimés (boîte de 10)','produit',2,1,1.1],['DIS','DIS008','Métronidazole 250 mg (boîte de 20)','produit',1.5,1,0.8],
+ ['DIS','DIS009','Ciprofloxacine 500 mg (boîte de 10)','produit',3,1,1.7],['DIS','DIS010','Cotrimoxazole 480 mg (boîte de 20)','produit',1.5,1,0.8],
+ ['DIS','DIS011','Ceftriaxone 1 g injectable (flacon)','produit',3,1,1.8],['DIS','DIS012','Oméprazole 20 mg (boîte de 14)','produit',2.5,0,1.3],
+ ['DIS','DIS013','Metformine 500 mg (boîte de 30)','produit',3,1,1.6],['DIS','DIS014','Amlodipine 5 mg (boîte de 30)','produit',4,1,2.1],
+ ['DIS','DIS015','Captopril 25 mg (boîte de 30)','produit',3,1,1.5],['DIS','DIS016','Hydrochlorothiazide 25 mg (boîte de 30)','produit',2.5,1,1.2],
+ ['DIS','DIS017','Salbutamol 100 µg, aérosol doseur','produit',6,1,3.5],['DIS','DIS018','Prednisolone 5 mg (boîte de 20)','produit',2,1,1],
+ ['DIS','DIS019','Fer + acide folique (boîte de 30)','produit',1.5,0,0.7],['DIS','DIS020','Sels de réhydratation orale (sachet)','produit',0.3,0,0.12],
+ ['DIS','DIS021','Zinc 20 mg (boîte de 10)','produit',1,0,0.45],['DIS','DIS022','Albendazole 400 mg (comprimé)','produit',0.5,0,0.2],
+ ['DIS','DIS023','Diclofénac 50 mg (boîte de 20)','produit',1.5,0,0.7],['DIS','DIS024','Loratadine 10 mg (boîte de 10)','produit',2,0,1],
+ ['DIS','DIS025','Sirop antitussif (flacon de 125 ml)','produit',3,0,1.6],['DIS','DIS026','Paracétamol sirop enfant 120 mg/5 ml (flacon)','produit',2,0,1],
+ ['DIS','DIS027','Amoxicilline suspension 250 mg/5 ml (flacon)','produit',3,1,1.6],['DIS','DIS028','Glucosé 5 %, 500 ml (poche)','produit',2.5,1,1.3],
+ ['DIS','DIS029','Ringer lactate, 500 ml (poche)','produit',2.5,1,1.3],['DIS','DIS030','Diazépam 5 mg (boîte de 20)','produit',2,1,0.9],
+ ['PAR','PAR001','Seringue 5 ml','produit',0.2,0,0.08],['PAR','PAR002','Perfuseur','produit',0.8,0,0.35],['PAR','PAR003','Gants d’examen (paire)','produit',0.2,0,0.08],
+ ['PAR','PAR004','Compresses stériles (paquet)','produit',1,0,0.45],['PAR','PAR005','Bande de crêpe','produit',1.5,0,0.7],['PAR','PAR006','Alcool à 70° (flacon de 250 ml)','produit',2,0,0.9],
+ ['PAR','PAR007','Moustiquaire imprégnée','produit',6,0,3.5],['PAR','PAR008','Préservatifs (boîte de 3)','produit',1,0,0.4],['PAR','PAR009','Thermomètre digital','produit',4,0,2],
+ ['PAR','PAR010','Test de diagnostic rapide du paludisme (TDR)','acte',2,0,0],['PAR','PAR011','Prise de la tension artérielle','acte',0.5,0,0],['PAR','PAR012','Glycémie capillaire','acte',2,0,0],
+ ['PAR','PAR013','Préparation magistrale (forfait)','forfait',5,0,0],['REC','REC021','Livraison à domicile','acte',2,0,0]];
+const PQUAL=['Médecin','Médecin spécialiste','Chirurgien-dentiste','Sage-femme','Infirmier(ère) titulaire','Autre prescripteur'];
+const AVIS=[['Conforme','g'],['Conforme avec réserves','o'],['Non conforme : délivrance refusée','r']];
+const ISS_OFF=['Délivrée en totalité','Délivrée partiellement','Non délivrée : rupture de stock','Non délivrée : refus pharmaceutique','Non délivrée : désistement du client'];
+const ISSC_OFF={'Délivrée en totalité':'#0b7a75','Délivrée partiellement':'#d97706','Non délivrée : rupture de stock':'#c62828','Non délivrée : refus pharmaceutique':'#7c3aed','Non délivrée : désistement du client':'#475569'};
+const CTRL=['Identité du patient et du prescripteur','Posologies et durées de traitement','Interactions médicamenteuses','Contre-indications et allergies','Doublons thérapeutiques'];
+function newDBOff(nom){const B={v:1,type:'officine',nom,taux:2360,seq:{pat:0,dos:0,rec:0},cat:CAT_OFF.map(([dept,code,lib,type,prix,rx,pa])=>({dept,code,lib,type,prix,actif:true,...(rx?{rx:true}:{}),...(pa?{pa}:{})})),patients:{},dossiers:{},stock:{},mouv:[],fourn:['CAMESKIN','ASRAMES','Shalina Healthcare','Pharmakina','Grossiste local']};
+  for(const c of B.cat)if(c.type==='produit')B.stock[c.code]={seuil:c.prix>=5?3:10,lots:[]};return B}
+function newOrdId(B){B.seq.dos++;return'ORD-'+new Date().getFullYear()+'-'+pad(B.seq.dos,5)}
+/* ---------- stock ---------- */
+const stLotsOk=(B,code)=>(B.stock?.[code]?.lots||[]).filter(l=>l.qte>0&&(!l.per||l.per>=today())).sort((a,b)=>(a.per||'9999').localeCompare(b.per||'9999'));
+const stAvail=code=>stLotsOk(S.B,code).reduce((s,l)=>s+l.qte,0);
+const stTot=code=>(S.B.stock?.[code]?.lots||[]).reduce((s,l)=>s+l.qte,0);
+const tracked=c=>c?.type==='produit';
+function stMv(B,o){(B.mouv??=[]).push({id:uid(),at:now(),par:S.u,...o})}
+function stIn(B,code,qte,o={}){const s=(B.stock??={})[code]??={seuil:10,lots:[]};const lot={id:uid(),lot:o.lot||'—',per:o.per||'',qte,pa:o.pa??null,fourn:o.fourn||'',at:o.at||now()};s.lots.push(lot);
+  stMv(B,{code,type:o.type||'entrée',qte,lot:lot.lot,per:lot.per,ref:o.ref||'',fourn:o.fourn||'',pa:o.pa??null,motif:o.motif||'',...(o.at?{at:o.at}:{})});if(o.fourn&&!(B.fourn||[]).includes(o.fourn))(B.fourn??=[]).push(o.fourn);return lot}
+/* sortie premier périmé, premier sorti (les lots périmés ne sont jamais délivrés) */
+function stOut(B,code,qty,ref,at){const L=stLotsOk(B,code);let r=qty;const used=[];for(const l of L){if(r<=0)break;const q=Math.min(r,l.qte);l.qte-=q;r-=q;used.push({lid:l.id,lot:l.lot,per:l.per,qte:q})}
+  if(r>0)throw'Stock insuffisant pour '+(B.cat.find(c=>c.code===code)?.lib||code)+'.';for(const u of used)stMv(B,{code,type:'sortie',qte:-u.qte,lot:u.lot,per:u.per,ref,...(at?{at}:{})});return used}
+function stBack(B,l,motif){for(const u of l.lots||[]){const x=B.stock?.[l.code]?.lots.find(z=>z.id===u.lid);if(x)x.qte+=u.qte;else stIn(B,l.code,u.qte,{lot:u.lot,per:u.per,type:'retour',motif});stMv(B,{code:l.code,type:'retour',qte:u.qte,lot:u.lot,per:u.per,ref:l.ref||'',motif})}l.lots=[]}
+/* ---------- ordonnance : état ---------- */
+const isLibre=d=>d.ord?.type==='libre';
+const delivQ=(d,lid)=>d.lignes.filter(l=>!l.annule&&l.olid===lid).reduce((s,l)=>s+l.qty,0);
+const resteQ=(d,o)=>Math.max(0,(+o.qte||0)-delivQ(d,o.id));
+const needValid=d=>!isLibre(d)&&!d.valid;
+const refused=d=>/refus/.test(d.valid?.avis||'');
+function ordState(d){if(d.statut==='clos')return['Clôturée','k'];if(d.clotMed)return['Délivrance clôturée','b'];if(refused(d))return['Refusée','r'];
+  if((d.disp||[]).length)return isLibre(d)||(d.ord?.lignes||[]).every(o=>!resteQ(d,o))?['Servie · à clôturer','b']:['Délivrance partielle','o'];if(needValid(d))return['À valider','r'];return[isLibre(d)?'À servir':'Validée · à délivrer','g']}
+const ordTag=d=>{const[t,c]=ordState(d);return`<span class="tag ${c}">${t}</span>`};
+const ordType=d=>isLibre(d)?'Vente sans ordonnance':'Ordonnance médicale';
+function ordLine(d){if(isLibre(d))return`Vente sans ordonnance${d.ord?.obs?' · '+esc(d.ord.obs.slice(0,60)):''}`;const o=d.ord||{},n=(o.lignes||[]).length;
+  return`${esc(o.presc?.nom||'Prescripteur ?')}${o.presc?.etab?' · '+esc(o.presc.etab):''} · ${n} médicament${n>1?'s':''} prescrit${n>1?'s':''}`}
+function accessOff(dep){return dep==='REC'?['resume','ord','fact','pay']:dep==='DIS'?['resume','ord','disp','fact']:['resume','ord']}
+function tabsOff(dep){if(dep==='REC')return[['accueil','Comptoir et ordonnances'],['guichet','Caisse'],['archives','Archives'],['rens','Administration']];
+  if(dep==='DIS')return[['file','Ordonnances à traiter'],['archives','Ordonnances clôturées']];
+  if(dep==='STK'){const n=stkAlerts().n;return[['stock','Inventaire'],['mouv','Entrées et mouvements'],['alertes','Alertes'+(n?' ('+n+')':'')]]}return[]}
+/* ---------- listes ---------- */
+function offItem(d,extra){return dosItem(d,`${ordLine(d)}${extra?' · '+extra:''}`).replace(/<span style="display:grid;gap:4px;justify-items:end">[\s\S]*?<\/span><\/button>$/,`<span style="display:grid;gap:4px;justify-items:end"><span class="tag ${isLibre(d)?'o':'b'}">${isLibre(d)?'Sans ordonnance':'Ordonnance'}</span>${ordTag(d)}</span></button>`)}
+function clientsCard(){const B=S.B,qq=S.q.trim().toLowerCase(),ps=Object.values(B.patients).filter(p=>!p.passage);
+  const found=qq?ps.filter(p=>(p.id+' '+pname(p)+' '+(p.tel||'')).toLowerCase().includes(qq)).slice(0,30):ps.slice(-8).reverse();
+  return`<section class="card"><div class="hd"><h2>Clients</h2><div class="bgrp"><button class="btn" data-a="offPassage">Vente au comptoir</button><button class="btn p" data-a="newpat">+ Nouveau client</button></div></div>
+   <p class="muted" style="margin-top:0;font-size:13.5px">Choisissez le client pour enregistrer son ordonnance ou une vente sans ordonnance. « Vente au comptoir » sert un client de passage sans l’enregistrer.</p>
+   <label for="qP">Rechercher par nom, identifiant ou téléphone</label><input id="qP" data-live="1" value="${esc(S.q)}" placeholder="Ex. : PAT-000012, Kabila, +243…">
+   <div class="list" id="pList" style="margin-top:12px">${patList(found)}</div></section>`}
+function vAccueilOff(){const B=S.B,od=openDos().sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),dues=od.reduce((s,d)=>s+Math.max(0,reste(d)),0),tdy=Object.values(B.dossiers).filter(d=>d.ouvert.slice(0,10)===today()).length;
+  return`<div class="kpis">${kpi('Ordonnances et ventes en cours',od.length,'',1)}${kpi('Reçues aujourd’hui',tdy)}${kpi('Clients enregistrés',Object.values(B.patients).filter(p=>!p.passage).length)}${kpi('Reste à encaisser',fmt(dues))}</div>
+  <div class="grid2">${clientsCard()}<section class="card"><h2>Ordonnances et ventes en cours</h2>${sqBox('ouv',sqF('ouv',od).length,'Rechercher : client, n° d’ordonnance, prescripteur…')}<div class="list">${sqF('ouv',od).map(d=>offItem(d,`reste à payer <b>${fmt(reste(d))}</b>`)).join('')||'<p class="empty">Aucune ordonnance en cours.</p>'}</div></section></div>`}
+function vFileOff(){const l=openDos().filter(d=>cur(d)==='DIS'&&!d.clotMed).sort((a,b)=>a.ouvert.localeCompare(b.ouvert));
+  const av=l.filter(needValid),pr=l.filter(d=>(d.disp||[]).length),dt=Object.values(S.B.dossiers).filter(d=>d.clotMed&&d.clotMed.at.slice(0,10)===today()).length;
+  const wait=d=>{const m=Math.round((Date.now()-Date.parse(d.ouvert))/6e4);return m<60?m+' min':m<1440?Math.floor(m/60)+' h '+pad(m%60):Math.floor(m/1440)+' j'};
+  return`<div class="kpis">${kpi('Ordonnances à traiter',l.length,'',1)}${kpi('À valider par le pharmacien',av.length)}${kpi('Délivrances en cours',pr.length)}${kpi('Clôturées aujourd’hui',dt)}</div>
+  <div class="grid2"><section class="card"><div class="hd"><h2>Ordonnances à traiter</h2><span class="muted">${l.length}</span></div>${sqBox('dis',sqF('dis',l).length,'Rechercher : client, n° d’ordonnance, prescripteur…')}
+   <div class="list">${sqF('dis',l).map(d=>offItem(d,'attente '+wait(d))).join('')||'<p class="empty">Aucune ordonnance en attente.</p>'}</div></section>${clientsCard()}</div>`}
+/* ---------- fiche client : nouvelle ordonnance ---------- */
+function patViewOff(pid){const p=pat(pid),ds=Object.values(S.B.dossiers).filter(d=>d.pid===pid).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=ds.filter(d=>d.statut!=='clos');
+  openD(`<h2>${esc(pname(p))}</h2><p class="muted" style="margin-top:0">${esc(p.id)} · ${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}${p.allergies?` · <b style="color:var(--red,#c62828)">allergies : ${esc(p.allergies)}</b>`:''}</p>
+   ${o.length?`<div class="note">${o.length} ordonnance(s) ou vente(s) en cours pour ce client : ${o.map(d=>esc(d.id)).join(', ')}.</div>`:''}
+   <h3 style="margin-top:14px">Que voulez-vous enregistrer ?</h3>
+   <div class="otc"><button class="ocard" data-a="ordNew" data-pid="${esc(pid)}" data-t="ord">${ico('file',22)}<b>Ordonnance médicale</b><small>Saisir l’ordonnance du prescripteur : elle sera validée par le pharmacien puis délivrée.</small></button>
+    <button class="ocard" data-a="ordNew" data-pid="${esc(pid)}" data-t="libre">${ico('bag',22)}<b>Vente sans ordonnance</b><small>Conseil et vente de produits en accès libre.</small></button></div>
+   <h3 style="margin-top:16px">Historique (${ds.length})</h3>${ds.map(d=>`<div class="it" style="cursor:default;margin-bottom:6px"><span class="av">${isLibre(d)?'V':'O'}</span><span><b>${esc(d.id)} · ${dD(d.ouvert)}</b><small>${ordLine(d)}</small></span><button class="btn s" data-a="dos" data-did="${esc(d.id)}">Ouvrir</button></div>`).join('')||'<p class="muted">Aucune ordonnance pour le moment.</p>'}
+   <div class="act"><button class="btn" data-a="editpat" data-pid="${esc(pid)}">Modifier l'identité</button><button class="btn" data-a="close">Fermer</button></div>`)}
+const ordRow=(i,o={})=>`<div class="olr" data-i="${i}"><div><label for="oM_${i}">Médicament prescrit${i?'':' <span class="req">*</span>'}</label><input id="oM_${i}" list="oCat" value="${esc(o.med||'')}" placeholder="Nom, dosage, forme"></div>
+  <div><label for="oP_${i}">Posologie</label><input id="oP_${i}" value="${esc(o.poso||'')}" placeholder="1 cp × 3/j"></div><div><label for="oD_${i}">Durée</label><input id="oD_${i}" value="${esc(o.duree||'')}" placeholder="5 jours"></div>
+  <div><label for="oQ_${i}">Boîtes</label><input id="oQ_${i}" inputmode="numeric" value="${esc(o.qte??1)}"></div></div>`;
+function ordForm(pid,type,did){const d=did?S.B.dossiers[did]:null,o=d?.ord||{type,presc:{},lignes:[]},lib=(d?o.type:type)==='libre',p=pat(pid);
+  const L=o.lignes?.length?o.lignes:[{},{},{}];
+  openD(`<h2>${d?'Modifier l’ordonnance '+esc(d.id):lib?'Vente sans ordonnance':'Nouvelle ordonnance médicale'}</h2><p class="muted" style="margin-top:0">${esc(pname(p))}${p.passage?' (client de passage)':''} · ${esc(p.id)}</p>
+   <form id="fOrd">${lib?`<label for="oO">Demande du client</label><textarea id="oO" placeholder="Ex. : maux de tête depuis hier, demande un antalgique ; produits demandés…">${esc(o.obs||'')}</textarea>
+     <p class="muted" style="font-size:13px">Les produits seront choisis à la dispensation. Les médicaments sur ordonnance demandent l’accord du pharmacien.</p>`:`
+    <h3 style="margin:4px 0 6px;font-size:15px">Prescripteur</h3><div class="row"><div style="flex:2 1 220px"><label for="oN">Nom du prescripteur <span class="req">*</span></label><input id="oN" value="${esc(o.presc?.nom||'')}" placeholder="Dr Bokwala" required></div>
+     <div><label for="oQl">Qualité</label><select id="oQl">${PQUAL.map(q=>`<option${o.presc?.qual===q?' selected':''}>${q}</option>`).join('')}</select></div></div>
+    <div class="row"><div style="flex:2 1 220px"><label for="oE">Établissement du prescripteur</label><input id="oE" value="${esc(o.presc?.etab||'')}" placeholder="Hôpital, clinique…"></div><div><label for="oR">N° d’inscription à l’Ordre</label><input id="oR" value="${esc(o.presc?.ordre||'')}" placeholder="CNOM…"></div><div><label for="oT">Téléphone</label><input id="oT" type="tel" value="${esc(o.presc?.tel||'')}"></div></div>
+    <div class="row"><div><label for="oDt">Date de l’ordonnance <span class="req">*</span></label><input id="oDt" type="date" value="${esc(o.date||today())}" max="${today()}" required></div><div><label for="oRn">Renouvellement</label><select id="oRn">${[0,1,2,3,4,5].map(n=>`<option value="${n}"${(+o.renouv||0)===n?' selected':''}>${n?n+' fois':'Non renouvelable'}</option>`).join('')}</select></div></div>
+    <h3 style="margin:14px 0 6px;font-size:15px">Médicaments prescrits</h3><datalist id="oCat">${S.B.cat.filter(c=>c.actif&&c.type==='produit').map(c=>`<option value="${esc(c.lib)}">`).join('')}</datalist>
+    <div id="oLs">${L.map((x,i)=>ordRow(i,x)).join('')}</div><button type="button" class="btn s" id="oAdd" style="margin-top:8px">+ Ajouter un médicament</button>
+    <label for="oO">Observation (diagnostic indiqué, mentions particulières)</label><textarea id="oO">${esc(o.obs||'')}</textarea>`}
+    <div class="err" id="oErr"></div><div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p">${d?'Enregistrer les modifications':lib?'Ouvrir la vente':'Enregistrer l’ordonnance'}</button></div></form>`);
+  $('#oAdd')&&($('#oAdd').onclick=()=>{const n=document.querySelectorAll('.olr').length;$('#oLs').insertAdjacentHTML('beforeend',ordRow(n));$('#oM_'+n).focus()});
+  $('#fOrd').onsubmit=async e=>{e.preventDefault();const v=id=>$(id)?.value.trim()||'';
+    let ord;if(lib)ord={type:'libre',obs:v('#oO'),lignes:[]};
+    else{const lignes=[...document.querySelectorAll('.olr')].map(r=>{const i=r.dataset.i;return{id:o.lignes?.[i]?.id||uid(),med:v('#oM_'+i),poso:v('#oP_'+i),duree:v('#oD_'+i),qte:Math.max(1,Math.round(num(v('#oQ_'+i))||1))}}).filter(x=>x.med);
+      if(!lignes.length){$('#oErr').textContent='Indiquez au moins un médicament prescrit.';return}
+      ord={type:'ord',presc:{nom:v('#oN'),qual:v('#oQl'),etab:v('#oE'),ordre:v('#oR'),tel:v('#oT')},date:v('#oDt'),renouv:+v('#oRn')||0,lignes,obs:v('#oO')}}
+    if(d){if(d.valid||(d.disp||[]).length)return toast('L’ordonnance a déjà été validée ou servie : elle ne peut plus être modifiée.');
+      await mutate(B=>{const x=B.dossiers[d.id];x.ord={...x.ord,...ord,maj:now(),majPar:S.u};x.orient[0].motif=lib?'Vente sans ordonnance':'Ordonnance du '+(ord.presc.nom||'prescripteur')});closeD();toast('Ordonnance mise à jour.');return}
+    const id=await mutate(B=>{const id=newOrdId(B);B.dossiers[id]={id,pid,ouvert:now(),par:S.u,statut:'ouvert',kind:'ord',orient:[{dept:'DIS',at:now(),par:S.u,motif:lib?'Vente sans ordonnance':'Ordonnance du '+(ord.presc.nom||'prescripteur'),prio:null}],depts:['DIS'],clin:{},demandes:[],lignes:[],pay:[],ord:{...ord,at:now(),par:S.u},disp:[]};return id});
+    closeD();toast(lib?`Vente ${id} ouverte : à servir en dispensation.`:`Ordonnance ${id} enregistrée : à valider par le pharmacien.`);S.view={n:'dos',did:id,t:S.dept==='DIS'?(lib?'disp':'ord'):'resume'};render();scrollTo(0,0)}}
+async function offPassage(){let p=Object.values(S.B.patients).find(x=>x.passage);if(!p){const pid=await mutate(B=>{const id=newPatientId(B);B.patients[id]={id,cree:now(),par:S.u,nom:'CLIENT DE PASSAGE',postnom:'',prenom:'',sexe:'M',passage:true};return id});p=pat(pid)}
+  ordForm(p.id,'libre')}
+/* ---------- l'ordonnance ouverte ---------- */
+function vDosOff(){const d=S.B.dossiers[S.view.did];if(!d)return'<p class="empty">Ordonnance introuvable.</p>';const p=pat(d.pid),dep=S.dept,acc=accessOff(dep);
+  if(!acc.includes(S.view.t))S.view.t=dep==='DIS'?(needValid(d)?'ord':'disp'):'resume';
+  const here=dep==='DIS'&&cur(d)==='DIS',canClo=isMed()&&here&&!d.clotMed&&d.statut==='ouvert',canAdm=dep==='REC'&&d.clotMed&&d.statut!=='clos';
+  const TN={resume:'Synthèse',ord:isLibre(d)?'Demande du client':'Ordonnance',disp:'Dispensation',fact:'Facturation',pay:'Paiements'};
+  return`<button class="btn s" data-a="back" style="margin-bottom:12px">‹ Retour</button>
+  <div class="pcard"><div><h2>${esc(pname(p))}</h2><span class="id">${esc(p.id)}</span> <span class="id">${esc(d.id)}</span>
+   <div class="meta" style="margin-top:8px">${p.passage?'Client de passage':(p.sexe==='F'?'Femme':'Homme')+(p.naissance?' · '+age(p.naissance):'')}${p.allergies?' · <b>allergies : '+esc(p.allergies)+'</b>':''}</div>
+   <div class="meta">${ordType(d)} reçue le ${dT(d.ouvert)}${isLibre(d)?'':' · '+esc(d.ord?.presc?.nom||'')} · ${ordState(d)[0].toLowerCase()}</div></div>
+   <div class="acts">${canClo?`<button class="btn" data-a="clotmed">Clôture pharmaceutique</button>`:''}${canAdm?`<button class="btn p" data-a="clotadm">Clôture administrative</button>`:''}${dep==='REC'?`<button class="btn" data-a="facture">Facture</button>`:''}${(d.disp||[]).length?`<button class="btn" data-a="dlrap">Bon de délivrance</button>`:''}</div></div>
+  <div class="dbar${S.dstuck?' stuck':''}"><div class="dname" aria-hidden="${!S.dstuck}"><b>${esc(pname(p))}</b><span class="tag k">${esc(d.id)}</span>${ordTag(d)}${p.allergies?`<span class="al">Allergies : ${esc(p.allergies)}</span>`:''}</div>
+  <div class="dtabs">${acc.map(t=>`<button data-a="dtab" data-t="${t}" aria-pressed="${S.view.t===t}">${TN[t]}</button>`).join('')}</div></div>
+  ${({resume:tResumeOff,ord:tOrd,disp:tDisp,fact:tFact,pay:tPay}[S.view.t])(d,p)}`}
+function tResumeOff(d,p){const prev=Object.values(S.B.dossiers).filter(x=>x.pid===p.id&&x.id!==d.id).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=d.ord||{};
+  const L=o.lignes||[],served=L.filter(x=>!resteQ(d,x)).length,items=(d.disp||[]).flatMap(x=>x.items);
+  return`<div class="cols"><section class="sec"><h3>Client</h3><dl class="kv"><dt>Nom complet</dt><dd>${esc(pname(p))}</dd>${p.passage?'<dt>Statut</dt><dd>Client de passage</dd>':`<dt>Sexe, âge</dt><dd>${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?', '+age(p.naissance):''}</dd><dt>Téléphone</dt><dd>${esc(p.tel)||'—'}</dd><dt>Prise en charge</dt><dd>${esc(p.assurance)||'—'}</dd>`}
+   <dt>Allergies</dt><dd>${esc(p.allergies)||'Aucune connue'}</dd></dl>${S.dept==='REC'&&!p.passage?`<button class="btn s" data-a="editpat" data-pid="${esc(p.id)}" style="margin-top:10px">Modifier l'identité</button>`:''}</section>
+  <section class="sec"><h3>${ordType(d)}</h3><dl class="kv">${isLibre(d)?`<dt>Demande</dt><dd>${esc(o.obs)||'—'}</dd>`:`<dt>Prescripteur</dt><dd>${esc(o.presc?.nom||'—')}${o.presc?.qual?' · '+esc(o.presc.qual):''}</dd><dt>Structure</dt><dd>${esc(o.presc?.etab)||'—'}</dd><dt>Date</dt><dd>${dD(o.date)}</dd>
+   <dt>Médicaments</dt><dd>${served} sur ${L.length} servis entièrement</dd><dt>Validation</dt><dd>${d.valid?`${esc(d.valid.avis)} · ${esc(phName(d.valid.par))}`:'en attente'}</dd>`}
+   <dt>Produits délivrés</dt><dd>${items.length?nf0.format(items.reduce((s,x)=>s+x.qty,0))+' unité(s) en '+d.disp.length+' délivrance(s)':'aucun'}</dd><dt>Montant</dt><dd>${fmt(total(d))} · reste ${fmt(reste(d))}</dd></dl>
+   ${d.clotMed?`<div class="note" style="margin-top:12px"><b>Clôture pharmaceutique</b> le ${dT(d.clotMed.at)} par ${esc(phName(d.clotMed.par))} · ${esc(d.clotMed.issue)}</div>`:''}
+   ${d.statut==='clos'?`<div class="note">Clôture administrative le ${dT(d.clotAdm.at)} par ${esc(whoName(d.clotAdm.par))}${d.clotAdm.impaye>0?' · impayé : '+fmt(d.clotAdm.impaye):''}</div>`:''}</section></div>
+  <section class="sec"><h3>Historique médicamenteux du client (${prev.length})</h3>${prev.map(x=>{const it=(x.disp||[]).flatMap(y=>y.items);return`<div class="it" style="cursor:default;margin-bottom:6px"><span class="av">${isLibre(x)?'V':'O'}</span><span><b>${esc(x.id)} · ${dD(x.ouvert)}</b><small>${ordLine(x)}</small><small>${it.length?esc(it.map(y=>y.lib+' × '+y.qty).join(' ; ').slice(0,180)):'aucun produit délivré'}</small></span><button class="btn s" data-a="dos" data-did="${esc(x.id)}">Ouvrir</button></div>`}).join('')||'<p class="muted">Premier passage du client.</p>'}</section>`}
+function tOrd(d,p){const o=d.ord||{},dep=S.dept,open=d.statut==='ouvert'&&!d.clotMed,canEd=open&&!d.valid&&!(d.disp||[]).length&&(dep==='REC'||dep==='DIS');
+  const L=o.lignes||[];
+  const head=isLibre(d)?`<section class="sec"><div class="hd" style="margin-bottom:6px"><h3 style="margin:0">Vente sans ordonnance</h3>${canEd?`<button class="btn s" data-a="ordEdit">Modifier</button>`:''}</div><dl class="kv"><dt>Demande du client</dt><dd>${esc(o.obs)||'—'}</dd><dt>Enregistrée</dt><dd>${dT(o.at||d.ouvert)} par ${esc(whoName(o.par||d.par))}</dd></dl>
+     <p class="note" style="margin-top:10px">Pas de validation d’ordonnance : les produits sont choisis à l’onglet Dispensation. Les médicaments réservés à la prescription demandent l’accord du pharmacien.</p></section>`
+   :`<section class="sec"><div class="hd" style="margin-bottom:6px"><h3 style="margin:0">Ordonnance médicale du ${dD(o.date)}</h3>${canEd?`<button class="btn s" data-a="ordEdit">Modifier l’ordonnance</button>`:''}</div>
+     <dl class="kv"><dt>Prescripteur</dt><dd><b>${esc(o.presc?.nom||'—')}</b>${o.presc?.qual?' · '+esc(o.presc.qual):''}${o.presc?.ordre?' · Ordre n° '+esc(o.presc.ordre):''}</dd><dt>Structure</dt><dd>${esc(o.presc?.etab)||'—'}${o.presc?.tel?' · '+esc(o.presc.tel):''}</dd>
+      <dt>Renouvellement</dt><dd>${o.renouv?o.renouv+' fois':'non renouvelable'}</dd>${o.obs?`<dt>Observation</dt><dd>${esc(o.obs)}</dd>`:''}<dt>Saisie</dt><dd>${dT(o.at||d.ouvert)} par ${esc(whoName(o.par||d.par))}</dd></dl>
+     <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>#</th><th>Médicament prescrit</th><th>Posologie</th><th>Durée</th><th class="m">Prescrit</th><th class="m">Délivré</th><th class="m">Reste</th></tr></thead><tbody>
+      ${L.map((x,i)=>{const dl=delivQ(d,x.id),r=resteQ(d,x);return`<tr><td class="muted">${i+1}</td><td><b>${esc(x.med)}</b></td><td>${esc(x.poso)||'—'}</td><td>${esc(x.duree)||'—'}</td><td class="m">${x.qte}</td><td class="m">${dl}</td><td class="m">${r?`<span class="tag o">${r}</span>`:'<span class="tag g">0</span>'}</td></tr>`}).join('')}</tbody></table></div></section>`;
+  let val='';if(!isLibre(d)){if(d.valid){const v=d.valid,c=(AVIS.find(a=>a[0]===v.avis)||[,'k'])[1];
+      val=`<section class="sec"><h3>Validation pharmaceutique</h3><p style="margin:0 0 8px"><span class="tag ${c}">${esc(v.avis)}</span> <span class="muted">le ${dT(v.at)} par <b>${esc(phName(v.par))}</b></span></p>
+       <dl class="kv">${(v.ctrl||[]).length?`<dt>Contrôles effectués</dt><dd>${v.ctrl.map(esc).join(' · ')}</dd>`:''}${v.inter?`<dt>Interactions, contre-indications</dt><dd>${esc(v.inter)}</dd>`:''}${v.obs?`<dt>Avis du pharmacien</dt><dd>${esc(v.obs)}</dd>`:''}</dl></section>`}
+    else if(dep==='DIS'&&open){val=isMed()?`<section class="sec" style="border-color:#15803d55"><h3>${deptTag('DIS')} Validation pharmaceutique</h3>
+       ${p.allergies?`<p class="note w"><b>Allergies connues du client :</b> ${esc(p.allergies)}</p>`:''}
+       <form id="fVal"><label>Contrôles effectués</label><div class="chks">${CTRL.map((c,i)=>`<label class="chk"><input type="checkbox" id="vC_${i}" checked> ${c}</label>`).join('')}</div>
+        <label for="vA">Avis pharmaceutique</label><select id="vA">${AVIS.map(([a])=>`<option>${a}</option>`).join('')}</select>
+        <label for="vI">Interactions, contre-indications ou doublons relevés</label><textarea id="vI" placeholder="Rien à signaler, ou détail du problème relevé"></textarea>
+        <label for="vO">Avis et conduite à tenir (contact du prescripteur, adaptation…)</label><textarea id="vO"></textarea>
+        <div class="bgrp" style="margin-top:12px"><button class="btn p">Enregistrer la validation</button></div></form></section>`:'<p class="note w">La validation de l’ordonnance est réservée au pharmacien (membre autorisé à valider et clôturer les ordonnances).</p>'}
+    else val='<p class="note">Validation pharmaceutique en attente (Dispensation pharmaceutique).</p>'}
+  return head+val}
+/* choix du produit pour une ligne : les produits dont le nom ressemble au médicament prescrit d'abord */
+function prodOpts(med,sel){const w=String(med||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(x=>x.length>2);
+  const sc=c=>{const t=c.lib.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');return w.reduce((s,x)=>s+(t.includes(x)?(x===w[0]?3:1):0),0)};
+  const P=S.B.cat.filter(c=>c.actif&&c.dept!=='REC').map(c=>({c,s:sc(c),q:tracked(c)?stAvail(c.code):null})).sort((a,b)=>b.s-a.s||a.c.lib.localeCompare(b.c.lib));
+  const best=sel||(P[0]?.s>0?(P.find(x=>x.s===P[0].s&&(x.q==null||x.q>0))||P[0]).c.code:'');
+  return{best,html:`<option value="">— Choisir un produit —</option>${P.map(({c,q})=>`<option value="${esc(c.code)}"${c.code===best?' selected':''}${q===0?' disabled':''}>${esc(c.lib)} · ${fmt(c.prix)}${q==null?'':q?` · stock ${q}`:' · rupture'}${c.rx?' · Rx':''}</option>`).join('')}`}}
+const dlvRow=(i,o={})=>{const{html}=prodOpts(o.med,o.code);return`<div class="dlr" data-lid="${esc(o.lid||'')}">${o.med?`<div class="dlm"><b>${esc(o.med)}</b><small>${esc([o.poso,o.duree].filter(Boolean).join(' · '))}${o.reste!=null?` · reste à délivrer : ${o.reste}`:''}</small></div>`:''}
+  <div class="dlf"><div style="flex:3 1 260px"><label for="dP_${i}">Produit délivré</label><select id="dP_${i}" class="pp">${html}</select></div><div style="flex:0 1 90px"><label for="dQ_${i}">Quantité</label><input id="dQ_${i}" class="q" inputmode="numeric" value="${o.qte??1}"></div>
+   ${o.med?`<div style="flex:1 1 200px"><label class="chk" style="margin-top:26px"><input type="checkbox" id="dS_${i}" class="sb"> Substitution (générique, équivalent)</label></div><div style="flex:2 1 220px" class="mow" hidden><label for="dM_${i}">Motif de la substitution</label><input id="dM_${i}" class="mo" placeholder="Ex. : générique moins cher, rupture du princeps…"></div>`:''}</div></div>`};
+function tDisp(d,p){const dep=S.dept,here=dep==='DIS'&&cur(d)==='DIS'&&d.statut==='ouvert'&&!d.clotMed,o=d.ord||{};
+  const done=(d.disp||[]).map(x=>`<div class="dsp"><div class="muted" style="font-size:13px">${dT(x.at)} · ${esc(whoName(x.par))}</div><ul>${x.items.map(y=>`<li><b>${esc(y.lib)}</b> × ${y.qty} <span class="muted">· ${fmt(y.pu*y.qty)}${y.lots?.length?' · lot '+esc(y.lots.join(', ')):''}</span>${y.subst?` <span class="tag o">Substitution</span> <span class="muted">${esc(y.motif)}</span>`:''}${y.med&&!y.subst?` <span class="muted">· pour « ${esc(y.med)} »</span>`:''}</li>`).join('')}</ul>${x.conseils?`<p style="margin:6px 0 0"><b>Conseils :</b> ${esc(x.conseils)}</p>`:''}</div>`).join('');
+  let form='';
+  if(here){if(needValid(d))form=`<p class="note w">L’ordonnance doit d’abord être validée par le pharmacien (onglet Ordonnance) avant toute délivrance.</p>`;
+    else if(refused(d))form=`<p class="note w">Ordonnance non conforme : la délivrance a été refusée par le pharmacien. Clôturez l’ordonnance pour informer la caisse.</p>`;
+    else{const R=isLibre(d)?[]:(o.lignes||[]).map(x=>({...x,lid:x.id,reste:resteQ(d,x)})).filter(x=>x.reste>0);let i=0;
+      form=`<section class="sec" style="border-color:#15803d55"><h3>${deptTag('DIS')} Délivrer et facturer</h3><p class="muted" style="margin-top:0">Chaque produit délivré sort du stock (lot qui périme le premier) et s’ajoute à la facture du client.</p>
+       <form id="fDisp">${R.length?`<h3 style="font-size:14px;margin:6px 0">Médicaments prescrits</h3>${R.map(x=>dlvRow(i++,{...x,qte:x.reste})).join('')}`:''}
+        <h3 style="font-size:14px;margin:12px 0 6px">${isLibre(d)?'Produits vendus':'Autres produits (conseil, hors ordonnance)'}</h3><div id="dXs">${[...Array(isLibre(d)?2:1)].map(()=>dlvRow(i++,{code:''})).join('')}</div>
+        <button type="button" class="btn s" id="dAdd" style="margin-top:8px">+ Ajouter un produit</button>
+        <label for="dCo">Conseils donnés au client (prise, précautions, conservation)</label><textarea id="dCo" placeholder="Ex. : à prendre au milieu du repas, terminer le traitement…"></textarea>
+        <div class="bgrp" style="margin-top:12px"><button class="btn p">Délivrer et facturer</button></div></form></section>`}}
+  else if(dep==='DIS'&&!d.clotMed&&cur(d)==='DIS')form='';
+  const mine=d.lignes.filter(l=>l.dept==='DIS');
+  return`${d.clotMed?`<div class="note" style="margin-bottom:14px"><b>Clôture pharmaceutique</b> le ${dT(d.clotMed.at)} par <b>${esc(phName(d.clotMed.par))}</b> · ${esc(d.clotMed.issue)}${d.clotMed.conclusion?' · '+esc(d.clotMed.conclusion):''}</div>`:''}${form}
+   <section class="sec"><h3>Délivrances effectuées (${(d.disp||[]).length})</h3>${done||'<p class="muted">Aucun produit délivré pour le moment.</p>'}</section>
+   ${mine.length?`<section class="sec"><h3>Facturé par la dispensation</h3>${lineTable(mine,here,d)}</section>`:''}`}
+function dispWire(){const f=$('#fDisp');if(!f)return;const wire=r=>{const sb=r.querySelector('.sb');if(sb)sb.onchange=()=>{r.querySelector('.mow').hidden=!sb.checked;if(sb.checked)r.querySelector('.mo').focus()}};
+  f.querySelectorAll('.dlr').forEach(wire);$('#dAdd').onclick=()=>{const n=f.querySelectorAll('.dlr').length+50;$('#dXs').insertAdjacentHTML('beforeend',dlvRow(n,{code:''}));wire(f.querySelector('.dlr:last-child'))}}
+async function dispSubmit(f){const d=D();if(!d)return;
+  const rows=[...f.querySelectorAll('.dlr')].map(r=>({lid:r.dataset.lid||null,med:r.querySelector('.dlm b')?.textContent||'',code:r.querySelector('.pp').value,qty:Math.round(num(r.querySelector('.q').value)),subst:!!r.querySelector('.sb')?.checked,motif:r.querySelector('.mo')?.value.trim()||''})).filter(x=>x.code&&x.qty>0);
+  if(!rows.length)return toast('Choisissez au moins un produit et une quantité.');
+  if(rows.some(x=>x.subst&&!x.motif))return toast('Indiquez le motif de chaque substitution.');
+  const need={};for(const x of rows)if(tracked(cat(x.code)))need[x.code]=(need[x.code]||0)+x.qty;
+  for(const[code,q]of Object.entries(need)){const av=stAvail(code);if(q>av)return toast(`Stock insuffisant pour ${cat(code).lib} : ${av} disponible${av>1?'s':''} (lots non périmés).`)}
+  for(const x of rows.filter(x=>x.lid)){const o=d.ord.lignes.find(y=>y.id===x.lid);if(o&&x.qty>resteQ(d,o)&&!await ask('Quantité supérieure à la prescription',`${o.med} : ${x.qty} demandé(s) pour ${resteQ(d,o)} restant(s) à délivrer. Continuer ?`))return}
+  const rx=rows.filter(x=>cat(x.code)?.rx&&!x.lid);
+  if(rx.length&&isLibre(d)){if(!isMed())return toast('Médicament réservé à la prescription : seul le pharmacien peut le délivrer sans ordonnance.');
+    if(!await ask('Médicaments sur ordonnance',`${rx.map(x=>cat(x.code).lib).join(', ')} : délivrance sans ordonnance sous votre responsabilité de pharmacien. Continuer ?`))return}
+  const tot=rows.reduce((s,x)=>s+x.qty*(cat(x.code)?.prix||0),0);
+  if(!await ask('Délivrer et facturer ?',`${rows.length} produit(s) pour ${fmt(tot)} : ils sortent du stock et s’ajoutent à la facture du client.`))return;
+  const cons=$('#dCo')?.value.trim()||'';
+  try{await mutate(B=>{const x=B.dossiers[d.id],did=uid(),items=[];for(const r of rows){const c=B.cat.find(z=>z.code===r.code);const lots=tracked(c)?stOut(B,c.code,r.qty,x.id):[];
+      addLine(x,'DIS',c.code,r.qty);const l=x.lignes.at(-1);l.lots=lots;l.ref=x.id;l.disp=did;if(r.lid)l.olid=r.lid;items.push({lid:r.lid,med:r.med,code:c.code,lib:c.lib,qty:r.qty,pu:c.prix,subst:r.subst,motif:r.motif,lots:lots.map(u=>u.lot)})}
+    (x.disp??=[]).push({id:did,at:now(),par:S.u,items,conseils:cons})});
+    toast('Produits délivrés et facturés.')}catch(e){toast(typeof e==='string'?e:errMsg(e))}}
+async function valSubmit(){const d=D(),avis=$('#vA').value,o={at:now(),par:S.u,avis,ctrl:CTRL.filter((_,i)=>$('#vC_'+i)?.checked),inter:$('#vI').value.trim(),obs:$('#vO').value.trim()};
+  if(/refus/.test(avis)&&!o.obs)return toast('Expliquez le motif du refus dans l’avis du pharmacien.');
+  if(!await ask('Enregistrer la validation ?',`Avis : ${avis}. Il sera signé à votre nom et ne pourra plus être modifié.`))return;
+  await mutate(B=>{B.dossiers[d.id].valid=o});S.view.t=/refus/.test(avis)?'ord':'disp';render();toast(/refus/.test(avis)?'Ordonnance refusée : clôturez-la pour informer la caisse.':'Ordonnance validée : vous pouvez délivrer.')}
+function clotPhaD(){const d=D(),L=d.ord?.lignes||[],tot=L.length,full=L.filter(x=>!resteQ(d,x)).length,any=(d.disp||[]).length;
+  const def=refused(d)?ISS_OFF[3]:!any?ISS_OFF[2]:isLibre(d)||full===tot?ISS_OFF[0]:ISS_OFF[1];
+  openD(`<h2>Clôture pharmaceutique</h2><p class="muted">Elle termine la dispensation. ${isLibre(d)?'':`${full} médicament(s) sur ${tot} servi(s) entièrement.`} La caisse pourra ensuite encaisser et clôturer administrativement.</p>
+   <form id="fCp"><label for="cpI">Issue</label><select id="cpI">${ISS_OFF.map(x=>`<option${x===def?' selected':''}>${x}</option>`).join('')}</select>
+   <label for="cpC">Conseils et suivi (renouvellement, orientation vers le prescripteur…)</label><textarea id="cpC" style="min-height:90px">${esc(d.disp?.at(-1)?.conseils||'')}</textarea>
+   <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p">Clôturer la dispensation</button></div></form>`);
+  $('#fCp').onsubmit=e=>{e.preventDefault();const o={at:now(),par:S.u,dept:'DIS',issue:$('#cpI').value,conclusion:$('#cpC').value.trim()};
+    mutate(B=>{B.dossiers[d.id].clotMed=o}).then(()=>{closeD();S.view.t='resume';render();toast('Dispensation clôturée : l’ordonnance passe à la caisse.')})}}
+/* ---------- stock et approvisionnement ---------- */
+function stkRows(){const t=today(),t90=dIso(Date.now()+90*dayMs);return S.B.cat.filter(tracked).map(c=>{const s=S.B.stock?.[c.code]||{seuil:10,lots:[]},lots=s.lots.filter(l=>l.qte>0),q=lots.reduce((a,l)=>a+l.qte,0),
+  exp=lots.filter(l=>l.per&&l.per<t).reduce((a,l)=>a+l.qte,0),ok=q-exp,per=lots.filter(l=>l.per&&l.per>=t).map(l=>l.per).sort()[0]||'',pa=c.pa||lots.find(l=>l.pa)?.pa||0;
+  const st=!ok?['Rupture','r']:ok<=s.seuil?['Sous le seuil','o']:exp?['Lot périmé','r']:per&&per<=t90?['Péremption proche','o']:['Disponible','g'];return{c,s,q,ok,exp,per,pa,st,val:ok*c.prix,cost:ok*pa}})}
+function stkAlerts(){if(!S.B?.stock)return{n:0};const R=stkRows(),t90=dIso(Date.now()+90*dayMs),t=today();
+  const rup=R.filter(r=>r.c.actif&&!r.ok),low=R.filter(r=>r.c.actif&&r.ok&&r.ok<=r.s.seuil),exp=R.filter(r=>r.exp),soon=R.flatMap(r=>r.s.lots.filter(l=>l.qte>0&&l.per&&l.per>=t&&l.per<=t90).map(l=>({r,l})));
+  return{rup,low,exp,soon,n:rup.length+low.length+exp.length}}
+function vStock(){const R=stkRows(),A=stkAlerts(),qq=norm0(S.sq?.stk||''),f=S.stf||'';
+  const L=R.filter(r=>(!qq||norm0(r.c.code+' '+r.c.lib).includes(qq))&&(!f||r.st[0]===f));
+  const can=S.dept==='STK'||isAdmin();
+  return`<div class="kpis">${kpi('Valeur du stock',fmt(R.reduce((s,r)=>s+r.val,0)),'au prix de vente · '+fmt(R.reduce((s,r)=>s+r.cost,0))+' au coût d’achat',1)}${kpi('Références suivies',R.length)}${kpi('Ruptures',A.rup.length)}${kpi('Sous le seuil d’alerte',A.low.length)}</div>
+  <section class="card"><div class="hd"><h2>Inventaire</h2>${can?`<div class="bgrp"><button class="btn" data-a="stkX">${ico('download',16)} Exporter</button><button class="btn p" data-a="stkIn">+ Entrée en stock</button></div>`:''}</div>
+   <div class="row" style="align-items:end"><div style="flex:3 1 260px">${sqBox('stk',L.length,'Rechercher un produit : nom ou code')}</div><div style="flex:1 1 180px"><label for="stF">Statut</label><select id="stF" data-live="1"><option value="">Tous</option>${['Disponible','Sous le seuil','Péremption proche','Lot périmé','Rupture'].map(x=>`<option${x===f?' selected':''}>${x}</option>`).join('')}</select></div></div>
+   <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Produit</th><th class="m">Stock</th><th class="m">Seuil</th><th>Prochaine péremption</th><th class="m">Valeur</th><th>Statut</th>${can?'<th class="m">Actions</th>':''}</tr></thead><tbody>
+    ${L.map(r=>`<tr><td><b>${esc(r.c.lib)}</b><br><small class="muted">${esc(r.c.code)}${r.c.rx?' · sur ordonnance':''}${r.c.actif?'':' · inactif'}</small></td><td class="m"><b>${nf0.format(r.ok)}</b>${r.exp?`<br><small class="muted">+${r.exp} périmé(s)</small>`:''}</td><td class="m">${r.s.seuil}</td><td>${r.per?dD(r.per):'—'}</td><td class="m">${fmt(r.val)}</td><td><span class="tag ${r.st[1]}">${r.st[0]}</span></td>
+     ${can?`<td class="m"><div class="pact"><button class="btn s" data-a="stkIn" data-code="${esc(r.c.code)}">Entrée</button><button class="btn s" data-a="stkAdj" data-code="${esc(r.c.code)}">Ajuster</button></div></td>`:''}</tr>`).join('')||`<tr><td colspan="7" class="empty">Aucun produit.</td></tr>`}</tbody></table></div>
+   <p class="muted" style="font-size:13px;margin-top:10px">Les produits et prix de vente se gèrent dans Leadership › Tarifs. Les lots périmés ne sont jamais délivrés : retirez-les depuis l’onglet Alertes.</p></section>`}
+const MVT={entrée:'g',sortie:'b',retour:'o',ajustement:'k',périmé:'r'};
+function vMouv(){const M=(S.B.mouv||[]).slice().reverse(),f=S.mvf||'',qq=norm0(S.sq?.mv||''),L=M.filter(m=>(!f||m.type===f)&&(!qq||norm0((cat(m.code)?.lib||m.code)+' '+(m.ref||'')+' '+(m.fourn||'')+' '+(m.lot||'')).includes(qq))).slice(0,300);
+  const t30=dIso(Date.now()-30*dayMs),m30=M.filter(m=>m.at.slice(0,10)>=t30);
+  return`<div class="kpis">${kpi('Entrées (30 jours)',nf0.format(m30.filter(m=>m.type==='entrée').reduce((s,m)=>s+m.qte,0))+' unités','',1)}${kpi('Sorties (30 jours)',nf0.format(0-m30.filter(m=>m.type==='sortie').reduce((s,m)=>s+m.qte,0))+' unités')}${kpi('Achats (30 jours)',fmt(m30.filter(m=>m.type==='entrée').reduce((s,m)=>s+m.qte*(m.pa||0),0)))}${kpi('Retraits de périmés (30 j)',nf0.format(Math.abs(m30.filter(m=>m.type==='périmé').reduce((s,m)=>s+m.qte,0))))}</div>
+  <section class="card"><div class="hd"><h2>Entrées et mouvements de stock</h2>${S.dept==='STK'||isAdmin()?'<button class="btn p" data-a="stkIn">+ Entrée en stock</button>':''}</div>
+   <div class="row" style="align-items:end"><div style="flex:3 1 260px">${sqBox('mv',L.length,'Rechercher : produit, lot, fournisseur, n° d’ordonnance')}</div><div style="flex:1 1 180px"><label for="mvF">Type</label><select id="mvF" data-live="1"><option value="">Tous</option>${Object.keys(MVT).map(x=>`<option${x===f?' selected':''}>${x}</option>`).join('')}</select></div></div>
+   <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Produit</th><th class="m">Quantité</th><th>Lot · péremption</th><th>Référence</th><th>Par</th></tr></thead><tbody>
+    ${L.map(m=>`<tr><td>${dT(m.at)}</td><td><span class="tag ${MVT[m.type]||'k'}">${esc(m.type)}</span></td><td>${esc(cat(m.code)?.lib||m.code)}</td><td class="m"><b>${m.qte>0?'+':''}${nf0.format(m.qte)}</b></td><td>${esc(m.lot||'—')}${m.per?' · '+dD(m.per):''}</td><td>${esc([m.ref,m.fourn,m.motif].filter(Boolean).join(' · '))||'—'}${m.pa?` <small class="muted">· ${fmt(m.pa)}/u</small>`:''}</td><td>${esc(whoName(m.par))}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucun mouvement.</td></tr>'}</tbody></table></div></section>`}
+function vAlertes(){const A=stkAlerts(),can=S.dept==='STK'||isAdmin(),t=today();
+  const li=(r,x)=>`<div class="it" style="cursor:default"><span class="av" style="background:${r.st[1]==='r'?'#fde2e2':'#fef3c7'};color:${r.st[1]==='r'?'#c62828':'#b45309'}">!</span><span><b>${esc(r.c.lib)}</b><small>${x}</small></span>${can?`<button class="btn s" data-a="stkIn" data-code="${esc(r.c.code)}">Entrée</button>`:''}</div>`;
+  return`<div class="kpis">${kpi('Ruptures',A.rup.length,'',1)}${kpi('Sous le seuil',A.low.length)}${kpi('Lots périmés',A.exp.length)}${kpi('Péremption sous 90 jours',A.soon.length)}</div>
+  <div class="grid2"><section class="card"><h2>Ruptures de stock</h2><div class="list">${A.rup.map(r=>li(r,'Aucune unité disponible · seuil '+r.s.seuil)).join('')||'<p class="empty">Aucune rupture.</p>'}</div></section>
+   <section class="card"><h2>Sous le seuil d’alerte</h2><div class="list">${A.low.map(r=>li(r,`${r.ok} en stock · seuil ${r.s.seuil}`)).join('')||'<p class="empty">Rien à commander.</p>'}</div></section></div>
+  <div class="grid2"><section class="card"><h2>Lots périmés à retirer</h2><div class="list">${A.exp.flatMap(r=>r.s.lots.filter(l=>l.qte>0&&l.per&&l.per<t).map(l=>`<div class="it" style="cursor:default"><span class="av" style="background:#fde2e2;color:#c62828">×</span><span><b>${esc(r.c.lib)}</b><small>Lot ${esc(l.lot)} · périmé le ${dD(l.per)} · ${l.qte} unité(s)</small></span>${can?`<button class="btn s d" data-a="stkPer" data-code="${esc(r.c.code)}" data-lot="${esc(l.id)}">Retirer</button>`:''}</div>`)).join('')||'<p class="empty">Aucun lot périmé.</p>'}</div></section>
+   <section class="card"><h2>Péremption dans moins de 90 jours</h2><div class="list">${A.soon.sort((a,b)=>a.l.per.localeCompare(b.l.per)).map(({r,l})=>`<div class="it" style="cursor:default"><span class="av" style="background:#fef3c7;color:#b45309">⌛</span><span><b>${esc(r.c.lib)}</b><small>Lot ${esc(l.lot)} · ${l.qte} unité(s) · périme le ${dD(l.per)}</small></span></div>`).join('')||'<p class="empty">Aucune péremption proche.</p>'}</div></section></div>`}
+function stkInD(code){const P=S.B.cat.filter(tracked).sort((a,b)=>a.lib.localeCompare(b.lib));
+  openD(`<h2>Entrée en stock</h2><p class="muted" style="margin-top:0">Réception d’une livraison fournisseur ou d’un don. Le lot et sa date de péremption permettent de délivrer d’abord ce qui périme le premier.</p>
+   <form id="fSi"><label for="siP">Produit</label><select id="siP" required>${P.map(c=>`<option value="${esc(c.code)}"${c.code===code?' selected':''}>${esc(c.lib)} (${esc(c.code)})</option>`).join('')}</select>
+   <div class="row"><div><label for="siQ">Quantité reçue</label><input id="siQ" inputmode="numeric" required></div><div><label for="siL">N° de lot</label><input id="siL" placeholder="Ex. : A2305"></div><div><label for="siE">Date de péremption</label><input id="siE" type="date" min="${today()}"></div></div>
+   <div class="row"><div><label for="siA">Prix d’achat unitaire ($)</label><input id="siA" inputmode="decimal" value="${cat(code||P[0]?.code)?.pa??''}"></div><div style="flex:2 1 200px"><label for="siF">Fournisseur</label><input id="siF" list="siFl"><datalist id="siFl">${(S.B.fourn||[]).map(f=>`<option value="${esc(f)}">`).join('')}</datalist></div><div><label for="siR">Bon de livraison / facture</label><input id="siR"></div></div>
+   <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p">Enregistrer l’entrée</button></div></form>`);
+  $('#siP').onchange=()=>{const c=cat($('#siP').value);if(c?.pa!=null)$('#siA').value=c.pa};
+  $('#fSi').onsubmit=async e=>{e.preventDefault();const c=$('#siP').value,q=Math.round(num($('#siQ').value));if(!(q>0))return toast('Indiquez une quantité valide.');const pa=num($('#siA').value);
+    const o={lot:$('#siL').value.trim(),per:$('#siE').value,pa:pa>0?pa:null,fourn:$('#siF').value.trim(),ref:$('#siR').value.trim()};
+    if(!o.per&&!await ask('Sans date de péremption ?','Sans date, ce lot ne pourra pas être surveillé. Continuer ?'))return;
+    await mutate(B=>{stIn(B,c,q,o);const x=B.cat.find(z=>z.code===c);if(o.pa)x.pa=o.pa});closeD();toast(`${q} unité(s) ajoutée(s) au stock.`)}}
+function stkAdjD(code){const c=cat(code),s=S.B.stock?.[code]||{seuil:10,lots:[]},L=s.lots.filter(l=>l.qte>0);
+  openD(`<h2>Ajuster le stock</h2><p style="margin:0"><b>${esc(c.lib)}</b> <span class="muted">· ${esc(code)}</span></p><p class="muted">Saisissez les quantités comptées lors de l’inventaire physique. Chaque écart est tracé avec son motif.</p>
+   <form id="fSa">${L.map(l=>`<div class="row"><div style="flex:2 1 200px"><label>Lot ${esc(l.lot)}${l.per?' · périme le '+dD(l.per):''}</label><small class="muted">Théorique : ${l.qte}</small></div><div><label for="sa_${l.id}">Compté</label><input id="sa_${l.id}" data-l="${l.id}" class="saq" inputmode="numeric" value="${l.qte}"></div></div>`).join('')||'<p class="muted">Aucun lot en stock.</p>'}
+   <div class="row"><div><label for="saS">Seuil d’alerte</label><input id="saS" inputmode="numeric" value="${s.seuil}"></div><div style="flex:2 1 220px"><label for="saM">Motif de l’ajustement</label><input id="saM" placeholder="Inventaire, casse, vol, erreur de saisie…"></div></div>
+   <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p">Enregistrer</button></div></form>`);
+  $('#fSa').onsubmit=async e=>{e.preventDefault();const ch=[...document.querySelectorAll('.saq')].map(i=>({id:i.dataset.l,q:Math.max(0,Math.round(num(i.value)))})).filter(x=>x.q!==L.find(l=>l.id===x.id).qte),seuil=Math.max(0,Math.round(num($('#saS').value))),motif=$('#saM').value.trim();
+    if(ch.length&&!motif)return toast('Indiquez le motif de l’ajustement.');
+    await mutate(B=>{const st=(B.stock??={})[code]??={seuil,lots:[]};st.seuil=seuil;for(const x of ch){const l=st.lots.find(z=>z.id===x.id);const dq=x.q-l.qte;l.qte=x.q;stMv(B,{code,type:'ajustement',qte:dq,lot:l.lot,per:l.per,motif})}});closeD();toast(ch.length?'Stock ajusté.':'Seuil enregistré.')}}
+async function stkPer(code,lid){const l=S.B.stock?.[code]?.lots.find(z=>z.id===lid);if(!l)return;if(!await ask('Retirer ce lot périmé ?',`${cat(code)?.lib} · lot ${l.lot} · ${l.qte} unité(s). Elles sortent du stock (à détruire selon la procédure).`))return;
+  await mutate(B=>{const x=B.stock[code].lots.find(z=>z.id===lid);stMv(B,{code,type:'périmé',qte:-x.qte,lot:x.lot,per:x.per,motif:'Retrait de lot périmé'});x.qte=0});toast('Lot retiré du stock.')}
+async function stkExport(){try{const X=await loadXLSX(),R=stkRows(),ws=X.utils.aoa_to_sheet([['Code','Produit','Catégorie','Stock disponible','Périmés','Seuil','Prochaine péremption','Prix de vente ($)','Prix d’achat ($)','Valeur de vente ($)','Statut'],...R.map(r=>[r.c.code,r.c.lib,DEPTS[r.c.dept]?.s||r.c.dept,r.ok,r.exp,r.s.seuil,r.per,r.c.prix,r.pa||'',r2(r.val),r.st[0]])]),wb=X.utils.book_new();
+  X.utils.book_append_sheet(wb,ws,'Inventaire');await saveFile(`Inventaire_${today()}.xlsx`,X.write(wb,{type:'array',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');toast('Inventaire téléchargé.')}catch(e){toast(e?.code==='declined'?'Téléchargement annulé.':'Export impossible : vérifiez la connexion internet.')}}
+/* ---------- bon de délivrance (PDF, en-tête commun) ---------- */
+async function delivPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',format:'a4'}),PW=210,PH=297,M=14,W=PW-2*M,p=pat(d.pid),o=d.ord||{},sub=(isLibre(d)?'Vente sans ordonnance':'Ordonnance')+' · '+pname(p)+' · '+d.id;
+  let yy=pdfBand(doc,sub,1);const need=h=>{if(yy+h>PH-16){doc.addPage();yy=pdfBand(doc,sub,0)}};
+  const H=t=>{need(14);yy+=3;pdfF(doc,'bold',12,[11,122,117]);doc.text(pdfTx(t),M,yy);doc.setDrawColor(200,234,230);doc.setLineWidth(.6);doc.line(M,yy+1.8,PW-M,yy+1.8);doc.setLineWidth(.2);yy+=8};
+  const P=(lab,txt,c)=>{if(!txt)return;pdfF(doc,'bold',10);const lw=doc.getTextWidth(pdfTx(lab+' : '));const L=doc.splitTextToSize(pdfTx(txt),W-lw);need(L.length*4.9+1.5);doc.text(pdfTx(lab+' : '),M,yy);pdfF(doc,'normal',10,c||[15,42,51]);doc.text(L,M+lw,yy);yy+=L.length*4.9+1.5};
+  pdfF(doc,'bold',17);doc.text(isLibre(d)?'Bon de délivrance':'Ordonnance et bon de délivrance',M,yy+2);yy+=10;
+  H('Client');P('Nom',pname(p));if(!p.passage){P('Identifiant',p.id);P('Sexe · âge',[p.sexe==='F'?'Féminin':'Masculin',age(p.naissance)].filter(Boolean).join(' · '))}P('Allergies',p.allergies,[198,40,40]);
+  if(!isLibre(d)){H('Ordonnance');P('Prescripteur',[o.presc?.nom,o.presc?.qual,o.presc?.ordre&&'Ordre n° '+o.presc.ordre].filter(Boolean).join(' · '));P('Structure',o.presc?.etab);P('Date',dD(o.date));P('Renouvellement',o.renouv?o.renouv+' fois':'non renouvelable');
+    need(10);const cw=[8,72,40,26,18,18];const hx=[M];cw.forEach((w,i)=>hx.push(hx[i]+w));doc.setFillColor(11,47,58);doc.rect(M,yy-4,W,7,'F');pdfF(doc,'bold',8.5,[255,255,255]);['#','Médicament prescrit','Posologie','Durée','Prescrit','Délivré'].forEach((h,i)=>doc.text(h,hx[i]+1.5,yy+.6));yy+=6;
+    (o.lignes||[]).forEach((x,i)=>{const m=doc.splitTextToSize(pdfTx(x.med),cw[1]-3),po=doc.splitTextToSize(pdfTx(x.poso||'-'),cw[2]-3),h=Math.max(m.length,po.length)*4.2+2.4;need(h+2);pdfF(doc,'normal',9);
+      doc.text(String(i+1),hx[0]+1.5,yy+.6);doc.text(m,hx[1]+1.5,yy+.6);doc.text(po,hx[2]+1.5,yy+.6);doc.text(pdfTx(x.duree||'-'),hx[3]+1.5,yy+.6);doc.text(String(x.qte),hx[4]+1.5,yy+.6);doc.text(String(delivQ(d,x.id)),hx[5]+1.5,yy+.6);
+      doc.setDrawColor(220,231,234);doc.line(M,yy+h-3,PW-M,yy+h-3);yy+=h});yy+=3;
+    if(d.valid){H('Validation pharmaceutique');P('Avis',d.valid.avis);P('Contrôles',(d.valid.ctrl||[]).join(' · '));P('Interactions, contre-indications',d.valid.inter);P('Avis du pharmacien',d.valid.obs);P('Validé par',phName(d.valid.par)+', le '+dT(d.valid.at))}}
+  else if(o.obs){H('Demande du client');P('Demande',o.obs)}
+  H('Produits délivrés');for(const x of d.disp||[]){P(dT(x.at),whoName(x.par),[90,111,119]);for(const y of x.items){P(y.lib,`${y.qty} × ${fmt(y.pu)} = ${fmt(y.qty*y.pu)}${y.lots?.length?' · lot '+y.lots.join(', '):''}${y.subst?' · substitution : '+y.motif:''}`)}if(x.conseils)P('Conseils',x.conseils,[11,79,108])}
+  if(!(d.disp||[]).length)P('Délivrance','aucun produit délivré');
+  need(12);yy+=2;pdfF(doc,'bold',11);doc.text(pdfTx(`Total : ${fmt(total(d))} · payé : ${fmt(paid(d))} · reste : ${fmt(reste(d))}`),M,yy);yy+=8;
+  if(d.clotMed){P('Clôture pharmaceutique',`${d.clotMed.issue}, le ${dT(d.clotMed.at)}`);P('Conseils et suivi',d.clotMed.conclusion)}
+  need(30);yy+=8;pdfF(doc,'normal',9.5,[90,111,119]);doc.text('Signature et cachet du pharmacien',PW-M-70,yy);const ph=d.clotMed?.par||d.valid?.par;if(ph&&S.meta.members?.[ph]?.med){pdfF(doc,'bold',10);doc.text(pdfTx(phName(ph)),PW-M-70,yy+5,{maxWidth:70})}doc.setDrawColor(180,195,200);doc.line(PW-M-70,yy+20,PW-M,yy+20);
+  pdfFoot(doc);return doc.output('arraybuffer')}
+/* ---------- démonstration ---------- */
+const DNOM=['Kabila','Ilunga','Mbuyi','Kasongo','Tshibanda','Mukendi','Kalala','Ngoy','Mwamba','Lukusa','Kanku','Bokwala','Amani','Bahati','Kabeya','Nzuzi','Lutete','Makiese','Mputu','Kiese'],DPRE=['Sarah','Jean','Grâce','Patrick','Esther','Joseph','Ruth','Daniel','Aimée','Pierre','Rachel','Moïse','Divine','Josué','Merveille','Christian'];
+const DPRESC=[['Dr Bokwala Lisanga','Médecin','Cliniques Maternelles de Kinshasa'],['Dr Kalonji Mbuyi','Médecin','Hôpital Général de Référence de Kinshasa'],['Dr Tshiala Ngoy','Médecin spécialiste','Clinique Ngaliema'],['Dr Mwamba Ilunga','Médecin','Centre de santé Bondeko'],['Dr Kasongo Amani','Chirurgien-dentiste','Cabinet dentaire Sourire'],['Dr Lutete Kiese','Médecin','Hôpital du Cinquantenaire']];
+const DPOSO=['1 cp × 3/j','1 cp × 2/j','1 cp le soir','2 cp × 2/j','1 cuillère × 3/j','1 inj./j','1 bouffée si besoin'],DDUR=['3 jours','5 jours','7 jours','10 jours','1 mois'];
+function seedStockOff(B,big){const t=Date.now();for(const c of B.cat.filter(tracked)){const n=big?2:1+Math.floor(Math.random()*2);for(let i=0;i<n;i++){const q=big?40+Math.floor(Math.random()*120):Math.floor(Math.random()*60);if(!q)continue;
+  const per=dIso(t+(Math.random()<.08?-20:Math.random()<.12?40:200+Math.random()*600)*dayMs);stIn(B,c.code,q,{lot:'L'+Math.floor(1e3+Math.random()*9e3),per,pa:c.pa||null,fourn:B.fourn[Math.floor(Math.random()*B.fourn.length)],ref:'BL-'+Math.floor(1e4+Math.random()*9e4),at:new Date(t-(big?95:2)*dayMs).toISOString()})}}}
+function seedDemoOff(B){seedStockOff(B,false);const mk=o=>{const id=newPatientId(B);B.patients[id]={id,cree:now(),par:S.u,...o};return id};
+  const a=mk({nom:'KABILA',postnom:'MWAMBA',prenom:'Sarah',sexe:'F',naissance:'1990-04-12',tel:'+243 81 234 5678',allergies:'Pénicillines'}),b=mk({nom:'ILUNGA',postnom:'KASONGO',prenom:'Jean',sexe:'M',naissance:'1978-09-02',tel:'+243 99 765 4321'});mk({nom:'MBUYI',postnom:'TSHIBANDA',prenom:'Grâce',sexe:'F',naissance:'2016-01-20',tel:'+243 85 111 2233'});
+  const id=newOrdId(B);B.dossiers[id]={id,pid:a,ouvert:now(),par:S.u,statut:'ouvert',kind:'ord',orient:[{dept:'DIS',at:now(),par:S.u,motif:'Ordonnance du Dr Bokwala Lisanga',prio:null}],depts:['DIS'],clin:{},demandes:[],lignes:[],pay:[],disp:[],
+    ord:{type:'ord',presc:{nom:'Dr Bokwala Lisanga',qual:'Médecin',etab:'Cliniques Maternelles de Kinshasa',ordre:'CNOM 12345',tel:''},date:today(),renouv:0,obs:'Paludisme simple',at:now(),par:S.u,lignes:[{id:uid(),med:'Artéméther-luméfantrine 20/120 mg',poso:'4 cp × 2/j',duree:'3 jours',qte:1},{id:uid(),med:'Paracétamol 500 mg',poso:'1 cp × 3/j',duree:'3 jours',qte:2},{id:uid(),med:'Amoxicilline 500 mg',poso:'1 gél × 3/j',duree:'7 jours',qte:2}]}};
+  const id2=newOrdId(B);B.dossiers[id2]={id:id2,pid:b,ouvert:now(),par:S.u,statut:'ouvert',kind:'ord',orient:[{dept:'DIS',at:now(),par:S.u,motif:'Vente sans ordonnance',prio:null}],depts:['DIS'],clin:{},demandes:[],lignes:[],pay:[],disp:[],ord:{type:'libre',obs:'Maux de tête et fièvre légère depuis hier.',lignes:[],at:now(),par:S.u}}}
+async function anDemoOff(){if(!await ask('Simuler 3 mois d’activité','Des clients, ordonnances, ventes et mouvements de stock fictifs (marqués « démo ») seront ajoutés à cette officine pour remplir le tableau de bord. À n’utiliser que pour une officine d’essai. Continuer ?'))return;
+  const pick=a=>a[Math.floor(Math.random()*a.length)],COM=['Accueil chaleureux, merci.','Conseils très clairs du pharmacien.','Attente un peu longue.','Prix corrects.','Produit manquant, j’ai dû revenir.','Personnel attentif.'];
+  await mutate(B=>{const sv=S.B;S.B=B;const T0=Date.parse(today()+'T12:00'),P=B.cat.filter(c=>c.actif&&tracked(c)),PL=P.filter(c=>!c.rx),PR=P.filter(c=>c.dept==='DIS');seedStockOff(B,true);
+    for(let i=0;i<170;i++){const dAgo=Math.floor(Math.random()*90),t0=T0-dAgo*dayMs+(Math.random()*10-4)*36e5,at=k=>new Date(t0+k*36e5).toISOString(),libre=Math.random()<.38;
+      const sexe=Math.random()<.55?'F':'M',ay=Math.random()<.2?Math.floor(Math.random()*12):18+Math.floor(Math.random()*60);
+      const pid=newPatientId(B);B.patients[pid]={id:pid,cree:at(0),par:S.u,nom:pick(DNOM),postnom:pick(DNOM),prenom:pick(DPRE)+' (démo)',sexe,naissance:dIso(T0-(ay*365.25+Math.random()*300)*dayMs),tel:'+243 8'+Math.floor(1e7+Math.random()*9e7),demo:true};
+      const id=newOrdId(B),pr=pick(DPRESC),meds=libre?[]:[...new Set([...Array(1+Math.floor(Math.random()*3))].map(()=>pick(PR)))];
+      const d=B.dossiers[id]={id,pid,ouvert:at(0),par:S.u,statut:'ouvert',kind:'ord',orient:[{dept:'DIS',at:at(0),par:S.u,motif:libre?'Vente sans ordonnance':'Ordonnance du '+pr[0],prio:null}],depts:['DIS'],clin:{},demandes:[],lignes:[],pay:[],disp:[],demo:true,
+        ord:libre?{type:'libre',obs:pick(['Maux de tête','Toux','Fièvre légère','Diarrhée','Douleurs','Produits d’hygiène']),lignes:[],at:at(0),par:S.u}:{type:'ord',presc:{nom:pr[0],qual:pr[1],etab:pr[2],ordre:'',tel:''},date:dIso(t0),renouv:0,obs:'',at:at(0),par:S.u,lignes:meds.map(c=>({id:uid(),med:c.lib.replace(/\s*\(.*\)$/,''),poso:pick(DPOSO),duree:pick(DDUR),qte:1+Math.floor(Math.random()*2)}))}};
+      if(!libre){const r=Math.random();d.valid={at:at(.2),par:S.u,avis:r<.88?'Conforme':r<.96?'Conforme avec réserves':'Non conforme : délivrance refusée',ctrl:CTRL.slice(),inter:'',obs:r<.88?'':'Posologie à confirmer avec le prescripteur.'}}
+      const items=[];if(!refused(d)){if(libre){for(const c of [...new Set([...Array(1+Math.floor(Math.random()*3))].map(()=>pick(PL)))])items.push({c,q:1+Math.floor(Math.random()*3)})}
+        else for(const o of d.ord.lignes){if(Math.random()<.08)continue;const sub=Math.random()<.1,c=sub?pick(PR):meds.find(m=>m.lib.startsWith(o.med))||pick(PR);items.push({c,q:o.qte,o,sub})}}
+      if(items.length){const did=uid(),it=[];for(const x of items){let lots=[];try{lots=stOut(B,x.c.code,x.q,id,at(.4))}catch(e){continue}addLine(d,'DIS',x.c.code,x.q);const l=d.lignes.at(-1);l.at=at(.4);l.lots=lots;l.ref=id;l.disp=did;if(x.o)l.olid=x.o.id;
+          it.push({lid:x.o?.id||null,med:x.o?.med||'',code:x.c.code,lib:x.c.lib,qty:x.q,pu:x.c.prix,subst:!!x.sub,motif:x.sub?'Générique équivalent disponible':'',lots:lots.map(u=>u.lot)})}if(it.length)d.disp.push({id:did,at:at(.4),par:S.u,items:it,conseils:''})}
+      const tot=d.lignes.reduce((s,l)=>s+l.total,0),r=Math.random(),pd=r<.9?tot:r<.96?r2(tot*.5):0;
+      if(pd>0){B.seq.rec++;d.pay.push({id:uid(),num:'REC-'+pad(B.seq.rec,6),montant:r2(pd),mode:Math.random()<.65?'Espèces':'Mobile Money',ref:'',at:at(.5),par:S.u})}
+      if(dAgo>0||Math.random()<.7){const full=libre?d.disp.length>0:d.ord.lignes.every(o=>delivQ(d,o.id)>=o.qte);d.clotMed={at:at(.45),par:S.u,dept:'DIS',issue:refused(d)?ISS_OFF[3]:!d.disp.length?ISS_OFF[2]:full?ISS_OFF[0]:ISS_OFF[1],conclusion:''};
+        d.statut='clos';d.clotAdm={at:at(.6),par:S.u,impaye:Math.max(0,r2(tot-pd))};
+        if(Math.random()<.5){const n=Math.random()<.6?5:Math.random()<.6?4:Math.random()<.6?3:2;d.satis={note:n,reco:n>=4?'Oui':n===3?'Peut-être':'Non',com:Math.random()<.4?pick(COM):'',at:at(.6),par:S.u}}}}
+    S.B=sv});toast('3 mois d’activité simulés.')}
+/* ---------- tableau de bord de l'officine ---------- */
+const AN_S_OFF=[['syn','Synthèse'],['fin','Finances'],['fre','Activité'],['prod','Produits et stock'],['presc','Prescriptions'],['rh','Personnel'],['sat','Satisfaction']];
+const AN_FILT_OFF={syn:['otype','sexe','age'],fin:['otype','type','mode'],fre:['otype','sexe','age'],prod:['pcat','otype'],presc:['q2','pq'],rh:['dept','role','cat'],sat:['otype','note','reco','sexe']};
+const anTabs=()=>isOff()?AN_S_OFF:AN_S;
+const anFilt=s=>(isOff()?AN_FILT_OFF:AN_FILT)[s]||[];
+const OTC=[['ord','Avec ordonnance','#0b7a75'],['libre','Sans ordonnance','#d97706']];
+function anOff(s,X,R,card,hm){const f=anFin(X),inD=X.inD,P=[...new Set(inD.map(d=>d.pid))].map(id=>S.B.patients[id]).filter(Boolean);
+  const it=inD.map(d=>({at:d.ouvert,g:d.ord?.type||'ord',v:1})),n=inD.length,nO=inD.filter(d=>!isLibre(d)).length;
+  const presc=inD.filter(d=>!isLibre(d)),pres=presc.flatMap(d=>d.ord.lignes.map(o=>({d,o}))),pq=pres.reduce((s,x)=>s+(+x.o.qte||0),0),dq=pres.reduce((s,x)=>s+Math.min(+x.o.qte||0,delivQ(x.d,x.o.id)),0);
+  const items=inD.flatMap(d=>(d.disp||[]).flatMap(x=>x.items)),sub=items.filter(x=>x.subst).length;
+  const prodRev=X.revR.filter(x=>tracked(cat(x.code))),byProd=groupSum(prodRev,x=>x.code,x=>x.v),byQ=groupSum(prodRev,x=>x.code,x=>x.qty),top=Object.entries(byProd).sort((a,b)=>b[1]-a[1]);
+  const sat=anSat(X),rec=f.fact?(f.enc-f.rmb)/f.fact:0,iss=groupSum(inD.filter(d=>d.clotMed),d=>d.clotMed.issue,()=>1);
+  if(s==='syn')return`<div class="kpis">${kpiA('Ordonnances et ventes',nf0.format(n),`${nf0.format(nO)} avec ordonnance · ${nf0.format(n-nO)} sans`,null,1)}${kpiA('Facturé',fmt(f.fact),fc(f.fact),'#0b4f6c')}${kpiA('Encaissé net',fmt(f.enc-f.rmb),fc(f.enc-f.rmb),'#0b7a75')}${kpiA('Panier moyen',fmt(f.fact/Math.max(1,n)),'par passage','#d97706')}</div>
+     <div class="grid2 g21">${card('Ordonnances, ventes et cumul',combo(R,it,OTC,{title:'Passages'}),'Avec ou sans ordonnance')}
+      <section class="card"><h2>Indicateurs clés</h2><div class="gauges">${gauge(rec,pct(f.enc-f.rmb,f.fact),'encaissé net ÷ facturé',{title:'Recouvrement'})}${gauge(pq?dq/pq:0,pct(dq,pq),`${nf0.format(dq)} boîtes sur ${nf0.format(pq)} prescrites`,{title:'Taux de service',good:.95,mid:.8,color:'#0b4f6c'})}${gauge(sat.moy/5,sat.n?nf2.format(sat.moy)+'/5':'—',sat.n?`${sat.n} avis`:'aucun avis',{title:'Satisfaction'})}</div></section></div>
+     <div class="grid2">${card('Issue des dispensations',donut(Object.entries(iss).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>[l,v,ISSC_OFF[l]||PAL[i]]),nf0.format(Object.values(iss).reduce((a,b)=>a+b,0)),'clôturées',{empty:'Aucune dispensation clôturée sur la période.'}))}
+      ${card('Produits les plus vendus',hbars(Object.entries(byQ).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,q])=>[cat(c)?.lib||c,q,'#0b7a75',fmt(byProd[c])]),{empty:'Aucune vente sur la période.'}),'En unités, avec le chiffre d’affaires')}</div>`;
+  if(s==='fre'){const pyr=AGES.map(([l,a,b])=>[l,P.filter(p=>p.sexe!=='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length,P.filter(p=>p.sexe==='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length]);
+    const J=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],HH=['7 h','9 h','11 h','13 h','15 h','17 h','19 h','21 h'],M=J.map(()=>HH.map(()=>0));for(const d of inD){const t=new Date(d.ouvert),j=(t.getDay()+6)%7,h=Math.min(7,Math.max(0,Math.floor((t.getHours()-7)/2)));M[j][h]++}
+    const newP=P.filter(p=>!p.passage&&inR((p.cree||'').slice(0,10),R)).length;
+    return`<div class="kpis">${kpiA('Passages',nf0.format(n),`${nf0.format(n/R.days*(R.days>=7?7:1))} par ${R.days>=7?'semaine':'jour'} en moyenne`,null,1)}${kpiA('Clients servis',nf0.format(P.filter(p=>!p.passage).length),`dont ${nf0.format(newP)} nouveaux`,'#0b4f6c')}${kpiA('Part avec ordonnance',pct(nO,n),`${nf0.format(nO)} ordonnances`,'#0b7a75')}${kpiA('En cours',nf0.format(openDos().length),'à ce jour','#d97706')}</div>
+     ${card('Passages et cumul',combo(R,it,OTC,{title:'Passages'}),'Avec ou sans ordonnance')}
+     <div class="grid2" style="margin-top:14px">${card('Affluence par jour et par heure',heat(J,HH,M,{total:1}),'Nombre de passages selon l’heure d’arrivée')}${card('Pyramide des âges des clients',pyramid(pyr))}</div>`}
+  if(s==='prod'){const SR=stkRows(),A=stkAlerts(),t=today(),mo=[...Array(6)].map((_,i)=>{const dd=new Date();dd.setDate(1);dd.setMonth(dd.getMonth()+i);return isoD(dd).slice(0,7)});
+    const perV=mo.map(m=>[new Date(m+'-15').toLocaleDateString('fr-FR',{month:'short'}),Math.round(SR.reduce((s,r)=>s+r.s.lots.filter(l=>l.qte>0&&(l.per||'').slice(0,7)===m).reduce((a,l)=>a+l.qte*r.c.prix,0),0)),'#d97706']);
+    const byCat=groupSum(X.revR,x=>cat(x.code)?.dept==='DIS'?'Médicaments':tracked(cat(x.code))?'Parapharmacie et dispositifs':'Services et livraison',x=>x.v);
+    const subs=groupSum(items.filter(x=>x.subst),x=>x.med||x.lib,()=>1);
+    return`<div class="kpis">${kpiA('Valeur du stock',fmt(SR.reduce((s,r)=>s+r.val,0)),'au prix de vente',null,1)}${kpiA('Ruptures',nf0.format(A.rup.length),'références à 0','#c62828')}${kpiA('Sous le seuil',nf0.format(A.low.length),'à commander','#d97706')}${kpiA('Péremption sous 90 jours',nf0.format(A.soon.length),'lots à écouler','#7c3aed')}</div>
+     <section class="card"><h2>Les 10 produits qui rapportent le plus</h2>${barTable(['Montant','Quantité'],top.slice(0,10).map(([c,v])=>[esc(cat(c)?.lib||c),v,byQ[c]||0]),{first:'Produit',money:[1,0]})}</section>
+     <div class="grid2" style="margin-top:14px">${card('Chiffre d’affaires par catégorie',donut(Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>[l,v,PAL[i]]),fmt(f.fact).replace(/,\d\d\s/,' '),'facturé',{money:1}))}${card('Valeur des lots qui périment dans les 6 mois',vcols(perV,{title:'Péremptions à venir'}),'Au prix de vente, pour anticiper les promotions ou retours fournisseurs')}</div>
+     <div class="grid2">${card('Produits les plus substitués',hbars(Object.entries(subs).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([l,v])=>[l,v,'#7c3aed']),{empty:'Aucune substitution sur la période.'}))}${card('Stock sous le seuil',hbars(A.low.concat(A.rup).slice(0,8).map(r=>[r.c.lib,r.ok,r.ok?'#d97706':'#c62828','seuil '+r.s.seuil]),{empty:'Aucun produit sous le seuil.'}))}</div>`}
+  if(s==='presc'){const F=anF(),q=norm0(F.q2||''),PQ=presc.filter(d=>(!q||norm0(d.ord.presc?.nom+' '+d.ord.presc?.etab).includes(q))&&(!F.pq||d.ord.presc?.qual===F.pq));
+    const byP=groupSum(PQ,d=>d.ord.presc?.nom||'Inconnu',()=>1),byE=groupSum(PQ,d=>d.ord.presc?.etab||'Non précisée',()=>1),av=groupSum(PQ.filter(d=>d.valid),d=>d.valid.avis,()=>1);
+    const meds=groupSum(PQ.flatMap(d=>d.ord.lignes),o=>o.med.replace(/\s+\d.*$/,''),()=>1),nc=PQ.filter(d=>d.valid&&d.valid.avis!=='Conforme').length,its=PQ.flatMap(d=>(d.disp||[]).flatMap(x=>x.items)),sb=its.filter(x=>x.subst).length;
+    return`<div class="kpis">${kpiA('Ordonnances reçues',nf0.format(PQ.length),`${nf0.format(Object.keys(byP).length)} prescripteurs`,null,1)}${kpiA('Structures d’origine',nf0.format(Object.keys(byE).length),'hôpitaux, cliniques, cabinets','#0b4f6c')}${kpiA('Avis avec réserve ou refus',nf0.format(nc),pct(nc,PQ.filter(d=>d.valid).length)+' des ordonnances validées','#c62828')}${kpiA('Taux de substitution',pct(sb,its.length),`${nf0.format(sb)} produit(s) substitué(s)`,'#7c3aed')}</div>
+     <div class="grid2">${card('Prescripteurs les plus fréquents',hbars(Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([l,v])=>[l,v,'#0b7a75']),{empty:'Aucune ordonnance sur la période.'}))}${card('Structures d’origine des ordonnances',donut(Object.entries(byE).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([l,v],i)=>[l,v,PAL[i]]),nf0.format(PQ.length),'ordonnances'))}</div>
+     <div class="grid2">${card('Médicaments les plus prescrits',hbars(Object.entries(meds).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([l,v])=>[l,v,'#0b4f6c']),{empty:'Aucun médicament prescrit.'}))}${card('Avis pharmaceutiques',waffle(AVIS.map(([a],i)=>[a,av[a]||0,['#0b7a75','#d97706','#c62828'][i]]),{title:'Avis pharmaceutiques'}))}</div>`}
+  return''}
+
+Object.assign(ICO,{file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/>',bag:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><path d="M12 11v5"/><path d="M9.5 13.5h5"/>',download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'});
+const OFF_ACT={ordNew:b=>ordForm(b.dataset.pid,b.dataset.t),ordEdit:()=>{const d=D();ordForm(d.pid,d.ord?.type,d.id)},offPassage:()=>offPassage(),
+  stkIn:b=>stkInD(b.dataset.code),stkAdj:b=>stkAdjD(b.dataset.code),stkPer:b=>stkPer(b.dataset.code,b.dataset.lot),stkX:()=>stkExport(),
+  clotmed:()=>clotPhaD(),
+  dlrap:b=>{const d=S.B.dossiers[b.dataset.did||S.view.did];if(!d)return;pdfChoice(isLibre(d)?'Bon de délivrance':'Ordonnance et bon de délivrance',`${esc(pname(pat(d.pid)))} · ${esc(d.id)}.`,`Delivrance_${d.id}.pdf`,()=>delivPdf(d),'Document téléchargé.')}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeD();
+  if(a==='pfEtab'){e.preventDefault();return pfEtabSwap(b.dataset.e)}
+  if(isOff()&&OFF_ACT[a])return OFF_ACT[a](b);
   if(a==='logout'){if(!await ask('Se déconnecter ?','Vous devrez saisir à nouveau votre mot de passe pour accéder à l’établissement. Toutes les données enregistrées restent sur cet appareil.'))return;sessEnd();return location.reload()}
   if(a==='edOn'||a==='edCancel'||a==='edSave')return edAct(a,b.dataset.k);
   if(a==='fiApp'||a==='fiRef')return fiDecide(b.dataset.i,a==='fiApp');
@@ -2011,7 +2432,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a.startsWith('hub')||a==='vitSave')return hubAct(a,b);
   if(a==='vitESave')return vitESave();
   if(a==='anS'){S.an.s=b.dataset.k;render();return}
-  if(a==='anDemo')return anDemo();
+  if(a==='anDemo')return isOff()?anDemoOff():anDemo();
   if(a==='anRep')return anReport();
   if(a==='anReset'){S.an.f[S.an.s]={};render();return}
   if(a==='satis')return satisDlg(b.dataset.did);
@@ -2034,7 +2455,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='recu'){const d=D(),y=d.pay.find(z=>z.id===b.dataset.id);if(y)docChoice(d,y);return}
   if(a==='act'){const code=b.dataset.code,n=Math.round(num($('#q-'+code)?.value));if(!(n>0))return toast('Indiquez un nombre valide.');const c=cat(code);
     delete S.drafts[dk('q-'+code)];mutate(B=>addLine(B.dossiers[S.view.did],c.dept==='INF'?S.dept:c.dept,code,n)).then(()=>toast(`${c.lib}${n>1?' × '+n:''} ajouté à la facture.`));return}
-  if(a==='delline'){if((payState(D())[b.dataset.id]||'due')!=='due')return toast('Cette ligne a déjà été encaissée : elle ne peut plus être modifiée.');if(!await ask('Retirer cette ligne de la facture ?','Elle disparaîtra de la facture du patient.'))return;mutate(B=>{const x=B.dossiers[S.view.did];x.lignes=x.lignes.filter(l=>l.id!==b.dataset.id);for(const y of x.demandes)if(y.ligne===b.dataset.id&&y.statut==='facturé'){y.statut='demandé';delete y.ligne}});return}
+  if(a==='delline'){if((payState(D())[b.dataset.id]||'due')!=='due')return toast('Cette ligne a déjà été encaissée : elle ne peut plus être modifiée.');if(!await ask('Retirer cette ligne de la facture ?','Elle disparaîtra de la facture du patient.'))return;mutate(B=>{const x=B.dossiers[S.view.did];const rl=x.lignes.find(l=>l.id===b.dataset.id);if(rl?.lots?.length)stBack(B,rl,'Ligne retirée de la facture '+x.id);x.lignes=x.lignes.filter(l=>l.id!==b.dataset.id);for(const y of x.demandes)if(y.ligne===b.dataset.id&&y.statut==='facturé'){y.statut='demandé';delete y.ligne}});return}
   if(a==='delinv'){mutMeta(m=>{delete m.invites[b.dataset.u]});return}
   if(a==='delacct')return delAcctDlg();
   if(a==='pfSave')return pfSave();
@@ -2070,11 +2491,12 @@ function dtabTop(){const pc=$('#vApp .pcard'),h=$('#vApp header.top');if(!pc||!h
 let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;syncBars()})},{passive:true});
 addEventListener('resize',()=>syncBars());
 document.addEventListener('transitionend',e=>{if(e.target.matches?.('#vApp header.top'))syncBars()});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.anf){anF()[t.dataset.anf]=t.value;if(t.tagName==='INPUT'){clearTimeout(t._t);t._t=setTimeout(()=>{const pos=t.selectionStart;render();const n=$('#anf_q');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},250)}else render();return}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.anf){anF()[t.dataset.anf]=t.value;if(t.tagName==='INPUT'){clearTimeout(t._t);t._t=setTimeout(()=>{const pos=t.selectionStart;render();const n=$('#'+t.id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},250)}else render();return}
   if(t.dataset.sq){(S.sq??={})[t.dataset.sq]=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{const id=t.id,pos=t.selectionStart;rr();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},220);return}
   keepDraft(t);if(t.dataset.pf){pfOnInput(t);return}
   if(t.id==='anP'){S.an.p=t.value;render();return}
-  if(t.id==='qP'){S.q=t.value;const qq=S.q.trim().toLowerCase(),ps=Object.values(S.B.patients);$('#pList').innerHTML=patList(qq?ps.filter(p=>(p.id+' '+pname(p)+' '+(p.tel||'')).toLowerCase().includes(qq)).slice(0,30):ps.slice(-8).reverse())}
+  if(t.id==='stF'){S.stf=t.value;render();return}if(t.id==='mvF'){S.mvf=t.value;render();return}
+  if(t.id==='qP'){S.q=t.value;const qq=S.q.trim().toLowerCase(),ps=Object.values(S.B.patients).filter(p=>!p.passage);$('#pList').innerHTML=patList(qq?ps.filter(p=>(p.id+' '+pname(p)+' '+(p.tel||'')).toLowerCase().includes(qq)).slice(0,30):ps.slice(-8).reverse())}
   if(t.id==='tQ'){S.tq=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{const pos=t.selectionStart;render();const n=$('#tQ');n.focus();n.setSelectionRange(pos,pos)},250)}});
 document.addEventListener('change',e=>{const t=e.target;keepDraft(t);if(t.dataset.pf||t.dataset.pfr){pfOnChange(t);return}
   if(t.id==='tDep'){S.tdep=t.value;render();return}
@@ -2083,6 +2505,7 @@ document.addEventListener('change',e=>{const t=e.target;keepDraft(t);if(t.datase
     (S.tarBuf??={})[code]={...(S.tarBuf[code]||{}),[f]:v};return}
   if(t.dataset.mu){if(!isEd('staff'))return;const x=S.staffBuf[t.dataset.mu];if(t.dataset.dep){const s=new Set(x.depts);t.checked?s.add(t.dataset.dep):s.delete(t.dataset.dep);x.depts=DK.filter(k=>s.has(k))}else x[t.dataset.role]=t.checked;return}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.closest('#vApp'))return;e.preventDefault();const id=f.id,d=D(),clr=()=>f.querySelectorAll('[id]').forEach(el=>delete S.drafts[dk(el.id)]);
+  if(isOff()&&(id==='fDisp'||id==='fVal')){clr();draftsSave();return id==='fDisp'?dispSubmit(f):valSubmit()}
   if(id==='fClin'){const k=f.dataset.dep,o=k==='MOR'?{deces:$('#cDc').value,provenance:$('#cPv').value.trim(),cause:$('#cCa').value.trim()}:{plaintes:$('#cPl').value.trim(),signes:$('#cSi').value.trim(),diagnostic:$('#cDi').value.trim(),conduite:$('#cCo').value.trim()};
     clr();f.querySelector('button').blur();mutate(B=>{const x=B.dossiers[d.id];x.clin[k]={...(x.clin[k]||{}),...o,at:now(),par:S.u}}).then(()=>toast('Dossier clinique enregistré.'));return}
   if(id==='fAdm'){f.querySelector('[data-a=edSave]')?.click();return}

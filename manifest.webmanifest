@@ -1,0 +1,30 @@
+{
+ "name": "SB4LMedical",
+ "short_name": "SB4LMedical",
+ "description": "Gestion hospitalière : dossier médical informatisé partagé, facturation et guichet unique.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f2f6f7",
+ "theme_color": "#0b2f3a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -210,6 +210,7 @@ tr.tot td{font-weight:700;border-top:2px solid var(--deep);border-bottom:0}
 @media (max-width:700px){.hb{grid-template-columns:minmax(80px,40%) 1fr auto;font-size:13.5px}}
 .edb{display:inline-flex;align-items:center;gap:6px}
 .sqb{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;margin:0 0 10px;color:var(--mute)}.sqb input{border:0!important;box-shadow:none!important;padding:10px 0;flex:1;min-width:0;background:transparent}.sqb span{font-size:12.5px;white-space:nowrap}
+.row .sqb,.fbar .sqb{margin:0;min-height:44px}.fbar{margin-bottom:6px}.fbar .sqb input{min-height:0;padding:8px 0}
 .infh{margin:18px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--pri)}.infn{margin:0 0 8px;font-size:12.5px}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 12px}.vgrid>div{display:flex;flex-direction:column;justify-content:flex-end}
 .ttt{width:100%;border-collapse:collapse}.ttt th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:500;padding:4px}.ttt td{padding:3px 4px}.ttt input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--pri)}
@@ -3480,18 +3481,18 @@ function vStock(){const R=stkRows(),A=stkAlerts(),qq=norm0(S.sq?.stk||''),f=S.st
   const LA=R.filter(r=>(!qq||norm0(r.c.code+' '+r.c.lib+' '+(r.c.lab||'')).includes(qq))&&(!f||r.st[0]===f)),L=LA.slice(0,200);
   const can=S.dept==='STK'||isAdmin();
   return`<div class="kpis">${kpi('Valeur du stock',fmt(R.reduce((s,r)=>s+r.val,0)),'au prix de vente · '+fmt(R.reduce((s,r)=>s+r.cost,0))+' au coût d’achat',1)}${kpi('Références suivies',R.length)}${kpi('Ruptures',A.rup.length)}${kpi('Sous le seuil d’alerte',A.low.length)}</div>
-  <section class="card"><div class="hd"><h2>Inventaire</h2>${can?`<div class="bgrp"><button class="btn" data-a="stkX">${ico('download',16)} Exporter</button><button class="btn p" data-a="stkIn">+ Entrée en stock</button></div>`:''}</div>
-   <div class="row" style="align-items:end"><div style="flex:3 1 260px">${sqBox('stk',L.length,'Rechercher un produit : nom ou code')}</div><div style="flex:1 1 180px"><label for="stF">Statut</label><select id="stF" data-live="1"><option value="">Tous</option>${['Disponible','Sous le seuil','Péremption proche','Lot périmé','Rupture'].map(x=>`<option${x===f?' selected':''}>${x}</option>`).join('')}</select></div></div>
+  <section class="card"><div class="hd"><h2>Inventaire</h2>${can?`<div class="bgrp"><button class="btn" data-a="stkX">${ico('download',16)} Exporter</button><button class="btn" data-a="stkI"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Charger</button><input type="file" id="stkF" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden><button class="btn p" data-a="stkIn">+ Entrée en stock</button></div>`:''}</div>
+   <div class="row fbar"><div style="flex:3 1 260px"><label for="sq_stk">Rechercher</label>${sqBox('stk',L.length,'Nom ou code du produit')}</div><div style="flex:1 1 180px"><label for="stF">Statut</label><select id="stF" data-live="1"><option value="">Tous</option>${['Disponible','Sous le seuil','Péremption proche','Lot périmé','Rupture'].map(x=>`<option${x===f?' selected':''}>${x}</option>`).join('')}</select></div></div>
    <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Produit</th><th class="m">Stock</th><th class="m">Seuil</th><th>Prochaine péremption</th><th class="m">Valeur</th><th>Statut</th>${can?'<th class="m">Actions</th>':''}</tr></thead><tbody>
     ${L.map(r=>`<tr><td><b>${esc(r.c.lib)}</b><br><small class="muted">${esc(r.c.code)}${r.c.rx?' · sur ordonnance':''}${r.c.actif?'':' · inactif'}</small></td><td class="m"><b>${nf0.format(r.ok)}</b>${r.exp?`<br><small class="muted">+${r.exp} périmé(s)</small>`:''}</td><td class="m">${r.s.seuil}</td><td>${r.per?dD(r.per):'—'}</td><td class="m">${fmt(r.val)}</td><td><span class="tag ${r.st[1]}">${r.st[0]}</span></td>
      ${can?`<td class="m"><div class="pact"><button class="btn s" data-a="stkIn" data-code="${esc(r.c.code)}">Entrée</button><button class="btn s" data-a="stkAdj" data-code="${esc(r.c.code)}">Ajuster</button></div></td>`:''}</tr>`).join('')||`<tr><td colspan="7" class="empty">Aucun produit.</td></tr>`}</tbody></table></div>
-   ${LA.length>L.length?`<p class="note" style="margin-top:10px">${L.length} produits affichés sur ${LA.length} : précisez la recherche ou le statut pour voir les autres.</p>`:''}<p class="muted" style="font-size:13px;margin-top:10px">Les produits et prix de vente se gèrent dans Leadership › Tarifs. Les lots périmés ne sont jamais délivrés : retirez-les depuis l’onglet Alertes.</p></section>`}
+   ${LA.length>L.length?`<p class="note" style="margin-top:10px">${L.length} produits affichés sur ${LA.length} : précisez la recherche ou le statut pour voir les autres.</p>`:''}<p class="muted" style="font-size:13px;margin-top:10px">Les produits et prix de vente se gèrent dans Leadership › Tarifs. Les lots périmés ne sont jamais délivrés : retirez-les depuis l’onglet Alertes. « Charger » accepte un fichier Excel ou CSV (par exemple l’export ci-dessus, modifié) : inventaire physique compté ou réception de marchandises.</p></section>`}
 const MVT={entrée:'g',sortie:'b',retour:'o',ajustement:'k',périmé:'r'};
 function vMouv(){const M=(S.B.mouv||[]).slice().reverse(),f=S.mvf||'',qq=norm0(S.sq?.mv||''),L=M.filter(m=>(!f||m.type===f)&&(!qq||norm0((cat(m.code)?.lib||m.code)+' '+(m.ref||'')+' '+(m.fourn||'')+' '+(m.lot||'')).includes(qq))).slice(0,300);
   const t30=dIso(Date.now()-30*dayMs),m30=M.filter(m=>m.at.slice(0,10)>=t30);
   return`<div class="kpis">${kpi('Entrées (30 jours)',nf0.format(m30.filter(m=>m.type==='entrée').reduce((s,m)=>s+m.qte,0))+' unités','',1)}${kpi('Sorties (30 jours)',nf0.format(0-m30.filter(m=>m.type==='sortie').reduce((s,m)=>s+m.qte,0))+' unités')}${kpi('Achats (30 jours)',fmt(m30.filter(m=>m.type==='entrée').reduce((s,m)=>s+m.qte*(m.pa||0),0)))}${kpi('Retraits de périmés (30 j)',nf0.format(Math.abs(m30.filter(m=>m.type==='périmé').reduce((s,m)=>s+m.qte,0))))}</div>
   <section class="card"><div class="hd"><h2>Entrées et mouvements de stock</h2>${S.dept==='STK'||isAdmin()?'<button class="btn p" data-a="stkIn">+ Entrée en stock</button>':''}</div>
-   <div class="row" style="align-items:end"><div style="flex:3 1 260px">${sqBox('mv',L.length,'Rechercher : produit, lot, fournisseur, n° d’ordonnance')}</div><div style="flex:1 1 180px"><label for="mvF">Type</label><select id="mvF" data-live="1"><option value="">Tous</option>${Object.keys(MVT).map(x=>`<option${x===f?' selected':''}>${x}</option>`).join('')}</select></div></div>
+   <div class="row fbar"><div style="flex:3 1 260px"><label for="sq_mv">Rechercher</label>${sqBox('mv',L.length,'Rechercher : produit, lot, fournisseur, n° d’ordonnance')}</div><div style="flex:1 1 180px"><label for="mvF">Type</label><select id="mvF" data-live="1"><option value="">Tous</option>${Object.keys(MVT).map(x=>`<option${x===f?' selected':''}>${x}</option>`).join('')}</select></div></div>
    <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Produit</th><th class="m">Quantité</th><th>Lot · péremption</th><th>Référence</th><th>Par</th></tr></thead><tbody>
     ${L.map(m=>`<tr><td class="nw">${dT(m.at)}</td><td><span class="tag ${MVT[m.type]||'k'}">${esc(m.type)}</span></td><td>${esc(cat(m.code)?.lib||m.code)}</td><td class="m"><b>${m.qte>0?'+':''}${nf0.format(m.qte)}</b></td><td class="nw">${esc(m.lot||'—')}${m.per?' · '+dD(m.per):''}</td><td>${esc([m.ref,m.fourn,m.motif].filter(Boolean).join(' · '))||'—'}${m.pa?` <small class="muted">· ${fmt(m.pa)}/u</small>`:''}</td><td>${esc(whoName(m.par))}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucun mouvement.</td></tr>'}</tbody></table></div></section>`}
 function vAlertes(){const A=stkAlerts(),can=S.dept==='STK'||isAdmin(),t=today();
@@ -3523,7 +3524,65 @@ function stkAdjD(code){const c=cat(code),s=S.B.stock?.[code]||{seuil:10,lots:[]}
 async function stkPer(code,lid){const l=S.B.stock?.[code]?.lots.find(z=>z.id===lid);if(!l)return;if(!await ask('Retirer ce lot périmé ?',`${cat(code)?.lib} · lot ${l.lot} · ${l.qte} unité(s). Elles sortent du stock (à détruire selon la procédure).`))return;
   await mutate(B=>{const x=B.stock[code].lots.find(z=>z.id===lid);stMv(B,{code,type:'périmé',qte:-x.qte,lot:x.lot,per:x.per,motif:'Retrait de lot périmé'});x.qte=0});toast('Lot retiré du stock.')}
 async function stkExport(){try{const X=await loadXLSX(),R=stkRows(),ws=X.utils.aoa_to_sheet([['Code','Produit','Catégorie','Stock disponible','Périmés','Seuil','Prochaine péremption','Prix de vente ($)','Prix d’achat ($)','Valeur de vente ($)','Statut'],...R.map(r=>[r.c.code,r.c.lib,DEPTS[r.c.dept]?.s||r.c.dept,r.ok,r.exp,r.s.seuil,r.per,r.c.prix,r.pa||'',r2(r.val),r.st[0]])]),wb=X.utils.book_new();
-  X.utils.book_append_sheet(wb,ws,'Inventaire');await saveFile(`Inventaire_${today()}.xlsx`,X.write(wb,{type:'array',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');toast('Inventaire téléchargé.')}catch(e){toast(e?.code==='declined'?'Téléchargement annulé.':'Export impossible : vérifiez la connexion internet.')}}
+  ws['!cols']=[{wch:10},{wch:44},{wch:14},{wch:10},{wch:9},{wch:7},{wch:12},{wch:10},{wch:10},{wch:11},{wch:16}];X.utils.book_append_sheet(wb,ws,'Inventaire');
+  const LL=R.flatMap(r=>r.s.lots.filter(l=>l.qte>0).sort((a,b)=>(a.per||'9999').localeCompare(b.per||'9999')).map(l=>[r.c.code,r.c.lib,l.lot,l.per||'',l.qte,l.pa??'',l.fourn||'']));const w2=X.utils.aoa_to_sheet([['Code','Produit','Lot','Péremption','Quantité','Prix d’achat ($)','Fournisseur'],...LL]);w2['!cols']=[{wch:10},{wch:44},{wch:12},{wch:12},{wch:9},{wch:12},{wch:20}];X.utils.book_append_sheet(wb,w2,'Lots');await saveFile(`Inventaire_${today()}.xlsx`,X.write(wb,{type:'array',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');toast('Inventaire téléchargé.')}catch(e){toast(e?.code==='declined'?'Téléchargement annulé.':'Export impossible : vérifiez la connexion internet.')}}
+/* ---------- chargement (import) d'un inventaire ---------- */
+function stkCol(h){const n=norm0(h);if(!n)return null;if(/^code/.test(n))return'code';if(/peremption|expir|^per$|^dlu/.test(n))return'per';if(/^(n |no |numero )?(de )?lot/.test(n))return'lot';
+  if(/^seuil/.test(n))return'seuil';if(/prix d ?achat|^pa$|^cout/.test(n))return'pa';if(/^fourn/.test(n))return'fourn';if(/^(bon|facture|ref)/.test(n))return'ref';
+  if(/^perime/.test(n)||/valeur|statut|prix de vente|categ/.test(n))return null;if(/^(stock|quantite|qte|qty|compte|nombre)/.test(n))return'qte';if(/^(produit|lib|design|nom|medic)/.test(n))return'lib';return null}
+function stkDate(v){if(v===''||v==null)return'';if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
+  if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);const t=String(v).trim();let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+  m=t.match(/^(\d{1,2})[\/.-](\d{4})$/);if(m){const y=+m[2],mo=+m[1];return dIso(Date.UTC(y,mo,0))}return null}
+function stkPlan(rows,mode){rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));const hi=rows.findIndex(r=>{const c=r.map(stkCol);return c.includes('qte')&&(c.includes('code')||c.includes('lib'))});
+  if(hi<0)return{err:'En-têtes introuvables : il faut au moins une colonne « Code » (ou « Produit ») et une colonne « Quantité » (ou « Stock disponible »).'};
+  const cols=rows[hi].map(stkCol),get=(r,k)=>{const i=cols.indexOf(k);return i<0?'':r[i]},hasLot=cols.includes('lot');
+  const P=S.B.cat.filter(tracked),byCode=Object.fromEntries(P.map(c=>[c.code.toUpperCase(),c])),byLib={};P.forEach(c=>{const k=norm0(c.lib);byLib[k]=byLib[k]===undefined?c:null});
+  const errs=[],G={};rows.slice(hi+1).forEach((r,i)=>{const ln=hi+i+2,code=String(get(r,'code')).trim().toUpperCase(),lib=String(get(r,'lib')).trim();
+    const c=code?byCode[code]:byLib[norm0(lib)];if(!c)return errs.push(`ligne ${ln} : produit ${code||'« '+lib+' »'} introuvable dans les Tarifs`+(!code&&byLib[norm0(lib)]===null?' (libellé ambigu, indiquez le code)':''));
+    const qv=get(r,'qte');if(String(qv).trim()==='')return errs.push(`ligne ${ln} : quantité manquante`);const q=typeof qv==='number'?qv:num(qv);if(!(q>=0)||Math.round(q)!==+q)return errs.push(`ligne ${ln} : quantité invalide « ${qv} »`);
+    const per=stkDate(get(r,'per'));if(per===null)return errs.push(`ligne ${ln} : date de péremption illisible « ${get(r,'per')} »`);
+    const pv=get(r,'pa'),pa=String(pv).trim()===''?null:(typeof pv==='number'?pv:num(pv)),sv=get(r,'seuil'),seuil=String(sv).trim()===''?null:Math.round(typeof sv==='number'?sv:num(sv));
+    if(pa!=null&&!(pa>=0))return errs.push(`ligne ${ln} : prix d’achat invalide`);if(seuil!=null&&!(seuil>=0))return errs.push(`ligne ${ln} : seuil invalide`);
+    (G[c.code]??=[]).push({ln,q:+q,lot:String(get(r,'lot')).trim(),per,pa:pa>0?pa:null,seuil,fourn:String(get(r,'fourn')).trim(),ref:String(get(r,'ref')).trim()})});
+  const ops=[];let nP=0,nSame=0,units=0;
+  for(const[code,L]of Object.entries(G)){const s=S.B.stock?.[code]||{seuil:10,lots:[]},o={code,adj:[],add:[],seuil:null,pa:null};
+    const sl=L.map(x=>x.seuil).filter(x=>x!=null).pop();if(sl!=null&&sl!==s.seuil)o.seuil=sl;const pl=L.map(x=>x.pa).filter(Boolean).pop();if(pl&&pl!==cat(code).pa)o.pa=pl;
+    if(mode==='add'){for(const x of L)if(x.q>0){o.add.push(x);units+=x.q}}
+    else if(hasLot&&L.some(x=>x.lot)){const want={};for(const x of L){const k=(x.lot||'—').toUpperCase();if(want[k]){want[k].q+=x.q;continue}want[k]={...x,lot:x.lot||'—'}}
+      for(const l of s.lots){const k=String(l.lot).toUpperCase(),w=want[k];if(w){if(w.q!==l.qte)o.adj.push({lid:l.id,q:w.q,d:w.q-l.qte});w.used=1}else if(l.qte>0)o.adj.push({lid:l.id,q:0,d:-l.qte})}
+      for(const w of Object.values(want))if(!w.used&&w.q>0)o.add.push(w)}
+    else{const q=L.reduce((t,x)=>t+x.q,0),cur=stLotsOk(S.B,code).reduce((t,l)=>t+l.qte,0),d=q-cur,x=L.find(z=>z.per)||L[0];
+      if(d>0)o.add.push({...x,q:d,lot:x.lot||'Inventaire'});else if(d<0){let r=-d;for(const l of stLotsOk(S.B,code)){if(r<=0)break;const t=Math.min(r,l.qte);o.adj.push({lid:l.id,q:l.qte-t,d:-t});r-=t}}}
+    if(o.adj.length||o.add.length||o.seuil!=null||o.pa!=null){ops.push(o);nP++}else nSame++}
+  return{ops,errs,nP,nSame,units,hasLot,nRows:Object.values(G).reduce((t,L)=>t+L.length,0)}}
+async function stkImport(file){if(!(S.dept==='STK'||isAdmin()))return;let wb=null,csv=null;
+  try{if(/\.csv$/i.test(file.name)||file.type==='text/csv')csv=parseCSV(await file.text());else{const X=await loadXLSX();wb=X.read(await file.arrayBuffer(),{type:'array'})}}
+  catch(e){return toast(typeof e==='string'?e:'Ce fichier ne peut pas être lu. Utilisez un fichier .xlsx ou .csv.')}
+  const sheets=wb?wb.SheetNames:['CSV'],rowsOf=n=>csv||window.XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
+  let sh=sheets.find(n=>stkPlan(rowsOf(n),'inv').ops)||sheets[0],mode='inv',plan;
+  const draw=()=>{plan=stkPlan(rowsOf(sh),mode);const b=$('#siOk'),box=$('#siSum');if(!box)return;
+    box.innerHTML=plan.err?`<p class="note" style="color:var(--red)">${esc(plan.err)}</p>`:`<p style="margin:0"><b>${plan.nP}</b> produit(s) mis à jour${mode==='add'?` · <b>${nf0.format(plan.units)}</b> unité(s) ajoutée(s)`:''} · ${plan.nSame} inchangé(s)${plan.errs.length?` · <span style="color:var(--red)">${plan.errs.length} ligne(s) ignorée(s)</span>`:''}</p>
+      ${plan.ops.length?`<div class="scroll" style="max-height:220px;margin-top:8px"><table><tbody>${plan.ops.slice(0,60).map(o=>{const c=cat(o.code),d=o.adj.reduce((t,a)=>t+a.d,0)+o.add.reduce((t,a)=>t+a.q,0);
+        return`<tr><td><b>${esc(c.lib)}</b><br><small class="muted">${esc(o.code)}</small></td><td class="m nw">${d?`<b style="color:${d>0?'var(--pri)':'var(--red)'}">${d>0?'+':''}${nf0.format(d)}</b>`:'—'}</td><td><small>${[o.add.length?o.add.map(a=>`lot ${esc(a.lot||'—')}${a.per?' · '+dD(a.per):''}`).join(', '):'',o.seuil!=null?'seuil → '+o.seuil:'',o.pa!=null?'prix d’achat → '+fmt(o.pa):''].filter(Boolean).join(' · ')}</small></td></tr>`}).join('')}</tbody></table></div>`:''}
+      ${plan.errs.length?`<p class="muted" style="font-size:13px">${plan.errs.slice(0,8).map(esc).join('<br>')}${plan.errs.length>8?'<br>…':''}</p>`:''}`;
+    if(b)b.disabled=!plan.ops?.length};
+  const ok=await new Promise(res=>{openD(`<h2>Charger l’inventaire « ${esc(file.name)} »</h2>
+    ${sheets.length>1?`<label for="siSh">Feuille du classeur</label><select id="siSh">${sheets.map(n=>`<option${n===sh?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
+    <fieldset class="etypes" style="margin-top:10px"><legend class="muted" style="font-size:13px;margin-bottom:6px">Ce fichier contient…</legend>
+     <label class="etc"><input type="radio" name="siM" value="inv" checked><span><b>Un inventaire physique</b><small>Les quantités comptées remplacent le stock. Avec une colonne « Lot », chaque lot est recompté ; les écarts sont tracés en ajustements.</small></span></label>
+     <label class="etc"><input type="radio" name="siM" value="add"><span><b>Une réception de marchandises</b><small>Les quantités s’ajoutent au stock comme de nouveaux lots (entrées), avec lot, péremption, prix d’achat et fournisseur.</small></span></label></fieldset>
+    <div id="siSum" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:6px"><div style="flex:2 1 220px"><label for="siMo">Motif</label><input id="siMo" value="Inventaire du ${dD(today())}"></div></div>
+    <div class="act"><button class="btn" id="siNo">Annuler</button><button class="btn p" id="siOk">Appliquer</button></div>`);
+    draw();$('#siSh')&&($('#siSh').onchange=()=>{sh=$('#siSh').value;draw()});document.querySelectorAll('[name=siM]').forEach(r=>r.onchange=()=>{mode=r.value;$('#siMo').value=mode==='add'?'Réception':'Inventaire du '+dD(today());draw()});
+    $('#siNo').onclick=()=>{closeD();res(false)};$('#siOk').onclick=()=>res(true)});
+  if(!ok||!plan?.ops?.length)return;const motif=$('#siMo')?.value.trim()||(mode==='add'?'Réception':'Inventaire');closeD();
+  await mutate(B=>{for(const o of plan.ops){const st=(B.stock??={})[o.code]??={seuil:10,lots:[]};if(o.seuil!=null)st.seuil=o.seuil;const c=B.cat.find(z=>z.code===o.code);if(o.pa!=null&&c)c.pa=o.pa;
+    for(const a of o.adj){const l=st.lots.find(z=>z.id===a.lid);if(!l)continue;l.qte=a.q;stMv(B,{code:o.code,type:'ajustement',qte:a.d,lot:l.lot,per:l.per,motif})}
+    for(const a of o.add)stIn(B,o.code,a.q,{lot:a.lot,per:a.per,pa:a.pa??c?.pa??null,fourn:a.fourn,ref:a.ref,motif,type:mode==='add'?'entrée':'ajustement'})}});
+  toast(mode==='add'?`Réception chargée : ${nf0.format(plan.units)} unité(s) sur ${plan.nP} produit(s).`:`Inventaire chargé : ${plan.nP} produit(s) mis à jour.`)}
+document.addEventListener('change',e=>{if(e.target.id==='stkF'){const f=e.target.files[0];e.target.value='';if(f)stkImport(f)}});
 /* ---------- bon de délivrance (PDF, en-tête commun) ---------- */
 async function delivPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',format:'a4'}),PW=210,PH=297,M=14,W=PW-2*M,p=pat(d.pid),o=d.ord||{},sub=(isLibre(d)?'Vente sans ordonnance':'Ordonnance')+' · '+pname(p)+' · '+d.id;
   let yy=pdfBand(doc,sub,1);const need=h=>{if(yy+h>PH-16){doc.addPage();yy=pdfBand(doc,sub,0)}};
@@ -3616,7 +3675,7 @@ function anOff(s,X,R,card,hm){const f=anFin(X),inD=X.inD,P=[...new Set(inD.map(d
 
 Object.assign(ICO,{file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/>',bag:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><path d="M12 11v5"/><path d="M9.5 13.5h5"/>',download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'});
 const OFF_ACT={ordNew:b=>ordForm(b.dataset.pid,b.dataset.t),ordEdit:()=>{const d=D();ordForm(d.pid,d.ord?.type,d.id)},offPassage:()=>offPassage(),
-  stkIn:b=>stkInD(b.dataset.code),stkAdj:b=>stkAdjD(b.dataset.code),stkPer:b=>stkPer(b.dataset.code,b.dataset.lot),stkX:()=>stkExport(),
+  stkIn:b=>stkInD(b.dataset.code),stkAdj:b=>stkAdjD(b.dataset.code),stkPer:b=>stkPer(b.dataset.code,b.dataset.lot),stkX:()=>stkExport(),stkI:()=>$('#stkF').click(),
   clotmed:()=>clotPhaD(),
   dlrap:b=>{const d=S.B.dossiers[b.dataset.did||S.view.did];if(!d)return;pdfChoice(isLibre(d)?'Bon de délivrance':'Ordonnance et bon de délivrance',`${esc(pname(pat(d.pid)))} · ${esc(d.id)}.`,`Delivrance_${d.id}.pdf`,()=>delivPdf(d),'Document téléchargé.')}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;

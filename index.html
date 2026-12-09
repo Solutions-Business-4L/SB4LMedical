@@ -413,7 +413,7 @@ async function wrapRaw(pw,raw){const salt=crypto.getRandomValues(new Uint8Array(
 async function rawOf(d,pw){try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.wk.iv)},await derive(pw,ub64(d.salt)),ub64(d.wk.ct)))}catch(e){throw'Mot de passe incorrect.'}}
 async function idExists(u){return(await db.doc(idP(u)).get()).exists}
 /* session SB4L : survit au rafraîchissement de l'onglet, partagée entre les applications ouvertes dans le même onglet, effacée à la déconnexion, à la fermeture de l'onglet ou après 2 h d'inactivité */
-const SESS='sb4l:session',SESS_TTL=2*3600e3;
+const SESS='sb4l:session',SESS_TTL=2*3600e3;try{history.scrollRestoration='manual'}catch(e){}
 const ss=(()=>{try{const s=window.sessionStorage;s.setItem('sb4l:t','1');s.removeItem('sb4l:t');return s}catch(e){return null}})();
 function sessSave(u,raw){try{ss?.setItem(SESS,JSON.stringify({u,k:b64(raw),t:Date.now()}))}catch(e){}}
 function sessGet(){try{const x=JSON.parse(ss?.getItem(SESS)||'null');if(!x?.u||!x.k)return null;if(Date.now()-x.t>SESS_TTL){sessEnd();return null}return x}catch(e){return null}}
@@ -542,10 +542,12 @@ $('#fLog').addEventListener('submit',async ev=>{ev.preventDefault();const er=$('
   b.disabled=false;b.textContent=mode==='C'?'Créer mon compte':'Se connecter';
 });
 const metas=()=>db.list('medical').map(p=>({eid:p.slice(8),m:db.peek(p)})).filter(x=>x.m?.v);
-async function afterLogin(){sessSave(S.u,S.raw);const all=metas(),mine=all.find(x=>x.m.members?.[S.u]);
+async function afterLogin(){sessSave(S.u,S.raw);const all=metas();let last=null;try{last=JSON.parse(ss?.getItem(SESS+':med-ui')||'null')?.eid}catch(e){}
+  const mine=all.find(x=>x.eid===last&&x.m.members?.[S.u])||all.find(x=>x.m.members?.[S.u]);
+  try{const h=JSON.parse(ss?.getItem(SESS+':med-hubx')||'null');if(h)S.hub={t:'home',an:'etab',f:{},rq:'recv',...h}}catch(e){}
   let hf=null;try{hf=ss?.getItem(SESS+':med-hub')}catch(e){}
   if(mine&&!hf)return openEstab(mine.eid);
-  showHub(hf||'home')}
+  showHub(hf||'home');const hy=S.hub?.y;if(hy){delete S.hub.y;requestAnimationFrame(()=>scrollTo(0,hy))}}
 async function createEstab(nom,demo,type){type=type==='officine'?'officine':'sante';applyType(type);const eid=uid(),raw=crypto.getRandomValues(new Uint8Array(32));
   const meta={v:1,type,nom,cree:now(),members:{[S.u]:{wk:await wrapK(S.key,raw),depts:[...DK],med:true,admin:true,nom:nameOf(S.u)}},invites:{}};
   S.eid=eid;S.meta=meta;S.EK=await dek(raw);const B=type==='officine'?newDBOff(nom):newDB(nom);if(demo){const sv=S.B;S.B=B;try{type==='officine'?seedDemoOff(B):seedDemo(B)}finally{S.B=sv}}B.owner=S.u;if(S.pf?.roles?.pro)B.etab={...ficheClean(S.pf.pro),nomE:nom,maj:now(),par:S.u};if(type==='officine')B.etab={...(B.etab||{}),nomE:nom,typeE:'Pharmacie / officine',maj:now(),par:S.u};
@@ -555,19 +557,20 @@ async function join(eid,code){const m=db.peek(mP(eid)),iv=m?.invites?.[S.u];if(!
   m.members[S.u]={wk:await wrapK(S.key,raw),depts:iv.depts,med:iv.med,admin:iv.admin,nom:iv.nom||nameOf(S.u)};delete m.invites[S.u];
   await db.doc(mP(eid)).set(m);await openEstab(eid);toast('Bienvenue dans '+m.nom+'.')}
 /* état de l'écran et brouillons conservés pour le rafraîchissement (brouillons chiffrés avec la clé de l'établissement) */
-function uiSave(){try{ss?.setItem(SESS+':med-ui',JSON.stringify({eid:S.eid,dept:S.dept,tab:S.tab,view:S.view,y:scrollY}))}catch(e){}draftsSave()}
+function uiSave(){try{ss?.setItem(SESS+':med-ui',JSON.stringify({eid:S.eid,dept:S.dept,tab:S.tab,view:S.view,y:scrollY,pat:S.dlgPat||null,f:{sq:S.sq||{},q:S.q||'',tq:S.tq||'',tdep:S.tdep||'',trx:S.trx||'',stf:S.stf||'',mvf:S.mvf||'',an:S.an||null}}))}catch(e){}draftsSave()}
 let drT;function draftsSave(){clearTimeout(drT);drT=setTimeout(async()=>{try{if(ss&&S.EK)ss.setItem(SESS+':med-drafts',JSON.stringify({eid:S.eid,box:await enc(S.EK,S.drafts)}))}catch(e){}},300)}
-addEventListener('pagehide',()=>{try{const x=JSON.parse(ss?.getItem(SESS+':med-ui')||'null');if(x){x.y=scrollY;ss.setItem(SESS+':med-ui',JSON.stringify(x))}}catch(e){}});
+addEventListener('pagehide',()=>{try{if(S.inHub){const h=JSON.parse(ss?.getItem(SESS+':med-hubx')||'{}');h.y=scrollY;ss.setItem(SESS+':med-hubx',JSON.stringify(h))}}catch(e){}try{const x=JSON.parse(ss?.getItem(SESS+':med-ui')||'null');if(x){x.y=scrollY;ss.setItem(SESS+':med-ui',JSON.stringify(x))}}catch(e){}});
 async function uiRestore(){try{const d=JSON.parse(ss?.getItem(SESS+':med-drafts')||'null');if(d?.eid===S.eid)S.drafts=await dec(S.EK,d.box)||{}}catch(e){}
   try{const x=JSON.parse(ss?.getItem(SESS+':med-ui')||'null');if(!x||x.eid!==S.eid)return;
     if(x.dept&&(x.dept==='ADM'||myDepts().includes(x.dept))){S.dept=x.dept;S.tab=x.tab||null}
     if(x.view?.n==='dos'&&S.B.dossiers[x.view.did])S.view=x.view;
-    S.restoreY=x.y||0}catch(e){}}
+    const f=x.f||{};S.sq=f.sq||{};S.q=f.q||'';S.tq=f.tq||'';S.tdep=f.tdep||'';S.trx=f.trx||'';S.stf=f.stf||'';S.mvf=f.mvf||'';if(f.an)S.an=f.an;
+    S.restorePat=x.pat&&S.B.patients?.[x.pat]?x.pat:null;S.restoreY=x.y||0}catch(e){}}
 async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;S.inHub=false;try{ss?.removeItem(SESS+':med-hub')}catch(e){}
   try{raw=await unwrapK(S.key,mm.wk)}catch(e){showHub();toast("La clé de l'établissement ne correspond pas à ce compte.");return}
   S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;S.ef=null;S.efDirty=false;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;applyType(S.B.type);
   S.dept=myDepts()[0]||'ADM';S.tab=null;S.view={n:'home'};await uiRestore();
-  $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vSetup').innerHTML='';$('#vApp').hidden=false;render();scrollTo(0,0);if(S.restoreY){const y=S.restoreY;S.restoreY=0;requestAnimationFrame(()=>scrollTo(0,y))}
+  $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vSetup').innerHTML='';$('#vApp').hidden=false;render();scrollTo(0,0);if(S.restoreY){const y=S.restoreY;S.restoreY=0;requestAnimationFrame(()=>scrollTo(0,y))}if(S.restorePat){const p=S.restorePat;S.restorePat=null;setTimeout(()=>{try{patView(p)}catch(e){}},60)}
   if(isOff()&&(S.B.catV||1)<CATV_OFF&&isAdmin()){mutate(B=>{const have=new Set(B.cat.map(c=>c.code));for(const c of catOff2())if(!have.has(c.code)){B.cat.push(c);(B.stock??={})[c.code]??={seuil:c.prix>=5?3:10,lots:[]}}B.catV=CATV_OFF}).then(()=>toast('Base de produits enrichie : '+catOff2().length+' produits pharmaceutiques ajoutés au catalogue.')).catch(()=>{})}
   if(!isOff()&&CAT0.some(([dp,code])=>(NEWD.includes(dp)||dp==='INF')&&!S.B.cat.some(c=>c.code===code)))await mutate(B=>{for(const[dept,code,lib,type,prix]of CAT0)if((NEWD.includes(dept)||dept==='INF')&&!B.cat.some(c=>c.code===code))B.cat.push({dept,code,lib,type,prix,actif:true})});
   if(!S.B.owner&&mm.admin)await mutate(B=>{B.owner=Object.keys(m.members)[0]});
@@ -641,7 +644,7 @@ $('#lFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&db)im
 /* ================= boîtes de dialogue ================= */
 const ov=$('#ov'),dlg=$('#dlg');
 function openD(html,wide){dlg.innerHTML=html;dlg.classList.toggle('wide',!!wide);ov.classList.add('on');eyes(dlg);setTimeout(()=>dlg.querySelector('input,select,textarea,button')?.focus(),30)}
-function closeD(){ov.classList.remove('on');dlg.innerHTML='';if(S.pending)render()}
+function closeD(){ov.classList.remove('on');dlg.innerHTML='';if(S.dlgPat){S.dlgPat=null;if(S.B&&!S.inHub)uiSave()}if(S.pending)render()}
 ov.addEventListener('click',e=>{if(e.target===ov)closeD()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))closeD()});
 function ask(title,text){return new Promise(res=>{openD(`<h2>${esc(title)}</h2><p class="muted">${esc(text)}</p><div class="act"><button class="btn" id="aN">Annuler</button><button class="btn p" id="aY">Confirmer</button></div>`);$('#aN').onclick=()=>{closeD();res(false)};$('#aY').onclick=()=>{closeD();res(true)}})}
@@ -952,7 +955,7 @@ async function reqSeen(r){r.vu={...(r.vu||{}),[S.u]:r.maj};await db.doc(anP.req(
 function showHub(t){S.inHub=true;S.hub=S.hub||{t:'home',an:'etab',f:{},rq:'recv'};if(t)S.hub.t=t;try{ss?.setItem(SESS+':med-hub',S.hub.t)}catch(e){}
   $('#vLogin').hidden=true;$('#vApp').hidden=true;$('#vApp').innerHTML='';$('#vSetup').hidden=false;if(!S.pf){pfLoad();}renderHub();scrollTo(0,0);
   if(!S.hubSub){let sig='';S.hubSub=true;setInterval(()=>{if(!S.inHub)return;const n=db.keys().filter(k=>k.startsWith('annu/')).map(k=>k+(db.peek(k)?.maj||'')).join();if(sig&&n!==sig&&!document.activeElement?.closest?.('#vSetup main input,#vSetup main textarea,#vSetup main select')&&!ov.classList.contains('on'))renderHub();sig=n},1500)}}
-function renderHub(){if(!S.inHub)return;const v=$('#vSetup'),H=S.hub,ests=myEstabs(),n=reqBadge(),y=scrollY;
+function renderHub(){if(!S.inHub)return;try{const{t,an,f,rq,open}=S.hub;ss?.setItem(SESS+':med-hubx',JSON.stringify({t,an,f,rq,open}))}catch(e){}const v=$('#vSetup'),H=S.hub,ests=myEstabs(),n=reqBadge(),y=scrollY;
   const T=[['home','Accueil'],['annu','Annuaire'],['jobs','Emplois'],['req','Demandes'+(n?` <span class="cnt">${n}</span>`:'')],['prof','Mon profil'],['etab','Établissements'],...(ownsEtab()?[]:[['compte','Mon compte']])];
   if(H.t==='compte'&&ownsEtab())H.t='home';
   v.innerHTML=`<div class="hstick"><header class="hhead"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· Espace</span></b>
@@ -2026,7 +2029,7 @@ function patForm(p){p=p||{};openD(`<h2>${p.id?'Modifier le patient':'Nouveau pat
   $('#fPat').onsubmit=e=>{e.preventDefault();const o={nom:$('#pN').value.trim().toUpperCase(),postnom:$('#pPn').value.trim().toUpperCase(),prenom:$('#pPr').value.trim(),sexe:$('#pS').value,naissance:$('#pB').value,tel:$('#pT').value.trim(),adresse:$('#pA').value.trim(),contact:$('#pC').value.trim(),groupe:$('#pG').value.trim(),allergies:$('#pAl').value.trim(),assurance:$('#pAs').value.trim()};
     if(!o.nom)return $('#pErr').textContent='Le nom est obligatoire.';
     mutate(B=>{if(p.id){Object.assign(B.patients[p.id],o);return p.id}const id=newPatientId(B);B.patients[id]={id,cree:now(),par:S.u,...o};return id}).then(id=>{closeD();toast(p.id?'Patient modifié.':'Patient '+id+' créé.');if(!p.id)patView(id)},x=>$('#pErr').textContent=errMsg(x))}}
-function patView(pid){if(isOff())return patViewOff(pid);const p=pat(pid),ds=Object.values(S.B.dossiers).filter(d=>d.pid===pid).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=ds.find(d=>d.statut!=='clos');
+function patView(pid){S.dlgPat=pid;setTimeout(()=>S.B&&uiSave(),0);if(isOff())return patViewOff(pid);const p=pat(pid),ds=Object.values(S.B.dossiers).filter(d=>d.pid===pid).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=ds.find(d=>d.statut!=='clos');
   openD(`<h2>${esc(pname(p))}</h2><p class="muted" style="margin-top:0">${esc(p.id)} · ${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}</p>
    ${o?`<div class="note">Un dossier est déjà ouvert pour ce patient : ${esc(o.id)}, actuellement en ${esc(DEPTS[cur(o)].s)}.</div>`:`<h3 style="margin-top:14px">Ouvrir un dossier et orienter le patient</h3><form id="fNd"><div class="row"><div><label for="nD">Vers</label><select id="nD">${ORIENT.map(k=>`<option value="${k}">${esc(DEPTS[k].n)}</option>`).join('')}</select></div><div id="nPw"><label for="nP">Gravité (urgences)</label><select id="nP">${Object.entries(PRIO).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div>
     <label for="nM">Motif de venue</label><input id="nM" placeholder="Ex. : fièvre depuis 3 jours" required>

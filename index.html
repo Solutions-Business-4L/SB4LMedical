@@ -567,6 +567,7 @@ async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw
   S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;S.ef=null;S.efDirty=false;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;applyType(S.B.type);
   S.dept=myDepts()[0]||'ADM';S.tab=null;S.view={n:'home'};await uiRestore();
   $('#vLogin').hidden=true;$('#vSetup').hidden=true;$('#vSetup').innerHTML='';$('#vApp').hidden=false;render();scrollTo(0,0);if(S.restoreY){const y=S.restoreY;S.restoreY=0;requestAnimationFrame(()=>scrollTo(0,y))}
+  if(isOff()&&(S.B.catV||1)<CATV_OFF&&isAdmin()){mutate(B=>{const have=new Set(B.cat.map(c=>c.code));for(const c of catOff2())if(!have.has(c.code)){B.cat.push(c);(B.stock??={})[c.code]??={seuil:c.prix>=5?3:10,lots:[]}}B.catV=CATV_OFF}).then(()=>toast('Base de produits enrichie : '+catOff2().length+' produits pharmaceutiques ajoutés au catalogue.')).catch(()=>{})}
   if(!isOff()&&CAT0.some(([dp,code])=>(NEWD.includes(dp)||dp==='INF')&&!S.B.cat.some(c=>c.code===code)))await mutate(B=>{for(const[dept,code,lib,type,prix]of CAT0)if((NEWD.includes(dept)||dept==='INF')&&!B.cat.some(c=>c.code===code))B.cat.push({dept,code,lib,type,prix,actif:true})});
   if(!S.B.owner&&mm.admin)await mutate(B=>{B.owner=Object.keys(m.members)[0]});
   ownerPull();
@@ -699,25 +700,25 @@ function vFile(){const dep=S.dept,here=openDos().filter(d=>cur(d)===dep&&!d.clot
 function vDemandes(){const dep=S.dept,l=openDos().flatMap(d=>d.demandes.filter(x=>x.to===dep&&x.statut!=='fait').map(x=>({x,d}))).sort((a,b)=>a.x.at.localeCompare(b.x.at));
   const by={};for(const e of l)(by[e.d.id]??=[]).push(e.x);
   return`<section class="card"><div class="hd"><h2>Demandes en attente · ${esc(DEPTS[dep].s)}</h2><span class="muted">${l.length} demande${l.length>1?'s':''}</span></div><div class="list">${Object.entries(by).map(([did,xs])=>dosItem(S.B.dossiers[did],xs.map(x=>`${esc(x.lib)} × ${x.qty} <span class="muted">(demandé par ${esc(DEPTS[x.from].s)}, ${dT(x.at)})</span>`).join('<br>'))).join('')||'<p class="empty">Aucune demande en attente.</p>'}</div></section>`}
-function vTarifs(){const can=canTar(),f=S.tdep,qq=S.tq.toLowerCase(),l=S.B.cat.filter(c=>(!f||c.dept===f)&&(!qq||(c.code+' '+c.lib).toLowerCase().includes(qq)));
+function vTarifs(){const can=canTar(),f=S.tdep,qq=S.tq.toLowerCase(),off=isOff(),rf=off?S.trx||'':'',l=S.B.cat.filter(c=>(!f||c.dept===f)&&(!qq||(c.code+' '+c.lib).toLowerCase().includes(qq))&&(!rf||(rf==='rx'?!!c.rx:rf==='lib'?!c.rx&&c.type==='produit':c.prix<=0)));
   return`<section class="card"><div class="hd"><h2>Grille tarifaire</h2><span class="muted">Montants en dollars · 1 $ = ${nf0.format(S.B.taux)} FC</span></div>
    ${isAdmin()?`<div class="txr"><label for="aT">Taux de change : francs congolais (FC) pour 1 dollar</label><div class="txi"><input id="aT" inputmode="decimal" value="${S.B.taux}" ${isEd('taux')?'':'disabled'}>${edBtns('taux',true,{save:'Enregistrer le taux'})}</div><small class="muted">Utilisé pour toutes les équivalences en francs congolais (factures, reçus, analyses).</small></div>`:''}
    <div class="tbar"><button class="tbtn" data-a="tarX"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span><b>Télécharger la grille</b><small>Excel ou CSV</small></span></button>${can?`<button class="tbtn" data-a="tarI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span><b>Charger une grille</b><small>Mettre à jour les tarifs</small></span></button><input type="file" id="tarF" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-live="1">`:''}</div>
-   <div class="row"><div><label for="tDep">Département</label><select id="tDep" data-live="1"><option value="">Tous</option>${CK.map(k=>`<option value="${k}" ${k===f?'selected':''}>${esc(DEPTS[k].n)}</option>`).join('')}</select></div><div style="flex:2 1 220px"><label for="tQ">Rechercher</label><input id="tQ" data-live="1" value="${esc(S.tq)}" placeholder="Code ou libellé"></div></div>
+   <div class="row"><div><label for="tDep">Département</label><select id="tDep" data-live="1"><option value="">Tous</option>${CK.map(k=>`<option value="${k}" ${k===f?'selected':''}>${esc(DEPTS[k].n)}</option>`).join('')}</select></div><div style="flex:2 1 220px"><label for="tQ">Rechercher</label><input id="tQ" data-live="1" value="${esc(S.tq)}" placeholder="Code ou libellé"></div>${off?`<div><label for="tRx">Délivrance</label><select id="tRx" data-live="1"><option value="">Tous les produits</option><option value="rx"${rf==='rx'?' selected':''}>Sur ordonnance (${S.B.cat.filter(c=>c.rx).length})</option><option value="lib"${rf==='lib'?' selected':''}>Sans ordonnance</option><option value="pv"${rf==='pv'?' selected':''}>Prix à fixer (${S.B.cat.filter(c=>c.prix<=0).length})</option></select></div>`:''}</div>
    ${can?`<div class="act" style="justify-content:flex-start;align-items:center;margin:10px 0 0">${edBtns('tar',true,{save:'Enregistrer les tarifs'})}${isEd('tar')?'<span class="muted" style="font-size:13px">Modifiez les libellés, prix et statuts, puis enregistrez.</span>':''}</div>`:''}
-   <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Code</th><th>Libellé</th><th>Département</th><th>Type</th><th class="m">Prix ($)</th><th class="m">Équivalent</th>${can?'<th>Actif</th>':''}</tr></thead><tbody>
-   ${l.map(c=>{const tv=f=>S.tarBuf?.[c.code]?.[f]??c[f],te=isEd('tar')?'':'disabled';return`<tr style="${tv('actif')?'':'opacity:.5'}"><td>${esc(c.code)}</td><td>${can?`<input data-cat="${esc(c.code)}" data-f="lib" value="${esc(tv('lib'))}" aria-label="Libellé ${esc(c.code)}" ${te}>`:esc(c.lib)}</td><td>${esc(DEPTS[c.dept].s)}</td><td>${TYPES[c.type]}</td><td class="m">${can?`<input data-cat="${esc(c.code)}" data-f="prix" inputmode="decimal" value="${String(tv('prix')).replace('.',',')}" style="width:96px;text-align:end" aria-label="Prix ${esc(c.code)}" ${te}>`:nf2.format(c.prix)}</td><td class="m muted">${fc(tv('prix'))}</td>${can?`<td><input type="checkbox" data-cat="${esc(c.code)}" data-f="actif" ${tv('actif')?'checked':''} aria-label="Actif ${esc(c.code)}" style="width:20px;min-height:20px;accent-color:var(--pri)" ${te}></td>`:''}</tr>`}).join('')}</tbody></table></div>
-   ${can&&isEd('tar')?`<h3 style="margin-top:18px">Ajouter un service, un acte ou un produit</h3><form id="fCat" class="row"><div><label for="cD">Département</label><select id="cD">${CK.map(k=>`<option value="${k}" ${k===(f||S.dept)?'selected':''}>${esc(DEPTS[k].s)}</option>`).join('')}</select></div><div style="flex:3 1 240px"><label for="cL">Libellé</label><input id="cL" required></div><div><label for="cT">Type</label><select id="cT">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div><label for="cP">Prix ($)</label><input id="cP" inputmode="decimal" required></div><button class="btn p" style="flex:0 0 auto">Ajouter</button></form>`:can?'':'<p class="muted">Seuls la réception et l’administrateur modifient les tarifs.</p>'}</section>`}
+   <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Code</th><th>Libellé</th><th>Département</th><th>Type</th><th class="m">Prix ($)</th><th class="m">Équivalent</th>${off?'<th>Sur ordonnance</th>':''}${can?'<th>Actif</th>':''}</tr></thead><tbody>
+   ${l.map(c=>{const tv=f=>S.tarBuf?.[c.code]?.[f]??c[f],te=isEd('tar')?'':'disabled';return`<tr style="${tv('actif')?'':'opacity:.5'}"><td>${esc(c.code)}</td><td>${can?`<input data-cat="${esc(c.code)}" data-f="lib" value="${esc(tv('lib'))}" aria-label="Libellé ${esc(c.code)}" ${te}>`:esc(c.lib)}</td><td>${esc(DEPTS[c.dept].s)}</td><td>${TYPES[c.type]}</td><td class="m">${can?`<input data-cat="${esc(c.code)}" data-f="prix" inputmode="decimal" value="${String(tv('prix')).replace('.',',')}" style="width:96px;text-align:end" aria-label="Prix ${esc(c.code)}" ${te}>`:nf2.format(c.prix)}</td><td class="m muted">${fc(tv('prix'))}</td>${off?`<td>${c.type==='produit'?(can?`<input type="checkbox" data-cat="${esc(c.code)}" data-f="rx" ${tv('rx')?'checked':''} aria-label="Sur ordonnance ${esc(c.code)}" style="width:20px;min-height:20px;accent-color:#c62828" ${te}>`:tv('rx')?'<span class="tag r">Oui</span>':'—'):'<span class="muted">—</span>'}</td>`:''}${can?`<td><input type="checkbox" data-cat="${esc(c.code)}" data-f="actif" ${tv('actif')?'checked':''} aria-label="Actif ${esc(c.code)}" style="width:20px;min-height:20px;accent-color:var(--pri)" ${te}></td>`:''}</tr>`}).join('')}</tbody></table></div>
+   ${can&&isEd('tar')?`<h3 style="margin-top:18px">Ajouter un service, un acte ou un produit</h3><form id="fCat" class="row"><div><label for="cD">Département</label><select id="cD">${CK.map(k=>`<option value="${k}" ${k===(f||S.dept)?'selected':''}>${esc(DEPTS[k].s)}</option>`).join('')}</select></div><div style="flex:3 1 240px"><label for="cL">Libellé</label><input id="cL" required></div><div><label for="cT">Type</label><select id="cT">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div><label for="cP">Prix ($)</label><input id="cP" inputmode="decimal" required></div>${off?'<div style="flex:0 0 auto"><label class="chk" style="margin-top:30px"><input type="checkbox" id="cRx"> Sur ordonnance</label></div>':''}<button class="btn p" style="flex:0 0 auto">Ajouter</button></form>`:can?'':'<p class="muted">Seuls la réception et l’administrateur modifient les tarifs.</p>'}</section>`}
 /* grille tarifaire : export et import (xlsx, csv) */
 async function loadXLSX(){if(window.XLSX)return window.XLSX;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej('La bibliothèque Excel n’a pas pu être chargée : vérifiez la connexion internet, ou utilisez le format CSV.');document.head.appendChild(s)});return window.XLSX}
-const TAR_H=['Code','Libellé','Département','Nom du département','Type','Prix ($)','Actif'];
-const tarRows=()=>[...S.B.cat].sort((a,b)=>CK.indexOf(a.dept)-CK.indexOf(b.dept)||a.code.localeCompare(b.code,'fr',{numeric:true})).map(c=>[c.code,c.lib,c.dept,DEPTS[c.dept]?.n||'',TYPES[c.type]||c.type,c.prix,c.actif?'Oui':'Non']);
+const TAR_H0=['Code','Libellé','Département','Nom du département','Type','Prix ($)','Actif'];let TAR_H=TAR_H0;
+const tarRows=()=>{TAR_H=isOff()?[...TAR_H0,'Sur ordonnance']:TAR_H0;return[...S.B.cat].sort((a,b)=>CK.indexOf(a.dept)-CK.indexOf(b.dept)||a.code.localeCompare(b.code,'fr',{numeric:true})).map(c=>[c.code,c.lib,c.dept,DEPTS[c.dept]?.n||'',TYPES[c.type]||c.type,c.prix,c.actif?'Oui':'Non',...(isOff()?[c.type==='produit'?(c.rx?'Oui':'Non'):'']:[])])};
 function fmtChoice(){return new Promise(res=>{openD(`<h2>Télécharger la grille tarifaire</h2><p class="muted">${S.B.cat.length} lignes. Le fichier peut être modifié puis rechargé avec « Charger une grille ».</p><div class="act"><button class="btn" id="fN">Annuler</button><button class="btn" id="fC">CSV</button><button class="btn p" id="fX">Excel (.xlsx)</button></div>`);$('#fX').focus();
   $('#fN').onclick=()=>{closeD();res(null)};$('#fC').onclick=()=>{closeD();res('csv')};$('#fX').onclick=()=>{closeD();res('xlsx')}})}
 async function tarifExport(){const f=await fmtChoice();if(!f)return;const base=`Grille_tarifaire_${S.B.nom.replace(/[^\p{L}\p{N}]+/gu,'_')}_${today()}`;
   try{if(f==='csv'){const q=v=>{const t=typeof v==='number'?String(v).replace('.',','):String(v??'');return/[;"\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
-      await saveFile(base+'.csv','﻿'+[TAR_H,...tarRows()].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
-    else{const X=await loadXLSX(),ws=X.utils.aoa_to_sheet([TAR_H,...tarRows()]);ws['!cols']=[{wch:9},{wch:46},{wch:12},{wch:30},{wch:10},{wch:10},{wch:7}];ws['!autofilter']={ref:ws['!ref']};
+      await saveFile(base+'.csv','﻿'+(R=>[TAR_H,...R])(tarRows()).map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')}
+    else{const X=await loadXLSX(),ws=X.utils.aoa_to_sheet((R=>[TAR_H,...R])(tarRows()));ws['!cols']=[{wch:9},{wch:46},{wch:12},{wch:30},{wch:10},{wch:10},{wch:7},{wch:14}];ws['!autofilter']={ref:ws['!ref']};
       const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Tarifs');
       await saveFile(base+'.xlsx',X.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
     toast('Grille tarifaire téléchargée.')}catch(e){toast(e?.code==='declined'?'Téléchargement annulé.':typeof e==='string'?e:'Le fichier n’a pas pu être créé.')}}
@@ -727,7 +728,7 @@ function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'',
     else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
   if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
 const norm0=v=>String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-function tarCol(h){const n=norm0(h);if(/^code/.test(n))return'code';if(/^nom du dep|^nom du service/.test(n))return'dnom';if(/^(dep|service)/.test(n))return'dept';if(/^(lib|design|intitul|acte|service ou)/.test(n))return'lib';if(/^type|^categ/.test(n))return'type';if(/^(prix|tarif|montant|cout)/.test(n))return'prix';if(/^(actif|statut|etat)/.test(n))return'actif';return null}
+function tarCol(h){const n=norm0(h);if(/^code/.test(n))return'code';if(/^nom du dep|^nom du service/.test(n))return'dnom';if(/^(dep|service)/.test(n))return'dept';if(/^(lib|design|intitul|acte|service ou)/.test(n))return'lib';if(/^type|^categ/.test(n))return'type';if(/^(prix|tarif|montant|cout)/.test(n))return'prix';if(/^(actif|statut|etat)/.test(n))return'actif';if(/^(sur ordo|ordonnance|rx|prescription)/.test(n))return'rx';return null}
 function tarDept(v){const n=norm0(v);if(!n)return null;const up=String(v).trim().toUpperCase();if(DEPTS[up])return up;for(const k of CK)if(norm0(DEPTS[k].n)===n||norm0(DEPTS[k].s)===n)return k;return undefined}
 function tarType(v){const n=norm0(v);if(!n)return null;for(const[k,l]of Object.entries(TYPES))if(n===k||n===norm0(l)||n===norm0(l)+'s')return k;return undefined}
 async function tarifImport(file){if(!canTar())return;let rows;
@@ -741,28 +742,28 @@ async function tarifImport(file){if(!canTar())return;let rows;
   const byCode=Object.fromEntries(S.B.cat.map(c=>[c.code.toUpperCase(),c])),plan=[],errs=[],seen=new Set();
   rows.slice(hi+1).forEach((r,i)=>{const ln=hi+i+2,code=String(get(r,'code')).trim().toUpperCase(),lib=String(get(r,'lib')).trim(),pv=get(r,'prix'),prix=typeof pv==='number'?pv:num(pv);
     let dept=tarDept(get(r,'dept'));if(dept===null&&cols.includes('dnom'))dept=tarDept(get(r,'dnom'));const type=tarType(get(r,'type')),av=norm0(get(r,'actif'));
-    const actif=av===''?null:!/^(non|no|0|false|faux|inactif)$/.test(av);
+    const actif=av===''?null:!/^(non|no|0|false|faux|inactif)$/.test(av),rv=norm0(get(r,'rx')),rx=!isOff()||rv===''?null:!/^(non|no|0|false|faux)$/.test(rv);
     if(code&&seen.has(code))return errs.push(`ligne ${ln} : code ${code} en double`);if(code)seen.add(code);
     if(!(prix>=0))return errs.push(`ligne ${ln} : prix invalide`);if(dept===undefined)return errs.push(`ligne ${ln} : département inconnu « ${get(r,'dept')||get(r,'dnom')} »`);
     if(type===undefined)return errs.push(`ligne ${ln} : type inconnu « ${get(r,'type')} »`);
     const ex=code&&byCode[code];
-    if(ex){const ch={};if(lib&&lib!==ex.lib)ch.lib=lib;if(Math.abs(r2(prix)-ex.prix)>.0001)ch.prix=r2(prix);if(type&&type!==ex.type)ch.type=type;if(actif!=null&&actif!==ex.actif)ch.actif=actif;if(dept&&dept!==ex.dept)ch.dept=dept;
+    if(ex){const ch={};if(lib&&lib!==ex.lib)ch.lib=lib;if(Math.abs(prix-ex.prix)>=.005)ch.prix=+(+prix).toFixed(4);if(rx!=null&&ex.type==='produit'&&rx!==!!ex.rx)ch.rx=rx;if(type&&type!==ex.type)ch.type=type;if(actif!=null&&actif!==ex.actif)ch.actif=actif;if(dept&&dept!==ex.dept)ch.dept=dept;
       plan.push({k:Object.keys(ch).length?'mod':'same',code:ex.code,ch})}
     else{if(!lib)return errs.push(`ligne ${ln} : libellé manquant`);if(!dept)return errs.push(`ligne ${ln} : département manquant pour un nouveau tarif`);
       if(code&&!/^[A-Z0-9._-]{2,20}$/.test(code))return errs.push(`ligne ${ln} : code « ${code} » invalide`);
-      plan.push({k:'new',code,it:{dept,lib,type:type||'acte',prix:r2(prix),actif:actif??true}})}});
+      plan.push({k:'new',code,it:{dept,lib,type:type||(isOff()?'produit':'acte'),prix:+(+prix).toFixed(4),actif:actif??true,...(rx?{rx:true}:{})}})}});
   const nN=plan.filter(x=>x.k==='new').length,nM=plan.filter(x=>x.k==='mod').length,nS=plan.filter(x=>x.k==='same').length;
   if(!nN&&!nM)return toast(errs.length?`Aucune ligne importée. ${errs.slice(0,3).join(' ; ')}${errs.length>3?'…':''}`:'La grille est déjà à jour : aucune modification.');
   const ok=await new Promise(res=>{openD(`<h2>Charger la grille « ${esc(file.name)} »</h2>
     <p><b>${nN}</b> nouveau(x) tarif(s) · <b>${nM}</b> tarif(s) modifié(s) · ${nS} inchangé(s)${errs.length?` · <span style="color:var(--red)">${errs.length} ligne(s) ignorée(s)</span>`:''}</p>
-    ${nM?`<div class="scroll" style="max-height:200px"><table><tbody>${plan.filter(x=>x.k==='mod').slice(0,40).map(x=>`<tr><td>${esc(x.code)}</td><td>${Object.entries(x.ch).map(([k,v])=>k==='prix'?`prix ${nf2.format(byCode[x.code.toUpperCase()].prix)} → <b>${nf2.format(v)}</b>`:k==='actif'?(v?'réactivé':'désactivé'):k==='lib'?`libellé → ${esc(v)}`:k==='type'?`type → ${esc(TYPES[v])}`:`département → ${esc(DEPTS[v].s)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${nM?`<div class="scroll" style="max-height:200px"><table><tbody>${plan.filter(x=>x.k==='mod').slice(0,40).map(x=>`<tr><td>${esc(x.code)}</td><td>${Object.entries(x.ch).map(([k,v])=>k==='prix'?`prix ${nf2.format(byCode[x.code.toUpperCase()].prix)} → <b>${nf2.format(v)}</b>`:k==='actif'?(v?'réactivé':'désactivé'):k==='rx'?(v?'sur ordonnance':'sans ordonnance'):k==='lib'?`libellé → ${esc(v)}`:k==='type'?`type → ${esc(TYPES[v])}`:`département → ${esc(DEPTS[v].s)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`:''}
     ${errs.length?`<p class="muted" style="font-size:13px">${errs.slice(0,8).map(esc).join('<br>')}${errs.length>8?'<br>…':''}</p>`:''}
     <p class="muted">Les tarifs absents du fichier ne sont ni supprimés ni modifiés. Les actes déjà facturés gardent leur ancien prix.</p>
     <div class="act"><button class="btn" id="iN">Annuler</button><button class="btn p" id="iY">Appliquer</button></div>`,true);$('#iN').onclick=()=>{closeD();res(false)};$('#iY').onclick=()=>{closeD();res(true)}});
   if(!ok)return;
   await mutate(B=>{const bc=Object.fromEntries(B.cat.map(c=>[c.code.toUpperCase(),c]));
     for(const x of plan){if(x.k==='mod'){const c=bc[x.code.toUpperCase()];if(c)Object.assign(c,x.ch)}
-      else if(x.k==='new'){let code=x.code;if(!code||bc[code]){let i=1;do{code=x.it.dept+pad(i++)}while(bc[code])}const c={...x.it,code};B.cat.push(c);bc[code]=c}}});
+      else if(x.k==='new'){let code=x.code;if(!code||bc[code]){let i=1;do{code=x.it.dept+pad(i++)}while(bc[code])}const c={...x.it,code};B.cat.push(c);bc[code]=c;if(B.type==='officine'&&c.type==='produit')(B.stock??={})[code]??={seuil:10,lots:[]}}}});
   toast(`Grille chargée : ${nN} ajout(s), ${nM} modification(s).`)}
 document.addEventListener('change',e=>{if(e.target.id==='tarF'){const f=e.target.files[0];e.target.value='';if(f)tarifImport(f)}});
 function vAutor(){const m=S.meta,mem=Object.entries(m.members),inv=Object.entries(m.invites||{}),pend=allPend();
@@ -1752,7 +1753,7 @@ const ED={
   taux:{t:'le taux de change',save:async()=>{const v=num($('#aT').value);if(!(v>0)){toast('Saisissez un taux valide.');return false}if(v===S.B.taux){toast('Taux inchangé.');return true}await mutate(B=>{B.taux=v});toast('Taux de change mis à jour : 1 $ = '+nf0.format(v)+' FC.')}},
   tar:{t:'la grille tarifaire',start:()=>{S.tarBuf={}},reset:()=>{S.tarBuf={}},save:async()=>{const ch=Object.entries(S.tarBuf||{});if(!ch.length){toast('Aucune modification.');return true}
     for(const[,o]of ch)if('prix'in o&&!(o.prix>=0)){toast('Un prix est invalide.');return false}
-    await mutate(B=>{for(const[code,o]of ch){const c=B.cat.find(x=>x.code===code);if(c)Object.assign(c,o)}});toast(`${ch.length} tarif(s) mis à jour.`)}},
+    await mutate(B=>{for(const[code,o]of ch){const c=B.cat.find(x=>x.code===code);if(c){Object.assign(c,o);if(c.prix>0)delete c.pv;if(c.rx===false)delete c.rx}}});toast(`${ch.length} tarif(s) mis à jour.`)}},
   vitE:{t:'la vitrine de l’établissement',save:()=>vitESave()},
   cats:{t:'les catégories professionnelles',start:()=>{S.catBuf=[...proCats()]},reset:()=>{S.catBuf=null},save:async()=>{await mutate(B=>{B.proCats=[...S.catBuf].sort((a,b)=>a.localeCompare(b,'fr'))});toast('Catégories professionnelles enregistrées.')}},
   staff:{t:'les droits du personnel',start:()=>{S.staffBuf=JSON.parse(JSON.stringify(S.meta.members))},reset:()=>{S.staffBuf=null},save:async()=>{const B_=S.staffBuf;
@@ -2103,7 +2104,1165 @@ const AVIS=[['Conforme','g'],['Conforme avec réserves','o'],['Non conforme : d�
 const ISS_OFF=['Délivrée en totalité','Délivrée partiellement','Non délivrée : rupture de stock','Non délivrée : refus pharmaceutique','Non délivrée : désistement du client'];
 const ISSC_OFF={'Délivrée en totalité':'#0b7a75','Délivrée partiellement':'#d97706','Non délivrée : rupture de stock':'#c62828','Non délivrée : refus pharmaceutique':'#7c3aed','Non délivrée : désistement du client':'#475569'};
 const CTRL=['Identité du patient et du prescripteur','Posologies et durées de traitement','Interactions médicamenteuses','Contre-indications et allergies','Doublons thérapeutiques'];
-function newDBOff(nom){const B={v:1,type:'officine',nom,taux:2360,seq:{pat:0,dos:0,rec:0},cat:CAT_OFF.map(([dept,code,lib,type,prix,rx,pa])=>({dept,code,lib,type,prix,actif:true,...(rx?{rx:true}:{}),...(pa?{pa}:{})})),patients:{},dossiers:{},stock:{},mouv:[],fourn:['CAMESKIN','ASRAMES','Shalina Healthcare','Pharmakina','Grossiste local']};
+/* base de produits préenregistrés (export fourni par l'officine, prix convertis en $ au taux de 2 360 FC) :
+   code|libellé|prix de vente $|sur ordonnance|prix d'achat $|laboratoire ou fournisseur — prix 0 = prix variable, à fixer dans Tarifs */
+const CAT_OFF2=`DIS10000|3 FORT ces|1.2712|0|0|Prince pharma
+DIS10001|3 FORT INJ|1.2712|1|0|Prince pharma
+DIS10002|3 FORT sp|1.4407|0|0|Prince pharma
+DIS11063|3 PLUS FORT cp plqtt|0.6356|0|0|Unique pharma
+DIS11064|3 PLUS FORT inj amp|0.1271|1|0|Unique pharma
+DIS11065|3 PLUS FORT sp|0.8475|0|0|
+DIS11067|A DEM crème gd|1.9068|0|0|Prince pharma
+DIS11066|A DEM crème pt|1.2712|0|0|Prince pharma
+PAR10004|A DEM savon|1.0593|0|0|Prince pharma
+DIS10003|A DEM sol|0|0|0|Prince pharma
+DIS10005|AAS JUNIOR 100 MG 30CES|0|0|0|
+DIS10006|ABA FORT inj|0|1|0|
+PAR10007|ABAISSE LANGUE|0|0|0|
+DIS10008|ACIDE FOLIQUE (AVEFOLIC) ces|0|0|0|
+DIS11097|ACIDE FOLIQUE cp|0.0847|0|0|Moon pharma
+DIS10009|ACILOC CP 300MG B 20CES|0|0|0|Autres Médocs
+DIS10010|ACILOC INJ B 5|7.6271|1|0|Autres Médocs
+DIS10011|ACTAPULGITE paqt|0|0|0|
+DIS10012|ACTM LUMITER adt|0|0|0|Autres Médocs
+DIS10013|ACTM LUMITER eft|0|0|0|Autres Médocs
+DIS11139|ACTRAPID 100 UI|9.322|1|0|Spécialités pharma
+DIS10486|ACTRAPID 40 UI|6.3559|1|0|Spécialités pharma
+DIS10014|ADALATE 10MG 30CES|0|1|0|
+DIS10015|ADALATE LP 20MG 30CES|0|1|0|Autres Médocs
+DIS10016|ADRENALINE inj|0.1271|1|0|Spécialités pharma
+DIS10017|ADRINE sp|0|0|0|
+DIS10018|AERIUS cp 5mg|6.7797|0|0|
+DIS10019|AERUS sp|0|0|0|
+PAR10021|AIGUILLE A PONCTION LOMBAIRE G22)|0|0|0|Autres Médocs
+PAR10022|ALAIZE 1 sachet|0.4237|0|0|Allison pharma
+DIS10023|ALBART 225mg inj|0|1|0|Autres Médocs
+DIS10024|ALBENTEL 400mg ces|0.7627|0|0|
+DIS10025|ALBENTEL sp|1.0169|0|0|Allison pharma
+DIS10026|ALCEF 1g (CEFOTAXIME)|1.4407|1|0|Allison pharma
+DIS10027|ALCEF inj|0|1|0|
+PAR10028|ALCOOL DENATURE|0.4237|0|0|Unique pharma
+PAR10029|ALCOOL IODE|0.6356|0|0|Unique pharma
+DIS10030|ALDACTONE 50mg|5.1695|1|0|
+DIS10031|ALDOMET 250MG 30CES|0|1|0|
+DIS10032|ALDOMET 500MG 30CES|0|1|0|
+DIS10033|ALEZE( LEVONORGESTREL)|0|1|0|
+DIS10034|ALLERGINE ces|0|0|0|
+DIS10035|ALUDOC 80/480|0|0|0|
+DIS10036|ALUDOC DS cp|0|0|0|
+DIS10037|ALVITYL SP|11.0169|0|0|Spécialités pharma
+DIS10038|AMIDOL C sp|0|0|0|Shalina pharma
+DIS10039|AMIDOL ces|0.2119|0|0|Shalina pharma
+DIS11116|AMIDOL COLD & flu tabs 4T|0.339|0|0|Shalina pharma
+DIS10040|AMIFER sp|6.7797|0|0|Spécialités pharma
+DIS10041|AMIGIN cp|0|0|0|
+DIS10042|AMIGYN cp|1.2288|0|0|Allison pharma
+DIS11009|AMIKACIN inj 100mg|0.6356|1|0|Unique pharma
+DIS11010|AMIKACIN inj 500mg|1.0593|1|0|Unique pharma
+DIS10043|AMINOPHILINE inj|1.2712|1|0|
+DIS10044|AMINOPHYLLINE 100mg ces|0.1271|1|0|Moon pharma
+DIS10045|AMLOR 10MG B30|11.1441|1|0|
+DIS10046|AMLOR 5MG B30|0|1|0|
+DIS11162|AMLOX 10mg plqtt|1.4831|1|0|Shalina pharma
+DIS11163|AMLOX 5mg plqtt|1.2712|1|0|Shalina pharma
+DIS10049|AMOL G creme|0|0|0|
+DIS10053|AMOXIN SP 125mg|0.5085|1|0|Shalina pharma
+DIS10051|AMOXY 1g inj|0.339|1|0|Shalina pharma
+DIS10050|AMOXY 500mg caps|0.6356|1|0|Shalina pharma
+DIS10054|AMOXY caps 250mg|0.4237|1|0|Shalina pharma
+DIS10052|AMOXYCILLINE 250mg sp|0|1|0|
+DIS11038|AMPICILLINE inj|0.339|1|0|Unique pharma
+DIS10055|ANAFLAM ces|0.4237|0|0|Shalina pharma
+DIS10056|ANAFLAM sp|0.8475|0|0.85|Shalina pharma
+DIS10057|ANGINOVAG|0|0|0|
+DIS10058|ANSET ces|1.9068|0|0|Moon pharma
+DIS10059|ANSET INJ|1.3983|1|0|Moon pharma
+DIS10060|ANSET sp 30 ml|1.9068|0|0|Moon pharma
+DIS10061|ANSET SUPPO|0|0|0|
+DIS11041|ANTIGALE pmde|0.4237|0|0|Unique pharma
+DIS10062|ANTOUGINE sp|0|0|0|
+DIS10063|APPETIT PLUS ces|0.339|0|0|Moon pharma
+PAR10064|AQUATABS ces|0|0|0|
+DIS10065|ARAUBACT (levofoxacine) ces|0|1|0|
+DIS10066|ARAUBACT (levofoxacine) inj|0|1|0|Autres Médocs
+DIS10067|ARAUCLAV DUO ces|0|1|0|
+DIS10068|ARAUCLAV Nourisson|5.7203|1|0|
+DIS10069|ARAUFIX (CEFIXIME) ces 200mg|4.0254|1|0|
+DIS10070|ARAUFIX sp|4.7458|0|0|
+DIS11078|ARAUMET inf|0.7203|1|0|Moon pharma
+DIS10071|AREUS 5mg Ces|0|0|0|
+DIS10072|ARGYROL 0.5 avec emballage|0|0|0|
+DIS10073|ARGYROL 0.5 FAURE COLLYRE|0|0|0|
+DIS10074|ARGYROL 1 FAURE COLLYRE|0|0|0|
+DIS11014|ARH 120|2.1186|1|0|Unique pharma
+DIS11013|ARH 150|2.7542|1|0|Unique pharma
+DIS11012|ARH 180|3.3898|1|0|Unique pharma
+DIS11018|ARH 210|4.2373|1|0|Unique pharma
+DIS11011|ARH 270|0|1|0|Unique pharma
+DIS11017|ARH 30|1.1441|1|0|Unique pharma
+DIS11016|ARH 60|1.4831|1|0|Unique pharma
+DIS11015|ARH 90|1.9068|1|0|Unique pharma
+DIS10075|ARODERM POUDRE MEDICAL|0|0|0|
+DIS10076|ARTANE 5MG|6.4407|1|0|Autres Médocs
+DIS10077|ARTE PLUS|0|0|0|
+DIS10078|ARTEQUICK ces|4.661|1|0|
+DIS10079|ARTES 120 mg|5.7203|1|0|
+DIS10080|ARTES 180 mg|9.5339|1|0|
+DIS10081|ARTES 30 mg inj|0|1|0|
+DIS10082|ARTES 60mg inj|0|1|0|
+DIS11146|ARTESUNATE PLUS cp|3.178|1|0|Spécialités pharma
+DIS11048|ARTHEFAN sp|2.7542|0|0|Unique pharma
+DIS10083|ARTHEMETHER inj 80|0.2119|1|0|Unique pharma
+DIS10084|ASCORIL sp|0|0|0|Autres Médocs
+DIS10085|ASCORVIT (vitamine C) sp|0|0|0|
+DIS10086|ASP 81 30 ces|0|0|0|
+DIS10087|ASPEGIC paqt|0|0|0|
+DIS10088|ASPIRINE cp 500mg|0.2119|0|0|Shalina pharma
+DIS11150|ASPIRINE jr|2.5424|0|0|Spécialités pharma
+DIS11155|ASTYMIN C gtte|2.7542|0|0|Spécialités pharma
+DIS10089|ASTYMIN inf|16.1017|1|0|Spécialités pharma
+DIS10090|ASTYMINE sp|6.7797|0|0|Spécialités pharma
+DIS11024|ASU 120|1.9068|1|0|Unique pharma
+DIS11023|ASU 150|2.7542|1|0|Unique pharma
+DIS11022|ASU 180|3.178|1|0|Unique pharma
+DIS11028|ASU 210|0|1|0|Unique pharma
+DIS11021|ASU 240|3.6017|1|0|Unique pharma
+DIS11027|ASU 30|1.1864|1|0|Unique pharma
+DIS11026|ASU 60|1.5678|1|0|Unique pharma
+DIS11025|ASU 90|0|1|0|Unique pharma
+DIS10092|AT 120 inj|5.0847|1|0|
+DIS10093|AT 180 mg|7.6271|1|0|
+DIS10094|AT 240 mg|9.661|1|0|
+DIS10095|AT 30 inj|2.5424|1|0|
+DIS10096|AT 60 inj|4.0254|1|0|
+DIS10097|ATOZ sp|2.9237|0|0|Unique pharma
+DIS10098|ATROPINE inj|0|1|0|
+DIS10100|AUGMENTIN cp 500mg ADT|10.5932|1|0|Spécialités pharma
+DIS10102|AUGMENTIN paqt|0|1|0|
+DIS10099|AUGMENTIN SP ENF 100mg|8.4746|1|0|Spécialités pharma
+DIS10101|AUGMENTIN sp NRS|6.6949|1|0|Spécialités pharma
+DIS10103|AZANTAC 50mg|0|1|0|Autres Médocs
+DIS10104|B THER 150mg|0|1|0|Autres Médocs
+DIS10146|B-THER 225mg inj|0|1|0|Autres Médocs
+DIS10105|BABYVIT GOUTTE ( MULTIVIT)|0|0|0|
+DIS10106|BACTOX 500MG|0|1|0|
+DIS10107|BACTOX POUDRE SP 500MG|0|1|0|
+DIS10108|BACTRIM 400M/80mg IMPORTE|0|1|0|
+DIS10109|BACTRIM FORTE 480 mg ces|5.339|1|0|
+DIS10110|BACTRIM simple|0|1|0|
+DIS10111|BACTRIM sp|0|1|0|
+PAR10112|BAND AID (petIte bande pr plaie)|0|0|0|
+PAR10113|BANDE CAMBRIQUE 10cm|0.7203|0|0|
+PAR10114|BANDE CAMBRIQUE 5cm|0.678|0|0|
+PAR10116|BANDE ELASTIQUE 10cm|0.5932|0|0|Moon pharma
+PAR10117|BANDE ELASTIQUE 15cm|0.8051|0|0|Moon pharma
+PAR11099|BANDE ÉLASTIQUE 20cm|1.6949|0|0|Moon pharma
+PAR10118|BANDE ELASTIQUE 5cm|0.339|0|0|Moon pharma
+PAR10119|BANDE PLATREE 10cm|0|0|0|
+PAR10120|BANDE PLATREE 15cm|0|0|0|
+DIS10121|BANEOCIN CREME|0|0|0|
+DIS10122|BANEOCIN poudre|0|0|0|
+DIS10123|BATOX 250mg sp|0|1|0|
+DIS10124|BATOX 500mg sp|0|1|0|
+PAR10125|BAUME DE NERFS gd format|1.7797|0|0|Unique pharma
+PAR10126|BAUME DE NERFS pt format|1.3559|0|0|Unique pharma
+PAR10127|BAUME LEOPARD TUBE|4.1525|0|0|Shalina pharma
+DIS10128|BENERVA cp|3.8136|0|0|Spécialités pharma
+DIS10129|BENZOATE D' OESTRADIOL|0|1|0|
+DIS10130|BENZOATE DE BENZYL 60ml|1.0593|0|0|Unique pharma
+DIS10131|BETADINE sol dermique|4.2373|0|0|Spécialités pharma
+DIS10132|BETADINE sp GYNECO|4.0254|0|0|
+DIS11118|BETASOL crème gd|0|0|0|Shalina pharma
+DIS11117|BETASOL crème pt|0.6356|0|0|Shalina pharma
+DIS10133|BETATOUX sp|0|0|0|
+DIS10134|BETOPTIC COLLYRE|0|1|0|Autres Médocs
+PAR10135|BICARBONATE DE SOUDE|0.2542|0|0|
+DIS10136|BIEN MANGER ces|1.0593|0|0|
+DIS10137|BIEN MANGER sp|0|0|0|
+DIS10138|BIOFORCE sp|0|0|0|
+DIS11031|BLEU DE MÉTHYLÈNE|0.4237|0|0|Unique pharma
+DIS10139|BON APPETI VITEX ces|2.1186|0|0|
+DIS10140|BON APPETI VITEX sp|4.2373|0|0|
+DIS10141|BON APPETIT ces|1.1441|0|0|
+DIS10142|BRONCHALENE adt sp|0|0|0|
+DIS10143|BRONCHALENE eft sp|0|0|0|
+DIS10144|BRUFEN cp|2.1186|0|0|Spécialités pharma
+DIS10145|BRUFEN SP PEDIATRIQUE|7.6271|0|0|Spécialités pharma
+PAR10147|BUCCODENT SOLUTION|1.6949|0|0|Promed pharma
+DIS10148|BUDOC sp|1.2288|0|0|Unique pharma
+DIS10149|BUSCOPAN ces|0|1|0|
+DIS10150|BUSCOPAN inj|2.5424|1|0|Spécialités pharma
+DIS10151|C TAX P DRY|0|0|0|
+DIS10152|C XONE 1g|0|1|0|
+DIS10153|C XONE S 1,5g|0|1|0|
+DIS10154|C-4 ces CYPROHEPTADINE|0|0|0|
+DIS10155|C-4 ces CYPROHEPTADINE sp|0|0|0|
+DIS10156|CA C 1000 SANDOZ cp eff|4.322|0|0|
+DIS10157|CA C SANDOZ EFF|0|0|0|
+DIS11148|CAFEINE inj|0.8051|1|0|Spécialités pharma
+DIS10158|CAL C VITA cp eff|6.3559|0|0|Spécialités pharma
+DIS11122|CAL D cp|0|0|0|Shalina pharma
+DIS10159|CALCI DENK cp eff|0|0|0|
+DIS10160|CALCIDOS cp|0|0|0|
+DIS11068|CALCUL STOP|0|0|0|Prince pharma
+DIS10161|CALD PLUS ces|0|0|0|
+DIS11036|CALME inj|0|1|0|Unique pharma
+DIS10162|CALSEMINE sp|0|0|0|
+DIS11119|CANDERME crème|0|0|0|Shalina pharma
+DIS10163|CANDERME pdr 50g|0.8475|0|0|Shalina pharma
+DIS10164|CANDID CREME|0|0|0|
+DIS10165|CANDID POUDRE|0|0|0|
+DIS10167|CANDISTENE CREME|1.8644|0|0|Allison pharma
+DIS10168|CANDISTENE POUDRE|2.2881|0|0|Allison pharma
+DIS10169|CANDISTENE V6 OVULE|0|0|0|
+DIS10170|CARDIO AAS 28CES|0|0|0|Autres Médocs
+DIS10171|CARDIOASPIRINE cp|0|0|0|
+DIS10172|CATAFLAM ces|0|1|0|
+DIS10173|CATAPRESSAN cp|0|1|0|
+DIS10174|CATAPRESSAN INJ 5AMP|14.8305|1|0|Spécialités pharma
+PAR10175|CATHETER G16 couleur grise|0|0|0|
+PAR10177|CATHETER G18 couleur verte|0|0|0|
+PAR10178|CATHETER G20 couleur rose|0.339|0|0|
+PAR10179|CATHETER G22 couleur bleu|0.339|0|0|
+PAR10180|CATHETER G24 couleur jaune|0.339|0|0|
+DIS10181|CEDOCARD 10 MG B100CES|0|1|0|
+DIS10182|CEDOCARD 5 MG B 60CES|6.7797|1|0|Autres Médocs
+DIS11093|CEFAM cp|2.9237|1|0|Moon pharma
+DIS10183|CEFATAX inj|0.4237|1|0|
+DIS10184|CEFBACTAM 1,5g inj|4.322|1|0|
+DIS10994|Cefin cp|1.2712|1|0|Allison pharma
+DIS10993|Cefin inf|1.2712|1|0|Allison pharma
+DIS10995|Cefin sp|4.4068|1|0|Allison pharma
+DIS10185|CEFINIQUE ces 100 mg|2.7542|1|0|Unique pharma
+DIS10186|CEFINIQUE ces 200 mg|4.1525|1|0|Unique pharma
+DIS11040|CEFINIQUE sp|3.7712|1|0|Unique pharma
+DIS10187|CEFIXIME cp 200mg|1.4831|1|0|Moon pharma
+DIS10188|CEFIXIME cp 400mg|3.1356|1|0|Moon pharma
+DIS11092|CEFIXIME sp 100mg|2.1186|1|0|Moon pharma
+DIS11108|CEFOTAXIME 1g|0.5085|1|0|Shalina pharma
+DIS11069|CEFPODOX cp|5.678|1|0|Prince pharma
+DIS11070|CEFPODOX sp|5.678|1|0|Prince pharma
+DIS10189|CEFTRIAXONE 1g inj|0.5085|1|0|Shalina pharma
+DIS11157|CEFTRIN 1g|0|1|0|Allison pharma
+DIS10190|CEFTRIN PLUS inj|2.3305|1|0|Allison pharma
+DIS10191|CEFXON 1g|0|1|0|
+DIS10192|CEFXON S 750mg|0|1|0|
+DIS11145|CELESTENE gtte|7.4153|1|0|Spécialités pharma
+DIS10193|CEMYCINE ces 500mg|6.7797|0|0|Moon pharma
+DIS10194|CEMYCINE sp|5.4237|0|0|Moon pharma
+DIS11075|CEPIME 1g|7.1186|1|0|Moon pharma
+DIS10195|CEPRAS (cefoperazone) inj|0|1|0|
+DIS10196|CESATOUX sp|0|0|0|
+DIS10197|CETHER L ces|0|0|0|Moon pharma
+DIS10198|CETHER L eff ces|5.0847|0|0|Moon pharma
+DIS10199|CETHER L FORTE adt inj|0|1|0|Moon pharma
+DIS10200|CETHER L sp|4.4915|0|0|Moon pharma
+DIS11114|CEVITE cp|0.5085|0|0|Shalina pharma
+DIS11115|CEVITE sp|1.2712|0|0|Shalina pharma
+DIS10201|CHLORAMINE  10 ces|4.0254|0|0|
+DIS10202|CHLORAMPHENICOL COLLYRE|0.3814|1|0|
+DIS11091|CHLORPHENIRAMINE cp|0.5932|0|0|Moon pharma
+DIS10203|CHROPHENIRAMINE 4mg ces|0|0|0|
+DIS10204|CHRORAMPHENICOL 250 ces|0|1|0|
+DIS11055|CHYMAR cp|0.8475|1|0|Unique pharma
+DIS11054|CHYMAR inj|1.2288|1|0|Unique pharma
+DIS10205|CHYMOTRYPSINE B 30CES|0|1|0|
+DIS10206|CHYMOTRYPSINE INJ B 6|0|1|0|
+DIS10207|CHYNOTRYPSINE (CHYMAR,MAXIMORAL)|0|1|0|
+DIS10208|CIFIN 200mg inj|0|1|0|
+DIS10209|CIFIN ces 500 mg|0|1|0|
+DIS10210|CIFIN DX collyre|0|1|0|
+DIS10211|CIFIN sp|0|1|0|
+DIS10212|CIFIN TZ ces|0|1|0|
+DIS11029|CIPRO inf|0.4237|1|0|Unique pharma
+DIS10213|CIPROFLOXACINE cp|0.4237|1|0|Unique pharma
+DIS10214|CIPROFLOXACINE inf|0|1|0|
+DIS10215|CIPRONAT 250 MG|4.5339|1|0|
+DIS10216|CIPRONAT 500 MG|4.8305|1|0|
+DIS10217|CIPRONAT 750mg|6.3136|1|0|
+DIS10218|CIPROQUE collyre|0|1|0|
+DIS10219|CIPROS PLUS|0|1|0|
+DIS11080|CITRIMEX cp|0|0|0|Moon pharma
+DIS10220|CITRIMEX DT cp|1.9915|0|0|Moon pharma
+DIS10238|CITRIMEX sp|1.9915|0|0|Moon pharma
+DIS10221|CLAMOXYL 125MG SP|0|1|0|
+DIS10223|CLAMOXYL 250 MG SP|0|1|0|
+DIS10224|CLAMOXYL 500MG|0|1|0|
+DIS10222|CLAMOXYL cp 1g|7.2034|1|0|Spécialités pharma
+DIS10225|CLAMOXYL cp 500mg|7.2034|1|0|Spécialités pharma
+DIS10226|CLAMOXYL sp 500mg|4.4492|1|0|Spécialités pharma
+DIS10227|CLARA POUDRE 150 mg|0|0|0|
+DIS10228|CLARA POUDRE 50 mg|0|0|0|
+DIS10229|CLARINEZ 0.1 %|1.0593|0|0|Shalina pharma
+DIS10230|CLARINEZ 0.5 % ENF|1.0593|0|0|Shalina pharma
+DIS10231|CLHRORAMPHENICOL sp|0|1|0|
+DIS10232|CLIFA 150mg inj|2.3305|1|0|Moon pharma
+DIS10233|CLIFA 300mg inj|3.7288|1|0|Moon pharma
+DIS10234|CLIFA 600mg inj|2.1186|1|0|Moon pharma
+DIS10235|CLIFA ces 300mg|4.8305|1|0|Moon pharma
+DIS10236|CLIFA ces 600mg|6.6102|1|0|Moon pharma
+DIS10237|CLIFA cp 150mg|5.7203|1|0|Moon pharma
+DIS10239|CLODEX COLLYRE 5ML|0|0|0|
+DIS10240|CLOMID CES|10.1695|1|0|
+PAR10241|CLORIN PURIFIANT D'EAU|0|0|0|
+DIS10242|CLOTRIL BG creme|0|0|0|
+DIS10243|CLOTRISAN poudre|0|0|0|
+DIS10244|CLOXACILLINE sp|0|1|0|
+DIS10245|CO ARINATE adt|5.5085|1|0|Spécialités pharma
+DIS10246|CO ARINATE FDC eft|0|1|0|
+DIS10247|CO ARTESIANE 120m lsp|0|1|0|
+DIS11047|Co ARTHER sp|2.5|0|0|Unique pharma
+DIS10249|CO-ARTESIANE 60ml sp|6.5254|1|0|Spécialités pharma
+DIS10996|Co-Rimetar cp|3.3898|0|0|Allison pharma
+DIS10248|COARTEM 40 480 ces|9.0678|1|0|
+DIS10250|COFEX sp|1.3559|0|0|Autres Médocs
+DIS10251|COLCHICINE|7.2034|1|0|
+PAR10252|COLD GRIP INHALER|0.4237|0|0|
+DIS10253|COLLYRE BLEU|0|0|0|
+DIS10255|COMBATTRIN cp|2.9661|1|0|Spécialités pharma
+DIS10256|COMBATTRIN sp|0|1|0|
+DIS10997|COMBAVER cp|1.6949|0|0|Allison pharma
+DIS10257|COMBAVER sp|1.6949|0|0|Allison pharma
+PAR10258|COMPRESSE STERILE|0.2119|0|0|Unique pharma
+PAR10259|CONFO|0.6356|0|0|
+PAR10260|CONFORT CLASSIC|0|0|0|
+PAR10261|CONFORT NORMAL|0|0|0|
+PAR10262|CONFORT PROFESSIONNEL|0|0|0|
+PAR10263|CONFORT REGULAR|0|0|0|
+DIS10264|CORRECTOL COLLYRE|0|0|0|
+DIS10265|CORTISTAR SUPPO|0|0|0|
+DIS11088|COTRIMOXAZOLE cp|2.2881|1|0|Moon pharma
+DIS11089|COTRIMOXAZOLE forte|4.4068|1|0|Moon pharma
+DIS11090|COTRIMOXAZOLE sp|0|1|0|Moon pharma
+PAR10266|CRAYON DE NITRATE D'ARGENT|5.9322|0|0|
+DIS11060|CXONE 1g|2.2881|1|0|Prince pharma
+DIS11062|CXONE S 1,5g|3.1356|1|0|Prince pharma
+DIS11061|CXONE S 750|2.2034|1|0|Prince pharma
+DIS10267|CYCLOMAX OVULE|0|0|0|
+DIS10268|CYPOMEX|1.4831|0|0|
+DIS10269|CYPOMEX sp|1.0593|0|0|Moon pharma
+DIS10270|CYPROVITAL sp|0|0|0|
+DIS10271|DAFALGAN 1g|0|0|0|
+DIS10272|DAFALGAN 500 mg|0|0|0|
+DIS10273|DAFLON ces|0|0|0|
+DIS10274|DAFRACLAV cp|14.5763|1|0|
+DIS10275|DAKIN SOLUTION|0.2966|0|0|Unique pharma
+DIS10276|DAKTARIN CREME|0|0|0|Autres Médocs
+DIS10277|DALACIF cp 300 mg|0|1|0|
+DIS10278|DALACINE 300MG|16.7373|1|0|
+DIS10279|DALACLIF 600 mg inj|0|1|0|
+DIS10280|DALACLIF cp 600 mg|0|1|0|
+DIS10281|DALACLIF inj 300 mg (clindamycine)|0|1|0|
+DIS10282|DAONIL 5MG B21|0|1|0|Autres Médocs
+DIS10283|DAVICLAV inj 1,5g|0|1|0|Prince pharma
+DIS11071|DAVIGRA 100mg cp|0.8475|1|0|Prince pharma
+DIS10284|DAVIGRA 50mg cp|0.6356|1|0|Prince pharma
+DIS10285|DEBRIDAT ADT SP|0|0|0|
+DIS10286|DEBRIDAT EFT SP|0|0|0|Autres Médocs
+DIS10287|DECAVITIL sp|1.0593|0|0|Unique pharma
+DIS10288|DECONTRACTIL 250mg ces|0|0|0|
+DIS10289|DECONTRACTYL 250CES|0|0|0|
+PAR10290|DECONTRACTYL BAUME|7.3305|0|0|
+DIS10291|DERMACIDAL  SOLUTION 125ml|3.178|0|0|Unique pharma
+DIS10292|DERMOBACTER GD FORMAT|0|0|0|
+DIS10293|DERMOBACTER petit 125ml|4.8729|0|0|Spécialités pharma
+DIS10294|DESLORA cp|0|0|0|
+DIS10295|DESLORA sp|0|0|0|
+PAR10296|DETTOL LIQUID|0|0|0|
+PAR10297|DETTOL SAVON|0|0|0|
+DIS10298|DEXACORT|2.0339|1|0|
+DIS10299|DEXAMETHASONE 4mg inj|0.2119|1|0|Unique pharma
+DIS10300|DEXAMETHASONE cp|0.0847|1|0|Moon pharma
+DIS11161|DEXAMEX cp|0.1483|1|0|Moon pharma
+DIS10301|DEXAN COLLYRE|0|1|0|
+DIS10302|DEXAQUINE POMMADE|0|0|0|Autres Médocs
+DIS10303|DEXIBU (DEXIBUPROFEN) sp|0|0|0|Autres Médocs
+DIS10304|DEXOL cp|0|0|0|
+DIS10305|DEXOL sp|3.178|0|0|
+DIS10306|DEXORANGE  sp|0|0|0|Autres Médocs
+DIS10307|DEXTROSE inf|0|1|0|
+DIS11077|DIAXONE inj|0|1|0|Moon pharma
+DIS10308|DIAZEPAM ces|0|1|0|Unique pharma
+DIS10309|DIAZEPAM inj|0.6356|1|0|Unique pharma
+DIS10310|DICLODENK 100mg suppo|5.5085|1|0|Autres Médocs
+DIS10311|DICLOFENAC 50mg|0.0847|0|0|Moon pharma
+DIS10312|DICLOFENAC 75mg inj|0.1695|1|0|Unique pharma
+DIS10313|DICLOFENAC FORTE cp|0.2119|0|0|Moon pharma
+DIS10314|DICLOFENAC SUPPO|1.0593|0|0|Moon pharma
+DIS10315|DICYNONE 250MG INJ|0|1|0|
+DIS10316|DICYNONE 500MG 20CES|0|1|0|
+DIS11079|DIGEST sachet|0.4237|0|0|Moon pharma
+DIS10317|DIMAGEL sp|0|0|0|Autres Médocs
+DIS10318|DIPERAKINE|4.8729|0|0|
+DIS10319|DIPERAKINE sp|4.5763|0|0|Unique pharma
+DIS10320|DIPIFER sp|4.2373|0|0|Spécialités pharma
+DIS10321|DIPROSON CREME|0.5508|0|0|Shalina pharma
+DIS10322|DIPYRONE 2,5g|0|0|0|
+PAR10323|DIVA princesse|0|0|0|
+PAR10324|DIVA regular|0|0|0|
+PAR10325|DIVA super|0|0|0|
+DIS10326|DOLA CR|1.6949|0|0|
+DIS10327|DOLA GEL creme|1.6949|0|0|
+DIS10328|DOLADOL|0|0|0|
+DIS10330|DOLAREN CREME|4.4492|0|0|
+DIS10331|DOLAREN plus cp|1.0169|0|0|Allison pharma
+DIS10332|DOLAREN PLUS SPRAY|0|0|0|
+DIS10333|DOLAREN RAPIDE cp|0.5085|0|0|Allison pharma
+DIS10334|DOLIPRANE 100 MG SUPPO BB|3.3898|0|0|
+DIS10335|DOLIPRANE 150 MG SUPPO EFT|3.178|0|0|Spécialités pharma
+DIS10336|DOLIPRANE 1g eff|2.7542|0|0|Spécialités pharma
+DIS10338|DOLIPRANE 500 MG EFF|0|0|0|Spécialités pharma
+DIS10340|DOLIPRANE sp|0|0|0|Spécialités pharma
+DIS10341|DOLIPRANE suppo  300mg|3.3475|0|0|Spécialités pharma
+DIS10342|DOLIPRANE suppo 100mg|3.3475|0|0|Spécialités pharma
+DIS10343|DOLIPRANE suppo 200mg|3.3051|0|0|
+DIS10339|DOLIPRANE VIT C|4.2797|0|0|Spécialités pharma
+DIS10344|DOXY 200 MG|0|1|0|
+DIS10345|DOXY DENK 200 MG|0|1|0|
+DIS10346|DOXYCYCLINE 100mg|2.8814|1|0|
+DIS10347|DR COLD inj|2.2881|1|0|
+DIS10348|DR COLD POCH 4ces|0|0|0|
+DIS10349|DR COLD sp|0|0|0|
+DIS10350|DULCOLAX ces (laxaque)|0|0|0|
+DIS10351|DUPHALAC scht|0.4025|0|0|Spécialités pharma
+DIS10352|DUPHALAC sp (sol buvable)|4.2373|0|0|Spécialités pharma
+DIS10353|DUPHASTON 10MG|4.322|1|0|
+DIS10354|DYNAMOGENE B 20AMP|0|0|0|
+DIS10355|DYNAVIT sp|0|0|0|Autres Médocs
+DIS10356|DYPIRONE goutte|0|0|0|
+DIS10357|EAU DIGESTIVE fl|0|0|0|Moon pharma
+DIS10358|EAU DIGESTIVE sp|0.5085|0|0|Moon pharma
+PAR10359|EAU DISTILLEE|0.1695|0|0|Unique pharma
+DIS10360|EFFERALGAN 1g cp|2.5847|0|0|Spécialités pharma
+DIS11151|EFFERALGAN sp|2.9237|0|0|Spécialités pharma
+DIS10361|EFFERALGAN VIT C 500mg|1.2712|0|0|Spécialités pharma
+DIS10362|EFISHAL ces 200mg|0|0|0|
+DIS10363|EKON DT ces|2.4576|0|0|
+DIS10364|ENACURE 5 MG|0|1|0|Autres Médocs
+PAR10365|ENO paqt|0|0|0|
+DIS11032|EOSINE AQUEUSE|1.2712|0|0|Unique pharma
+DIS10366|EPHEDRINE 50mg inj|0|1|0|
+PAR10367|EPICRANIEN G21|1.0593|0|0|
+PAR10368|EPICRANIEN G23|0.9322|0|0|
+DIS10369|EPIDERM CREME gd|0.8475|0|0|Shalina pharma
+DIS10370|EPIDERM CREME petit|0.4237|0|0|Shalina pharma
+DIS11058|ERYTHROMYCINE cp|0.8475|1|0|Unique pharma
+DIS10371|ERYTHROMYCINE IMPORTE 250 mg sp|0|1|0|
+DIS10372|ERYTROMYCINE (GENERIQUE) 250mg sp|0|1|0|Autres Médocs
+DIS10373|ERYTROMYCINE (GENERIQUE) 500mg|0|1|0|Autres Médocs
+DIS10374|ERYTROMYCINE (GENERIQUE)125mg  sp|0|1|0|Autres Médocs
+DIS10375|ESIDREX ces 25mg|5.3814|1|0|
+DIS10376|EUCALYPTOL sp|1.7797|0|0|
+DIS10377|EXACIL 0,5mg inj|0|1|0|
+DIS10378|EXACYL 1g buvable|0|1|0|
+DIS10379|EXOPHENE POUDRE|0|0|0|
+DIS10380|FALCIDOX POCH 3ces|1.1441|1|0|Allison pharma
+DIS10381|FANSIDAR ces|2.9237|1|0|Spécialités pharma
+DIS10382|FEDROP PLUS gtte|0|0|0|
+DIS10383|FEFOL cp|0|0|0|
+DIS10384|FEMACLIN OVULE|3.7288|0|0|
+DIS10385|FEMMEX ces|0|0|0|
+DIS11098|FER cp|0.0847|0|0|Moon pharma
+DIS11152|FERDROP gtte|6.8644|0|0|Spécialités pharma
+DIS11051|FERIUM cp|1.4831|0|0|Unique pharma
+DIS11052|FERIUM sp|0|0|0|Unique pharma
+DIS10386|FERROX PLUS sp|0|0|0|
+DIS10387|FERVEX paqt (8 scht)|4.8729|0|0|Spécialités pharma
+DIS11166|FERVEX scht|0.6356|0|0|Spécialités pharma
+DIS10388|FINATUX sp|0|0|0|Autres Médocs
+DIS10389|FLAGYL 250 mg ces|0|1|0|
+DIS10390|FLAGYL 4% sp|0|1|0|
+DIS10391|FLAGYL 500mg ces|0|1|0|
+DIS10392|FLAGYL sp|6.5678|1|0|
+DIS10393|FLAMAZINE creme|0|0|0|Spécialités pharma
+DIS10394|FLAMO ces|0|0|0|
+DIS10395|FLAZINE CREME|1.9068|0|0|Shalina pharma
+DIS10396|FLEMING 1g|0|1|0|
+DIS10397|FLEMING 562,5 mg ces|9.9576|1|0|
+DIS10398|FLEMING sp|0|1|0|
+DIS10399|FLOXAPEN (FLOXACILLINE) 250 mg sp|0|1|0|
+DIS10400|FLOXAPEN (FLOXACILLINE) cp|0|1|0|
+DIS10401|FLOXAPEN(FLOXACILLINE) 125 mg sp|0|1|0|
+DIS10402|FLUCAZOL 100MG|0|1|0|Autres Médocs
+DIS10403|FLUCITHALMIC tube|0|0|0|
+DIS10404|FLUDEX 1,5MG 30CES|0|1|0|Autres Médocs
+DIS10405|FLUDITEC ADT|4.7458|0|0|Spécialités pharma
+DIS10406|FLUDITEC EFT|4.4492|0|0|Spécialités pharma
+DIS10407|FLUX gellule (FLUCLOXACILLINE)|3.6017|1|0|Unique pharma
+DIS10408|FLUX sp 125mg (FLUCLOXACILLINE)|4.2373|1|0|Unique pharma
+DIS10409|FLUX Sp 250mg (FLUCLOXACILLINE)|5.8475|1|0|Unique pharma
+DIS10410|FORCAPETI cp|0|0|0|
+DIS10411|FORCAPETI sp|1.1864|0|0|
+DIS11153|FORLAX pqt (10 scht)|5.5085|0|0|Spécialités pharma
+DIS11167|FORLAX scht|0.6356|0|0|Spécialités pharma
+DIS10412|FORMETIN 850mg (METFORMINE)|0|1|0|Autres Médocs
+DIS10413|FORTALINE ces|6.7373|0|0|
+DIS10414|FORTALINE sp|0|0|0|
+DIS10415|FRUSEMIDE 20mg|0|1|0|
+DIS10416|FRUSEMIDE inj|0|1|0|
+DIS10417|FUNBACT grand CREME|0|0|0|Unique pharma
+DIS10418|FUNBACT petit CREME|1.2288|0|0|Unique pharma
+PAR10419|FUNBACT SAVON|1.1864|0|0|Unique pharma
+DIS10420|FURADENTINE|0.2119|0|0|Unique pharma
+DIS11085|FUROSEMIDE cp|0.0847|1|0|Moon pharma
+PAR10421|GANTS NON STERILE (vrac)|0.2119|0|0|Unique pharma
+PAR10422|GANTS STERILE|0.4237|0|0|Unique pharma
+DIS10423|GASTROCID sp|0|0|0|
+DIS10424|GASTROMEX sp|1.6949|0|0|Moon pharma
+DIS10425|GAVISCON pqt (24 scht)|10.5932|0|0|Spécialités pharma
+DIS11168|GAVISCON scht|0.5085|0|0|Spécialités pharma
+DIS10426|GAVISCON sp|8.8983|0|0|Spécialités pharma
+DIS10428|GAZ HYDROHILE GF|1.8644|0|0|
+DIS10429|GAZ HYDROHILE PF|0|0|0|
+DIS10430|GENTAMYCINE 80mg inj|0.2119|1|0|Unique pharma
+DIS10431|GENTAMYCINE collyre|0|1|0|
+PAR10432|GERMOL LIQUID 100ml|1.4831|0|0|Shalina pharma
+PAR11121|GERMOL LIQUID 50ml|0.8475|0|0|Shalina pharma
+PAR10433|GERMOL SAVON|0.7203|0|0|Shalina pharma
+PAR11043|GHGF|0.4237|0|0|Unique pharma
+PAR11044|GHPF|0.2119|0|0|Unique pharma
+DIS10434|GLIBEN M cp|2.7119|1|0|Shalina pharma
+DIS10435|GLUCONATE DE CALCIUM amp|0.1695|0|0|Spécialités pharma
+DIS10436|GLUCOPHAGE 500mg ces|3.5169|1|0|Autres Médocs
+DIS10437|GLUCOPHAGE retard 850mg ces|0|1|0|Autres Médocs
+DIS10438|GLUCOSE HYPERTONIQUE|4.8729|0|0|
+DIS10439|GODISA POMMADE|1.2288|0|0|Unique pharma
+DIS10440|GOGYNAX CREME|1.0593|0|0|Shalina pharma
+DIS10441|GOGYNAX OVULE|1.1017|0|0|Shalina pharma
+DIS10442|GOUTTE BLEU collyre|0|0|0|
+DIS10443|GRIPPAL adt sp|2.1186|0|0|Unique pharma
+DIS10444|GRIPPAL caps|1.9068|0|0|Unique pharma
+DIS10445|GRIPPAL ENFANT sp|1.6525|0|0|Unique pharma
+DIS10446|GRIPPAL nrs sp|1.4831|0|0|Unique pharma
+DIS10447|GRISEOFULVINE cp|1.0593|1|0|Unique pharma
+DIS10448|GYNODAKTARIN 400MG|0|0|0|Autres Médocs
+DIS10449|GYNOKLEEN|0|0|0|
+DIS10450|HAEMERON sp|0|0|0|
+DIS10451|HAEMEX sp|0|0|0|
+DIS10452|HAEMUP sp|0|0|0|Autres Médocs
+DIS11165|HALDOL 5mg 10 cp|1.8644|1|0|Spécialités pharma
+DIS10453|HALDOL 5mg 30 cp|5.4661|1|0|Spécialités pharma
+DIS10454|HELMINTOX CES 250MG|0|1|0|
+DIS10455|HELMINTOX paqt 15ML|0|1|0|
+DIS10456|HELMINTOX paqt SP|0|1|0|Spécialités pharma
+DIS10457|HEMOFER ces|0|0|0|Autres Médocs
+DIS10458|HEMOFORCE PLUS sp|2.7542|0|0|Shalina pharma
+DIS11130|HEMOFORCE PLUS ZINC sp|2.9661|0|0|Shalina pharma
+DIS10459|HEMOGLOBINE B12 sp|1.4831|0|0|Unique pharma
+DIS10460|HEMOREX ces|5.8475|0|0|Moon pharma
+DIS10461|HEMORROIDAL  SUPPO LOCAL|0|0|0|
+DIS10462|HEMORROIDAL HP SUPPO|0|0|0|
+DIS10463|HEPTIN ces|0|0|0|Prince pharma
+DIS11072|HEPTIN PLUS cp|0|0|0|Prince pharma
+DIS10464|HEPTIN PLUS sp|2.5424|0|0|Prince pharma
+DIS10465|HERCULES cp|0|0|0|Autres Médocs
+DIS10466|HICONCIL SP 125MG|0|1|0|
+DIS10467|HICONCIL SP 250MG|0|1|0|Autres Médocs
+DIS10468|HIFER ces|0.6356|0|0|Unique pharma
+DIS10469|HIFER sp|0|0|0|Unique pharma
+DIS10470|HIFER Z sp|4.2373|0|0|Unique pharma
+DIS10471|HISTAMINIC sp|0|0|0|
+DIS10472|HP 3 KIT cp|25.6356|1|0|
+PAR10473|HUILE DE RICIN|1.1441|0|0|Unique pharma
+DIS10474|HUILE GOMENOLEE|0.2119|0|0|Unique pharma
+DIS10475|HYDROCORTISONE 100mg|0.4237|1|0|Unique pharma
+DIS11156|HYDROSOL gtte|3.3475|0|0|Spécialités pharma
+DIS10476|IBUCAP cp|0.4238|0|0|Shalina pharma
+DIS10477|IBUCAP FORTE cp|0.4237|0|0|Shalina pharma
+DIS10478|IBUMOL sp|0.9322|0|0|Unique pharma
+DIS10479|IBUNAL forte cp|0.8475|0|0|Allison pharma
+DIS11084|IBUPAR sp|0|0|0|Moon pharma
+DIS10480|IBUPROFEN (IPPRO) 400 mg|0|0|0|
+DIS11160|IBUPROFENE cp|0.2119|0|0|Moon pharma
+DIS11083|IBUPROFENE sp|0.8475|0|0|Moon pharma
+DIS10481|IDEOS 30 CES|0|1|0|
+DIS10482|INDERAL 50 CES|0|1|0|Autres Médocs
+DIS10483|INDOBIS COLLYRE|0|0|0|Autres Médocs
+DIS10484|INDOCIDE caps 25mg|0|1|0|
+DIS11100|INDOMETHACIN suppo|0.8475|1|0|Moon pharma
+DIS11087|INDOMETHACINE cp|0|1|0|Moon pharma
+DIS10485|INDONIQUE (INDOMETHACINE SUPPO)|0|1|0|
+DIS11138|INSULATARD 100 UI|9.322|1|0|Spécialités pharma
+DIS10487|INSULATARD 40 UI|6.6525|1|0|Spécialités pharma
+DIS10488|INTETRIX ces|0|0|0|
+PAR10489|INTIMA GRAND|0|0|0|
+PAR10490|INTIMA PETIT|0|0|0|
+DIS10491|IPPROSEC 20 mg inj|2.0763|1|0|Allison pharma
+DIS11158|IPPROSSEC cp|2.5424|0|0|Allison pharma
+DIS11159|IPPROSSEC D cp|3.1356|0|0|Allison pharma
+DIS10492|IPPTOCIDE inj|0|1|0|
+DIS10494|KAIYOSANG (ACIDE TRANEXAMIQUE)|0|1|0|Autres Médocs
+DIS10495|KAMCILONE 2mg|0|1|0|Autres Médocs
+DIS10496|KAMCILONE 4mg|0|1|0|Autres Médocs
+DIS10497|KANAMYCINE inj|0|1|0|Shalina pharma
+DIS10498|KAOLIN PLUS sp|0.5932|0|0|Moon pharma
+DIS11082|KAOLIN sp|1.0169|0|0|Moon pharma
+DIS10499|KAPTOL sp|1.9492|1|0|
+DIS10500|KENACORT INJECTABLE 40MG|0|1|0|Autres Médocs
+DIS10501|KENACORT INJECTABLE 80MG|0|1|0|
+DIS10502|KETAMINE 50mg|2.5|1|0|
+DIS10503|KETAZOL ces|0|1|0|Shalina pharma
+DIS10504|KETAZOL creme gd|0.8051|1|0|Shalina pharma
+DIS10505|KETAZOL creme petit|0.5508|1|0|Shalina pharma
+DIS10506|KIDA PLUS|0.7627|0|0|
+DIS10507|KIDA PLUS sp|1.2712|0|0|
+DIS10508|KIDA sp|0|0|0|
+DIS10509|KIFARU 100|1.0593|1|0|Shalina pharma
+DIS10510|KIFARU 50|0.6356|1|0|Shalina pharma
+DIS11131|KIFARU JELLY|0.6356|1|0|Shalina pharma
+DIS11123|L ARTEM cp|5.0847|1|0|Shalina pharma
+DIS10511|L ARTEM forte cp|6.1441|1|0|Shalina pharma
+DIS11124|L ARTEM sp|2.5424|1|0|Shalina pharma
+PAR10512|LA WASH INTIME sol|2.3305|0|0|Unique pharma
+PAR10513|LACTACIDE FEMINA LOTION|0|0|0|Autres Médocs
+DIS10514|LARGATIL 100 mg ces|0|1|0|Spécialités pharma
+DIS10515|LARGATIL 25 mg inj|0|1|0|Autres Médocs
+DIS10516|LASIX 40 mg cp|0|1|0|
+DIS10517|LASIX ces plqtt|2.1186|1|0|Spécialités pharma
+DIS10518|LASIX inj|1.1864|1|0|Spécialités pharma
+DIS10519|LASIX iNJECTABLE local (frusemide)|0|1|0|
+DIS10520|LATONE cp|0|0|0|
+DIS10521|LATONE sp|0|0|0|
+DIS10522|LEOPARD crème|0|0|0|Shalina pharma
+DIS10523|LEVAMISOLE 150mg|0.2119|0|0|Shalina pharma
+DIS10524|LEVAMISOLE 50mg|0.2119|0|0|Shalina pharma
+DIS10525|LEVOQUE (LEVOFLOXACINE) inf|0|1|0|
+DIS10526|LEVOQUE ces 500mg|3.7712|1|0|Unique pharma
+DIS10527|LEVOQUE ces 750mg|0|1|0|
+DIS10528|LEVOQUE inf|2.9237|1|0|Unique pharma
+DIS10529|LEVOSKY|0|1|0|Autres Médocs
+DIS10530|LIDOCAINE 2%|0.7627|1|0|Unique pharma
+DIS10531|LINCOCIN caps|0.9746|1|0|Prince pharma
+DIS11008|LINCOCIN inj|0.5932|1|0|Unique pharma
+DIS10532|LINCOCIN SIROP 250MG|0|1|0|
+DIS10533|LINCOMYCINE Ces 500mg(IMPORTE)|0.9322|1|0|
+DIS10534|LINCOMYCINE cess 500mg(GENERIQUE)|0|1|0|
+DIS10535|LINCOMYCINE inj 600mg|0|1|0|
+DIS10536|LINCOMYCINE sp 250mg|1.0169|1|0|
+DIS10537|LOMACID O|0|0|0|
+DIS10538|LONART dispersible|0|1|0|
+DIS10539|LONART DS|5|1|0|Spécialités pharma
+DIS10540|LONART sp|0|1|0|
+DIS10541|LOPRADE cp|0|0|0|Shalina pharma
+DIS10542|LOXEN LP|0|1|0|
+DIS10543|LUMART 6ces|0|0|0|
+DIS10544|LUMART E 12ces|0|0|0|
+DIS10545|LUMEART 40/240 eft|0|0|0|
+DIS10547|LUMEART 80/480 adt|0|0|0|
+DIS10548|LUTHER DP ces|5.9322|1|0|Unique pharma
+DIS11039|LUTHER DP dispersible|5.9322|1|0|Unique pharma
+DIS10549|LUTHER FORTE  40/240dispersible|4.661|1|0|Unique pharma
+DIS10550|LUTHER FORTE cp|4.661|1|0|Unique pharma
+DIS10551|LUTHER FORTE non dispersible|0|1|0|
+DIS10552|LUTHER JUNIOR 20/121dispersible|3.3898|1|0|Unique pharma
+DIS10553|LUTHER JUNIOR cp|0|1|0|Unique pharma
+DIS10554|LUTHER sp|4.8729|1|0|Unique pharma
+DIS10555|LYCOTONE sp|3.178|0|0|
+DIS10556|LYNEVIT sp|2.7542|0|0|Moon pharma
+DIS10566|MAALOX scht|0.4237|0|0|Spécialités pharma
+DIS10567|MAALOX sp (suspension)|4.2373|0|0|Spécialités pharma
+DIS10557|MAG 3|0|0|0|
+DIS10558|MAGASCON sp|4.1525|0|0|
+DIS10559|MAGEN PLUS|0|0|0|
+DIS10560|MAGNAVIT ces|0.8475|0|0|Shalina pharma
+DIS10561|MAGNAVIT sp|2.3305|0|0|Shalina pharma
+DIS10562|MALADOX cp|0.4237|1|0|Shalina pharma
+DIS10563|MALAFAN|0|0|0|
+DIS10564|MALAXIN PLUS  cp|5.2966|1|0|Spécialités pharma
+DIS10565|MALDON ces|0|0|0|
+DIS10568|MANADIAR sp|5|0|0|
+DIS10569|MANADIARD|0|0|0|
+DIS10570|MANALARIA cp|4.661|1|0|Unique pharma
+DIS10571|MANALARIA sp|4.4492|1|0|
+DIS10572|MARCAINE 0.5%|0|1|0|Autres Médocs
+PAR10573|MATEJA SAVON|0|0|0|
+DIS10574|MAXICRON COLLYRE|0|0|0|Autres Médocs
+DIS10575|MAXIDEX 0.1 C0LLYRE|0|1|0|
+DIS10576|MAXIDROL collyre|0|1|0|
+DIS10577|MAXILASE sp|0|0|0|Spécialités pharma
+DIS10578|MEAMYCINE ces 200mg|0|0|0|
+DIS10579|MEBENDAZOLE sp|0|0|0|
+DIS10581|MEBOX ces|0.4237|0|0|
+DIS10582|MEBOX sp|0|0|0|
+DIS10583|MEDICK 56|0|0|0|
+DIS10589|MEFTAL ces 500|2.5|0|0|Unique pharma
+DIS10584|MEFTAL crème|0|0|0|Unique pharma
+DIS10585|MEFTAL FORTE cp|2.1186|0|0|Unique pharma
+DIS10586|MEFTAL P gd format|0|0|0|
+DIS10587|MEFTAL PEDIATRIQUE sp|0|0|0|
+DIS10588|MEFTAL SPAS ces|2.1186|0|0|Unique pharma
+DIS10590|MEFTALSPAS GOUTTE|0|0|0|
+DIS10591|MENORCINE cp|0|0|0|Autres Médocs
+PAR10592|MENTHRIL SOLUTION|2.1186|0|0|Promed pharma
+DIS10593|MEPROBAMATE 400 mg|1.0593|1|0|
+DIS11030|MERCUROCHROME|0.4237|0|0|Unique pharma
+DIS10594|METAZOL ces|0.2119|1|0|Shalina pharma
+DIS11111|METAZOL inf|0.2119|1|0|Shalina pharma
+DIS10595|METHERGINE ces|0|1|0|
+DIS10596|METHERGINE GTTE|0|1|0|
+DIS10597|METHYLDOPA|0|1|0|Autres Médocs
+DIS10598|METNOR cp 200mg|0|0|0|
+DIS10599|METNOR sp 30ml|0|0|0|
+DIS10600|METOCLOPRAMIDE inj(Primperan local)|0|1|0|
+DIS10601|METROKIM caps 250mg|0|0|0|
+DIS10602|METROKIM caps 500mg|0|0|0|
+DIS10603|METRONIDAZOLE inf|0.6356|1|0|Unique pharma
+DIS10604|METRONIDAZOLE sp|1.4831|1|0|Unique pharma
+DIS10605|METROTREXATE cp|0|1|0|
+DIS10606|MEYAMICINE|0|0|0|
+DIS10607|MICOSTATYNE SIROP|0|0|0|
+DIS10608|MICROGYNON ces|0|1|0|
+DIS10609|MICROLAX SUPPO|0|0|0|
+DIS10610|MICROLAX tb adt|2.9661|0|0|Spécialités pharma
+DIS10611|MICROLAX tb bb|3.8136|0|0|Spécialités pharma
+DIS10612|MISTROVIX cp (CYTOTEC,MISOPROSTOL)|2.5424|1|0|Allison pharma
+DIS11140|MIXTARD 100 UI|9.322|1|0|Spécialités pharma
+DIS11141|MIXTARD 40 UI|6.7797|1|0|Spécialités pharma
+DIS10613|MODU caps|4.5763|0|0|Autres Médocs
+DIS10614|MOTILIUM SUSPENSION|0|1|0|Autres Médocs
+DIS10615|MOXYCLAV DUO cp 1g|4.0254|1|0|Shalina pharma
+DIS11125|MOXYCLAV DUO cp 625mg|0|1|0|Shalina pharma
+DIS10616|MOXYCLAV DUO sp 457mg|0|1|0|Shalina pharma
+DIS11109|MOXYCLAV inj 1,2g|4.0254|1|0|Shalina pharma
+DIS10617|MUCOCLEAR sp 150ml adt|0|0|0|
+DIS10618|MUCOCLEAR sp 150ml eft|0|0|0|
+DIS10619|MUCORIL sp|0|0|0|
+DIS10620|MULTIVIT ces|0.1695|0|0|Unique pharma
+DIS11059|MULTIVIT GOUTTES|0.5085|0|0|Unique pharma
+DIS10621|MULTIVIT sp|5.0847|0|0|Unique pharma
+DIS10622|MUSCLE PLUS|0|0|0|
+DIS10623|MY VITA (MULTIVITAMINE) ces eff|7.7966|0|0|
+DIS10624|MYCOZEMA CREME|2.1186|0|0|Allison pharma
+DIS10625|NAPRIL 10mg|5.5085|1|0|Shalina pharma
+DIS11126|NAPRIL 5mg|3.7712|1|0|Shalina pharma
+DIS11101|NASCARON sp|1.2712|0|0|Promed pharma
+DIS10626|NASONEX spray|14.1949|1|0|Autres Médocs
+DIS10627|NEOCIN CREME|1.0593|0|0|Shalina pharma
+DIS10628|NEOCODION sp adt|5.2966|1|0|
+DIS10629|NEOCODION sp eft|0|1|0|
+DIS10630|NEODEXIN COLLYRE|0|1|0|Autres Médocs
+DIS10631|NEOGYNAX 12 OVULE|7.161|0|0|Spécialités pharma
+DIS10632|NEOGYNAX 6 OVULE|3.8136|0|0|Spécialités pharma
+DIS10633|NEOMYCINE BACITRACINE creme|0|0|0|
+DIS10634|NEURODOC ces|7.2034|1|0|Spécialités pharma
+DIS10427|NEURODOC inj amp|2.1186|1|0|Spécialités pharma
+DIS10635|NEUTROSEC sp|0|0|0|Unique pharma
+DIS10636|NICLÉO CMP|0|0|0|Autres Médocs
+DIS10637|NIFERINOL adt sp|0|0|0|
+DIS10638|NIFERINOL sp ADT|0|0|0|
+DIS10639|NIFERINOL sp EFT|0|0|0|
+DIS10640|NIFLURIL 400mg SUPPO|4.5763|1|0|Spécialités pharma
+DIS10641|NIFLURIL 700mg|4.8729|1|0|Spécialités pharma
+DIS10642|NITRATE D'ARGENT|0|0|0|
+DIS10643|NIZORAL CREME|0|1|0|
+DIS11042|NO BACTER svn|1.8644|0|0|Unique pharma
+DIS10645|NO SPA cp|0|0|0|
+DIS10646|NOCIGEL sp|0|0|0|
+DIS10647|NOMAL|0|0|0|
+DIS10648|NOMAL sp|0|0|0|
+DIS10649|NOOTROPIL amp buvable|0|1|0|Spécialités pharma
+DIS10650|NOOTROPIL inj|0|1|0|Spécialités pharma
+DIS10651|NOOTROPIL sp|0|1|0|Spécialités pharma
+DIS10652|NORFEN 400 mg ces|0|0|0|
+DIS10653|NORMEGYL ces|1.6949|1|0|Moon pharma
+DIS11081|NORMEGYL DP cp|2.9661|1|0|Moon pharma
+DIS10654|NORMEGYL sp 30ml|1.9068|1|0|Moon pharma
+DIS10655|NORMEGYL sp 60 ml|2.839|1|0|Moon pharma
+DIS10656|NORMET ces 201|0|0|0|
+DIS10657|NORMET sp 30 ml|1.8644|0|0|
+DIS10658|NORMET sp 60 ml|2.9237|0|0|
+DIS10659|NUCLEO CMP ces|11.6525|0|0|
+DIS10660|NUTRILINE ces|1.4831|0|0|Promed pharma
+DIS10661|NUTRILINE sp|1.6949|0|0|Promed pharma
+DIS10662|NUTRISANG TONIQUE sp|3.7288|0|0|Allison pharma
+DIS10663|NYSTATINE (NYSTA) ces|1.2288|0|0|Unique pharma
+DIS11046|NYSTATINE gtte|0|0|0|Unique pharma
+DIS10664|NYSTATINE LABAZ sp|0|0|0|
+DIS10665|NYSTATINE OVULE (NYSTA) OVULE|0.8475|0|0|
+DIS10666|OFLOCET 200MG|0|1|0|Autres Médocs
+DIS10667|OFLOQUE inf|0|1|0|Unique pharma
+DIS10668|OFLOQUE OZ 10 ces|4.661|1|0|Unique pharma
+DIS10669|OFLOQUE OZ inj|3.3898|1|0|Unique pharma
+DIS10670|OFLOZOL ces|0|1|0|
+PAR10671|OK preservatif|0|0|0|
+PAR10672|OK retard|0|0|0|
+DIS10673|OMEKAR inj|0|1|0|
+DIS10674|OMEPRAZOLE ( ZOCID) 20 mg ces|0|1|0|
+DIS10675|OMNIBIONTA ces|0|0|0|
+DIS10676|ONDACET cp|0|1|0|
+DIS10677|ONDACET inj|1.2712|1|0|
+DIS10678|ONDACET SPRAY|0|1|0|
+DIS10679|OPT DICLO COLLYRE|0|0|0|Autres Médocs
+DIS10680|OPT INDO COLLYRE|0|0|0|Autres Médocs
+DIS10681|OPT LARM LUBRICANT COLLYRE|0|0|0|
+DIS10682|OPTALIDON ces|0.4237|0|0|
+DIS10683|OPTICRON 2%COLLYRE|0|0|0|
+DIS10684|ORACIP TZ ces|0|0|0|
+DIS10685|ORANGINE sp|1.6102|0|0|Unique pharma
+DIS10686|ORELOX SUSP ENFANT|0|1|0|Autres Médocs
+DIS10687|ORNID inj|0|1|0|
+DIS10688|ORNID OX ces|4.7881|1|0|
+DIS10689|ORNID OX inf|0|1|0|
+DIS10690|ORNID OX sp|3.8983|1|0|
+DIS10691|OROKEN sp|0|1|0|
+DIS10692|OTRINIQUE 2|0|0|0|
+DIS10693|OTRIVINE 0,05%|0|0|0|
+DIS10694|OTRIVINE 0,1%|0|0|0|
+PAR10696|OUATE 100 g|1.6949|0|0|Unique pharma
+PAR10695|OUATE 500g|3.3898|0|0|Unique pharma
+PAR11053|OUATE 50g|0.8475|0|0|Unique pharma
+DIS10697|OUICEF 1g inj|1.4831|1|0|Unique pharma
+DIS11005|OUICEF S inj|1.9068|1|0|Unique pharma
+DIS10698|OVOGYL OVULE|0|0|0|
+DIS10699|OXYDE DE ZINC|0|0|0|
+DIS10700|OXYTOCIN inj|1.9068|1|0|
+DIS10702|PA 12 (PARACETAMOL) 1g|3.178|0|0|
+DIS10703|PA C sp (PARACETAMOL)|0|0|0|
+DIS10704|PA inj|0|1|0|
+DIS10701|PA inj (PARACETAMOL)|0.3814|1|0|Unique pharma
+DIS10705|PABU sp|1.2712|0|0|
+DIS11144|PAIDOTERIN|0|0|0|Spécialités pharma
+DIS10706|PALKOF sp|0|0|0|
+DIS10707|PALUDIC INJ|0|1|0|Autres Médocs
+PAR10708|PAMPERS ADULTE|0|0|0|
+PAR10709|PAMPERS EFTS|0|0|0|
+DIS10710|PANADOL 500mg ces|2.3305|0|0|
+DIS10711|PANADOL sp|2.7542|0|0|Spécialités pharma
+DIS10712|PANAL ces|0|0|0|
+DIS10713|PANAL D sp|4.0254|0|0|
+DIS11107|PANTEC cp 20mg|0|0|0|Promed pharma
+DIS10714|PANTEC cp 40mg|7.9661|0|0|Promed pharma
+DIS10715|PANTODENK 20MG|13.7712|1|0|
+DIS10716|PANTODENK 40MG|0|1|0|
+DIS10717|PAPAVERINE cp 40mg|0.2119|1|0|Moon pharma
+DIS10718|PAPAVERINE inj 40mg|0|1|0|
+DIS10720|PARA C cp|0.6356|0|0|Moon pharma
+DIS10719|PARA C sp|1.4831|0|0|Moon pharma
+DIS10721|PARACATO inf|1.6102|1|0|
+DIS10722|PARACETAMOL ces 500mg|0.2119|0|0|Moon pharma
+DIS10723|PARACETAMOL inf|1.9068|1|0|Unique pharma
+DIS11049|PARACÉTAMOL sp phatkin|0.8475|0|0|Unique pharma
+DIS10724|PATOUX bb|0.1271|0|0|Shalina pharma
+DIS10725|PEDIFEN cp plqtt|1.6949|0|0|Spécialités pharma
+DIS10726|PEDIFEN sp|5.5085|0|0|Spécialités pharma
+DIS11007|PENI 2,5 inj|0.5932|1|0|Unique pharma
+DIS11006|PENI 5 MEGA inj|1.1864|1|0|Unique pharma
+DIS10767|PENI PROCAINE inj|0.5085|1|0|Unique pharma
+DIS10727|PENI V cp|0.5085|1|0|Unique pharma
+DIS10728|PENI VK sp|0|1|0|
+DIS10729|PENICILLINE VK(PHENYLMETHYLPENICILLINE) ces 250mg|0|1|0|
+DIS10730|PENTINOX|0|0|0|Autres Médocs
+DIS10731|PERDOLANT SUPO bb|7.839|0|0|Spécialités pharma
+DIS10732|PERDOLANT SUPO enf|8.6864|0|0|Spécialités pharma
+DIS10733|PERFAC 1g infusion|4.1949|1|0|Unique pharma
+DIS10734|PERFAC inj|0.3814|1|0|Unique pharma
+DIS10735|PERFALGAN 1g infusion|0|1|0|
+PAR10736|PETAL poudre|0|0|0|
+DIS10737|PHATRIX inj|0|1|0|
+DIS10738|PHENOBARBITAL cp 100mg|0|1|0|Unique pharma
+DIS10739|PHENOBARBITAL inj 100mg|0.7203|1|0|Unique pharma
+DIS10740|PHLEBODIA 600MG|0|0|0|
+DIS10741|PHOSPHALIGEL paqt 20MG|0|0|0|
+DIS10742|PHOSPHALIGEL SUSP|0|0|0|
+DIS10743|PILLULE S LEVONOGESTREL ces|0|1|0|
+DIS10744|PINAX 60ml|0|0|0|Moon pharma
+DIS11094|PINAX cp|5.2966|0|0|Moon pharma
+DIS10745|PINNAX ces|0|0|0|
+PAR10746|POIRE BEBE|0|0|0|
+PAR10747|POIRE n 2|1.1864|0|0|
+PAR10748|POIRE n 4|1.2288|0|0|
+PAR10749|POIRE n 6|0|0|0|
+PAR10750|POIRE n 8|1.9915|0|0|
+DIS10751|POLYDEXACINE COLLYRE|5.1271|1|0|
+DIS10753|POLYGEL ces|0.2119|0|0|Shalina pharma
+DIS10752|POLYGEL sachet|0.2966|0|0|Shalina pharma
+DIS10754|POLYGEL sp 120 ml|1.4831|0|0|Shalina pharma
+DIS10755|POLYGEL sp 200 ml|1.9068|0|0|Shalina pharma
+DIS10756|POLYGYNAX  12 ovule|11.2288|0|0|Spécialités pharma
+DIS10757|POLYGYNAX 6 ovule|0|0|0|Spécialités pharma
+DIS10758|POMMADE AU DITHRANOL|0|0|0|
+DIS10759|POMMADE CAMPHREE|0.6356|0|0|Unique pharma
+DIS10760|POMMADE ICHTIOLEE|0.6356|0|0|Unique pharma
+DIS10761|POUTOX POMMADE|0|0|0|
+DIS11112|PRAZOL D cp|0.8475|0|0|Shalina pharma
+DIS10762|PRAZOLE ces|0.5085|1|0|Shalina pharma
+DIS11113|PRAZOLE inf|0|1|0|Shalina pharma
+DIS10763|PREDNISOLONE 5mg|0.0847|1|0|Moon pharma
+PAR10764|PRESERVATIF OK|0|0|0|
+DIS10765|PRIMALAN 5MG CES|0|1|0|Autres Médocs
+DIS10766|PRIMALAN SUSP|0|1|0|Autres Médocs
+DIS11103|PRODOLAR bb|2.1186|0|0|Promed pharma
+DIS10768|PROFENID 100mg ces plqtt|2.7542|1|0|Spécialités pharma
+DIS10769|PROFENID inj|2.5424|1|0|Spécialités pharma
+DIS10770|PROFENID SIROP|0|1|0|
+DIS10771|PROFENID SUPO 100MG|0|1|0|
+DIS10772|PROGESTERONE inj|0|1|0|
+DIS10773|PROMETHAZINE 50 mg inj|0.1695|1|0|Spécialités pharma
+DIS10774|PROMETHAZINE ces 25 mg|0.8475|1|0|
+DIS10775|PROMETHAZINE sp|0.5085|1|0|
+DIS10830|PROTONIC sp|0|0|0|Promed pharma
+DIS10776|PROZOLE inj|0|1|0|
+PAR10777|PRUDENCE CLASSIQUE|0|0|0|
+DIS11104|PULMINE bb|2.1186|0|0|Promed pharma
+DIS11105|PULMINE enf|2.2881|0|0|Promed pharma
+DIS11106|PULMINE sp|2.0763|0|0|Promed pharma
+DIS10778|PYRANTOX cp|1.1864|0|0|Promed pharma
+DIS10779|PYRANTOX sp|1.4831|0|0|Promed pharma
+DIS10780|QLINDA 300 cp (CLINDAMYCINE 300mg)|0|1|0|
+DIS10781|QLINDA 600 cp (CLINDAMYCINE 600mg)|0|1|0|
+DIS10782|QUININE 500mg inj|0.2119|1|0|Unique pharma
+DIS10783|QUININE ces 250mg|1.2712|1|0|Unique pharma
+DIS10784|QUININE ces 300mg|1.2712|1|0|Unique pharma
+DIS10785|QUININE ces 500mg|2.1186|1|0|Unique pharma
+DIS10786|QUININE gtte (SOLUTION PEDIATRIQUE)|2.9237|1|0|Unique pharma
+DIS10787|QUININE sp|2.6695|1|0|Unique pharma
+DIS10788|RANITID inj|1.0593|1|0|
+DIS10789|RANITIDE inj ( H LOC)|0|1|0|
+DIS10790|RECTOSOL HC SUPPO|3.178|0|0|Promed pharma
+DIS10791|RECTOSOL SUPPO|2.9661|0|0|Promed pharma
+DIS10792|RELAX sachet|0.339|0|0|Shalina pharma
+DIS10793|RELCER GEL sp|0|0|0|Autres Médocs
+PAR10795|RELIEF BAUME|1.9068|0|0|Prince pharma
+DIS10794|RELIEF cp|0.4237|0|0|Prince pharma
+DIS10796|RHINATIOL SIROP ADULTE|9.1102|0|0|
+DIS10798|RHINATIOL SIROP PROMET|0|0|0|
+DIS10797|RHINATIOL sp enf|0|0|0|Spécialités pharma
+DIS10799|RHUMEX|0|0|0|
+DIS10800|RHUMFIX 0.5 gtte nasal|0|0|0|
+DIS10801|RHUMFIX 1 gtte nasal|0|0|0|
+DIS10802|RHUMFIX BABY|0|0|0|
+DIS10803|RHUMINE 0.6|0|0|0|
+DIS10804|RHUMINE 2|0|0|0|
+DIS10805|RIAXONE (ceftriaxone inj)|0|1|0|
+DIS10806|RINGER LACTATE 1l|1.9068|0|0|Promed pharma
+DIS10807|ROVAMICYN CES|0|0|0|Autres Médocs
+DIS10808|ROVIGON ces|7.2034|0|0|
+DIS11127|RUFEDOL cp|0.2119|0|0|Shalina pharma
+DIS11128|RUFEDOL plus cp|0.339|0|0|Shalina pharma
+DIS10809|RUFENAC CREAM|0.6356|0|0|Shalina pharma
+DIS11120|RUFENAC spray|2.5424|0|0|Shalina pharma
+DIS10810|S MIXTE 500ml|0|0|0|
+PAR10811|SAC COLLECTEUR D'URINE|0.5508|0|0|
+PAR10812|SAFIDERM POUDRE BABY|0|0|0|
+DIS10813|SAFIDERM POUDRE MEDICAL|0|0|0|
+PAR10814|SAFIDERM SAVON|1.6949|0|0|Unique pharma
+DIS10815|SALBUTAMOL inj amp|0.1695|1|0|Spécialités pharma
+DIS10816|SALBUTAMOL sp|0|1|0|
+DIS10817|SALBUTAMOL spray|2.5|1|0|Prince pharma
+DIS10818|SANTHIAX 100mg inj|0|1|0|
+DIS10819|SAT|15.2542|1|0|
+DIS11050|SECOURS|0.339|0|0|Unique pharma
+DIS10820|SEKROL adt|0|0|0|
+DIS10821|SEKROL sp adt|6.3136|0|0|Spécialités pharma
+DIS10822|SEKROL sp ped|4.8729|0|0|Spécialités pharma
+PAR10823|SERINGUE 10 cc|0.1271|0|0|Unique pharma
+PAR10824|SERINGUE 2cc|0|0|0|
+PAR10825|SERINGUE 5CC|0.0847|0|0|Unique pharma
+PAR10826|SERINGUE INSULINE 40 UI|0|0|0|
+DIS10827|SERONAC ces|0|0|0|
+DIS10828|SERUM GLUCOSE 10% 1l|1.6949|0|0|Promed pharma
+DIS10829|SERUM GLUCOSE 5%|1.6949|0|0|Promed pharma
+DIS10831|SERUM MIXTE 1l|1.6949|0|0|Promed pharma
+DIS10832|SERUM PHYSIOLOGIQUE 1l|1.6949|0|0|Promed pharma
+DIS10833|SETRON inj|1.0169|1|0|
+DIS10834|SHALCIP ces|0.6356|0|0|Shalina pharma
+DIS11110|SHALCIP inf|0.6356|1|0|Shalina pharma
+DIS11132|SHALCIP TZ cp|0|0|0.85|Shalina pharma
+DIS10835|SHALDEX COLLYRE|1.0593|1|0|Shalina pharma
+DIS10836|SHALFLOX ces|0|0|0|Shalina pharma
+DIS10837|SHALFORMINE cp|0|1|0|
+DIS10838|SHALTOUX EXPECTORANT|1.2712|0|0|Shalina pharma
+DIS10839|SHALTOUX RAPIDE|1.4831|0|0|Shalina pharma
+DIS11133|SHALTOUX sp|0|0|0|Shalina pharma
+DIS11135|SHALVIT sp|0|0|0|Shalina pharma
+DIS10840|SILDEQUE 50mg ( SILDENAFIL)|0|1|0|
+DIS10841|SIMVA DENK 20mg 30ces|0|1|0|Autres Médocs
+DIS10842|SINUTAB ces|0|0|0|
+DIS10843|SKYCOLD ces|0|0|0|
+DIS11154|SMECTA scht|0.3814|0|0|Spécialités pharma
+DIS10844|SOCOMOL cp|0.8475|0|0|Prince pharma
+DIS11074|SOCOMOL eff|1.2712|0|0|Prince pharma
+DIS11073|SOCOMOL sp|1.2712|0|0|Prince pharma
+PAR10845|SOIE 1|0.339|0|0|
+PAR10846|SOIE 2-1|0|0|0|
+DIS10847|SOLUTION PHYSIOLOGIQUE|0|0|0|
+DIS10848|SONADERM CREME|0|0|0|
+PAR10849|SONDE NASOGASTRIQUE n 10|0|0|0|
+PAR10850|SONDE NASOGASTRIQUE n 18|0|0|0|
+PAR10851|SONDE URINAIRE 16|0|0|0|
+PAR10852|SONDE URINAIRE 18|0|0|0|
+PAR10853|SPARADRAP|0.5932|0|0|
+DIS10854|SPARET DROPS sp|0|0|0|
+DIS10855|SPASFON 80mg cp plqtt|2.5424|1|0|Spécialités pharma
+DIS10856|SPASFON inj amp|1.0593|1|0|Spécialités pharma
+DIS11142|SPASFON LYOC cp|4.0254|1|0|Spécialités pharma
+DIS10857|SPASFON suppo|11.2288|1|0|Spécialités pharma
+DIS10858|SPASTA 20 (DICYCLOMINE)|0|0|0|
+DIS11033|SRO|0.2119|0|0|Unique pharma
+DIS10859|SRO paqt|0|0|0|
+DIS10860|START 150 mg|4.8729|1|0|Unique pharma
+DIS10861|START 180 mg|5.5085|1|0|Unique pharma
+DIS11020|START 210|0|1|0|Unique pharma
+DIS10862|START 240 mg|6.7797|1|0|Unique pharma
+DIS11019|START 90|3.6017|1|0|Unique pharma
+DIS10863|START inj 120|4.661|1|0|Unique pharma
+DIS10864|START Inj 30|2.1186|1|0|Unique pharma
+DIS10865|START inj 60|2.9661|1|0|Unique pharma
+DIS10866|STEREOVIT gtte|0|0|0|
+PAR10867|STERIMAR bébé gtte nasal|0|0|0|
+DIS10868|STERIPLAIE POUDRE|0|0|0|
+DIS11143|STEROVIT gttes|7.3729|0|0|Spécialités pharma
+DIS10869|STIMUFORT sp|0|0|0|
+DIS11095|STIMULEX cp|2.8814|0|0|Moon pharma
+DIS11096|STIMULEX sp|2.7542|0|0|Moon pharma
+DIS11164|SUDROX cp 1g|6.3559|1|0|Unique pharma
+DIS10871|SUDROX cp 500mg (CEFADROXYL)|4.0254|1|0|Unique pharma
+DIS10870|SUDROX sp (CEFADROXYL) 250 mg|5|1|0|Unique pharma
+DIS11134|SULFACTRIM cp|0.2119|1|0|Shalina pharma
+DIS10872|SULFACTRIM FORTE cp|0.5508|1|0|Shalina pharma
+DIS10873|SULFACTRIM FORTE sp|1.0593|1|0|Shalina pharma
+DIS10874|SUN FLOX (NORFLOXACINE) ces|0|1|0|Autres Médocs
+DIS10876|SUPER APPETIT cp|0.0847|0|0|Shalina pharma
+DIS10875|SUPER APPETIT plus cp|0|0|0.21|Shalina pharma
+DIS11136|SUPER APPÉTIT PLUS sp|0|0|0|Shalina pharma
+DIS10877|SYPRADIN ces|0|0|0|Autres Médocs
+DIS10878|TANZOL cp|0.3814|0|0|Shalina pharma
+DIS11137|TANZOL sp|0.5508|0|0|Shalina pharma
+DIS10879|TARA 500 mg|0|0|0|Autres Médocs
+DIS10880|TAXIM 1g  inj|0|1|0|
+DIS10881|TAXIM FS inj|0|1|0|
+DIS11076|TAZEX inj|4.0254|1|0|Moon pharma
+DIS10882|TAZOCEF inj|4.661|1|0|
+DIS11147|TEGRETOL cp|2.9237|1|0|Spécialités pharma
+DIS10883|TEMPERINE C sp|2.9661|0|0|Unique pharma
+DIS10884|TEMPERINE cp|0.6356|0|0|Unique pharma
+DIS10885|TEMPERINE inj|0.8475|1|0|Unique pharma
+DIS10886|TENORMINE|0|1|0|Autres Médocs
+DIS10887|TERPINE CODEINE|0|1|0|
+DIS11037|TERPINE cp|0.8051|0|0|Unique pharma
+DIS10888|TERPON Sp ADT|5|0|0|
+DIS10889|TERPON Sp EFT|5.0847|0|0|
+PAR10890|TEST DE GROSSESSE|0.2119|0|0|
+DIS10891|TETRACYCLINE caps 250mg|0.2119|1|0|Shalina pharma
+DIS10892|TETRACYCLINE pomade ophtalmique|0|1|0|
+PAR10893|THERMOMETRE A MERCURE|0|0|0|
+PAR10894|THERMOMETRE DIGITAL|0|0|0|
+DIS10895|THIOBACTIN sp|0|0|0|
+DIS10896|TIMOPHTOL collyre|0|1|0|
+DIS10897|TINIZOL ces|0.339|1|0|Shalina pharma
+DIS10898|TOPICIDAL ANTISEPTIQUE|3.6017|0|0|Allison pharma
+DIS10899|TOT'HEMA amp buvable|0.5508|0|0|Spécialités pharma
+DIS10900|TRAMADOL (DOZEM) cp 50mg|0|1|0|
+DIS10901|TRAMADOL (DOZEM) inj|0|1|0|
+DIS11035|TRAMADOL cp|0.9322|1|0|Unique pharma
+DIS11034|TRAMADOL inj|0.5508|1|0|Unique pharma
+DIS10902|TRANXENE 10 mg plqtt|5.7203|1|0|Spécialités pharma
+DIS10903|TRANXENE 5 mg plqtt|0|1|0|Spécialités pharma
+DIS10904|TRE FORCE|0|0|0|Autres Médocs
+DIS10905|TRES-ORIX FORT sp|5.8051|0|0|Spécialités pharma
+DIS10906|TRIAX  1g inj|2.3305|1|0|Autres Médocs
+DIS10907|TRIAX FS|3.3898|1|0|Autres Médocs
+DIS10908|TRIBEXFORT ces plqtt|1.6949|0|0|Spécialités pharma
+DIS10909|TRIBEXFORT inj|0|1|0|Spécialités pharma
+DIS10910|TRIBEXFORT sp|3.1356|0|0|Spécialités pharma
+DIS10911|TRIOKIT ces|5.7203|0|0|
+DIS10912|TRIOMEGA ces|0|0|0|
+DIS10913|TRITAZIDE 10mg 28 ces|0|1|0|Autres Médocs
+DIS10914|TRIXON 1g|2.3305|1|0|Unique pharma
+DIS10999|Trixon 2g|3.3898|1|0|Unique pharma
+DIS11000|Trixon L 1g IM|2.1186|1|0|Unique pharma
+DIS10915|TRIXON S 1500mg|3.3898|1|0|Unique pharma
+DIS11001|Trixon s 750|2.5424|1|0|Unique pharma
+DIS10998|Trixon T 1.125 g|4.2373|1|0|Unique pharma
+DIS11002|Trixon T 565|0|1|0|Unique pharma
+PAR10916|TROUSSE DE PERFUSION|0.339|0|0|
+PAR10917|TROUSSE DE TRANSFUSION|0|0|0|
+PAR10918|TULLE GRAS|5.7203|0|0|
+PAR10919|TULLE GRAS BETADINE|0|0|0|
+DIS10920|TUSSIPLEX sp|1.0593|0|0|Moon pharma
+DIS10921|ULTRA LEVURE scht|0.9746|0|0|Spécialités pharma
+DIS11003|UNICLAV 1,2 g inj|4.7458|1|0|Unique pharma
+DIS11004|UNICLAV 600mg inj|3.4746|1|0|Unique pharma
+DIS10922|UNICLAV DUO 1125mg ces|4.2373|1|0|Unique pharma
+DIS10923|UNICLAV ENF 562.5 mg sp|5.5085|1|0|Unique pharma
+DIS10924|UNICLAV NOURISSON sp|5.0847|1|0|Unique pharma
+DIS10925|UNIDINE Creme|0|0|0|
+DIS10926|UNISPA SUPPO|0|0|0|
+DIS10927|UTROGESTAN 100mg|15.7627|1|0|
+DIS10928|UTROGESTAN 100mg 30ces|0|1|0|
+PAR11045|V LAGAVE sol|2.839|0|0|Unique pharma
+DIS11102|VAGYNAX OV|3.3051|0|0|Promed pharma
+PAR10929|VASELINE BLANCHE|0.5508|0|0|Unique pharma
+DIS10930|VASTAREL 35 mg 60ces|0|1|0|Autres Médocs
+DIS10931|VENTOLINE SP|0|1|0|
+DIS10932|VENTOLINE SPRAY|2.1186|1|0|Spécialités pharma
+DIS10933|VERMOX 100mg cp|3.178|0|0|Spécialités pharma
+DIS10934|VERMOX 500mg cp|3.178|0|0|Spécialités pharma
+DIS10935|VERMOX sp|4.661|0|0|Spécialités pharma
+DIS10936|VERVE ces|0|0|0|
+DIS10937|VI GEL CREME|0|0|0|Autres Médocs
+DIS10938|VIANDINE Z sp|0|0|0|
+DIS10939|VIBROCIL gtte nasale|0|0|0|Autres Médocs
+PAR10940|VICKS LEOPARD|0|0|0|
+PAR10941|VICKS MANTALATUM|0|0|0|
+PAR10942|VICRYL 2-1|0|0|0|
+DIS10943|VICTAGO|0|0|0|
+DIS10944|VIFEX PASTILLES|0|0|0|
+DIS10945|VIFEX sp|2.2881|0|0|
+DIS10946|VIGORAL ces|0|0|0|
+DIS10947|VIT B DENK 20 ces|0|0|0|Autres Médocs
+DIS10948|VIT C ( U CEE)|0|0|0|
+DIS10949|VITADOC sp|0|0|0|
+DIS10950|VITAMAX sp|0|0|0|
+DIS10951|VITAMINE B COMPLEX cp|0.0847|0|0|Moon pharma
+DIS10952|VITAMINE B COMPLEXE inj|0|1|0|
+DIS10953|VITAMINE B COMPLEXE sp|1.0593|0|0|Moon pharma
+DIS10954|VITAMINE B1 amp 100mg|0|0|0|
+DIS10955|VITAMINE B1 ces 100mg|0|0|0|
+DIS11149|VITAMINE B12 inj amp|0.1271|1|0|Spécialités pharma
+DIS11086|VITAMINE B6 cp|0.0847|0|0|Moon pharma
+DIS10956|VITAMINE B7|0|0|0|
+DIS10957|VITAMINE C 500mg inj|0.5508|1|0|Unique pharma
+DIS10958|VITAMINE C cp (U CEE)|0|0|0|
+DIS10959|VITAMINE C sp|0.5508|0|0|Unique pharma
+DIS10960|VITAMINE K1 inj amp|0.2119|1|0|Spécialités pharma
+DIS10961|VITAMINE K3 inj amp|0.1695|1|0|Spécialités pharma
+DIS10962|VITAMINO sp|5.4661|0|0|Spécialités pharma
+DIS10963|VITEX sp|0|0|0|
+DIS10964|VITRON Z cp|0|0|0|Moon pharma
+DIS10965|VITRON Z sp|4.0254|0|0|Moon pharma
+DIS10966|VOLTAREN SUPPO|0|1|0|Spécialités pharma
+DIS10967|VOLTARENE 100 mg 10 suppo|0|1|0|
+DIS10968|VOLTARENE 50 mg 30ces|0|1|0|
+DIS10969|VOLTARENE inj 75 mg 6 amp|0|1|0|
+DIS10970|VOMARET inj|0|1|0|
+DIS10971|VOMARET sp|0|1|0|
+DIS10972|WORMEX ces 100mg|0.2119|0|0|Shalina pharma
+DIS10973|WORMEX dose unique|0.2119|0|0|Shalina pharma
+DIS10974|WORMEX sp|0.5508|0|0|Shalina pharma
+DIS11056|WORMIBAN cp|0|0|0|Unique pharma
+DIS11057|WORMIBAN sp|0|0|0|Unique pharma
+DIS10975|X TRA cp|0|0|0|
+DIS10976|XYLOCAINE 2%|0|1|0|
+DIS10977|XYLOCAINE ADRENALINE 2%|0|1|0|
+DIS10978|ZAPAIN ces|0|0|0|Autres Médocs
+DIS10979|ZEBEN 400mg cp|1.8644|0|0|
+DIS10980|ZENAPPETIT|0|0|0|
+DIS10981|ZENAPPETIT sp|1.2712|0|0|
+DIS10982|ZENKHOF bb|1.1441|0|0|Unique pharma
+DIS10983|ZENKHOF sp|1.1441|0|0|Unique pharma
+DIS10984|ZENTEL 400 mg cp|4.4068|0|0|
+DIS10985|ZENTEL 400mg|0|0|0|
+DIS10986|ZENTEL sp|0|0|0|
+DIS10987|ZINNAT sp|0|1|0|
+DIS10988|ZINQUE (GLUCONATE DE ZINC) sp|0|0|0|
+DIS10989|ZINQUE DT (SULFATE DE ZINC) ces de 20mg|0|0|0|
+DIS10990|ZORA (rabeprarole) inj|0|1|0|
+DIS10991|ZYLORIC 100mg  28ces|0|1|0|Autres Médocs
+DIS10992|ZYNNAT 500 mg ces|0|1|0|Autres Médocs`;
+const catOff2=()=>CAT_OFF2.split('\n').map(l=>{const[code,lib,p,rx,pa,lab]=l.split('|'),dept=code.slice(0,3);return{dept,code,lib,type:'produit',prix:+p,actif:true,...(+rx?{rx:true}:{}),...(+pa?{pa:+pa}:{}),...(lab?{lab}:{}),...(+p?{}:{pv:true})}});
+const CATV_OFF=2;
+function newDBOff(nom){const B={v:1,type:'officine',nom,taux:2360,seq:{pat:0,dos:0,rec:0},cat:[...CAT_OFF.map(([dept,code,lib,type,prix,rx,pa])=>({dept,code,lib,type,prix,actif:true,...(rx?{rx:true}:{}),...(pa?{pa}:{})})),...catOff2()],catV:CATV_OFF,patients:{},dossiers:{},stock:{},mouv:[],fourn:['CAMESKIN','ASRAMES','Shalina Healthcare','Pharmakina','Grossiste local']};
   for(const c of B.cat)if(c.type==='produit')B.stock[c.code]={seuil:c.prix>=5?3:10,lots:[]};return B}
 function newOrdId(B){B.seq.dos++;return'ORD-'+new Date().getFullYear()+'-'+pad(B.seq.dos,5)}
 /* ---------- stock ---------- */
@@ -2237,12 +3396,13 @@ const prodPool=()=>S.B.cat.filter(c=>c.actif&&c.dept!=='REC');
 /* meilleur produit pour un médicament prescrit : mots communs, en stock de préférence */
 function prodBest(med){const w=nrm(med).split(/[^a-z0-9]+/).filter(x=>x.length>2);if(!w.length)return'';
   const sc=c=>{const t=nrm(c.lib);return w.reduce((s,x)=>s+(t.includes(x)?(x===w[0]?3:1):0),0)};
-  const P=prodPool().map(c=>({c,s:sc(c),q:tracked(c)?stAvail(c.code):null})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.c.lib.localeCompare(b.c.lib));
+  const P=prodPool().filter(c=>c.prix>0).map(c=>({c,s:sc(c),q:tracked(c)?stAvail(c.code):null})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||a.c.lib.localeCompare(b.c.lib));
   return P.length?(P.find(x=>x.s===P[0].s&&(x.q==null||x.q>0))||P[0]).c.code:''}
 /* recherche : tous les mots tapés doivent se retrouver dans le libellé ou le code */
 function prodFind(q){const w=nrm(q).split(/\s+/).filter(Boolean);return prodPool().filter(c=>{const t=nrm(c.lib+' '+c.code);return w.every(x=>t.includes(x))})
-  .map(c=>({c,q:tracked(c)?stAvail(c.code):null})).sort((a,b)=>((b.q??1)>0)-((a.q??1)>0)||(w[0]&&nrm(a.c.lib).startsWith(w[0])?-1:0)-(w[0]&&nrm(b.c.lib).startsWith(w[0])?-1:0)||a.c.lib.localeCompare(b.c.lib)).slice(0,12)}
-const prodMeta=(c,q)=>`${fmt(c.prix)}${q==null?' · service':q?` · stock ${q}`:' · rupture'}${c.rx?' · sur ordonnance':''}`;
+  .map(c=>({c,q:tracked(c)?stAvail(c.code):null})).sort((a,b)=>sellable(b)-sellable(a)||(w[0]&&nrm(a.c.lib).startsWith(w[0])?-1:0)-(w[0]&&nrm(b.c.lib).startsWith(w[0])?-1:0)||a.c.lib.localeCompare(b.c.lib)).slice(0,12)}
+const prodMeta=(c,q)=>`${c.prix>0?fmt(c.prix):'prix à fixer dans Tarifs'}${q==null?' · service':q?` · stock ${q}`:' · rupture'}${c.rx?' · sur ordonnance':''}`;
+const sellable=x=>x.q!==0&&x.c.prix>0;
 function prodBox(i,code){const c=code?cat(code):null;return`<div class="pcb"><input id="dP_${i}" class="ps" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dPl_${i}" placeholder="Rechercher un produit…" title="Nom, dosage ou code du produit" value="${esc(c?.lib||'')}">
   <input type="hidden" id="dPc_${i}" class="pp" value="${esc(code||'')}"><div class="pdrop" id="dPl_${i}" role="listbox" hidden></div><small class="pinfo">${c?prodMeta(c,tracked(c)?stAvail(c.code):null):''}</small></div>`}
 const dlvRow=(i,o={})=>{const code=o.code??prodBest(o.med);return`<div class="dlr" data-lid="${esc(o.lid||'')}">${o.med?`<div class="dlm"><b>${esc(o.med)}</b><small>${esc([o.poso,o.duree].filter(Boolean).join(' · '))}${o.reste!=null?` · reste à délivrer : ${o.reste}`:''}</small></div>`:''}
@@ -2266,15 +3426,15 @@ function tFactOff(d,p){let f=(d.clotMed?`<div class="note" style="margin-bottom:
 function pcbWire(box){const inp=box.querySelector('.ps'),hid=box.querySelector('.pp'),drop=box.querySelector('.pdrop'),info=box.querySelector('.pinfo');let L=[],k=-1;
   const close=()=>{drop.hidden=true;inp.setAttribute('aria-expanded','false');k=-1};
   const pick=c=>{inp.value=c.lib;hid.value=c.code;info.textContent=prodMeta(c,tracked(c)?stAvail(c.code):null);keepDraft(inp);keepDraft(hid);close();box.closest('.dlr')?.querySelector('.q')?.focus()};
-  const draw=()=>{L=prodFind(inp.value);k=L.findIndex(x=>x.q!==0);
-    drop.innerHTML=L.map((x,i)=>`<div class="po${x.q===0?' off':''}${i===k?' on':''}" role="option" id="${drop.id}_${i}" data-i="${i}" aria-selected="${i===k}" aria-disabled="${x.q===0}"><b>${esc(x.c.lib)}</b><small>${esc(x.c.code)} · ${prodMeta(x.c,x.q)}</small></div>`).join('')||`<div class="po off" aria-disabled="true"><small>Aucun produit ne correspond à « ${esc(inp.value)} ».</small></div>`;
+  const draw=()=>{L=prodFind(inp.value);k=L.findIndex(sellable);
+    drop.innerHTML=L.map((x,i)=>`<div class="po${sellable(x)?'':' off'}${i===k?' on':''}" role="option" id="${drop.id}_${i}" data-i="${i}" aria-selected="${i===k}" aria-disabled="${!sellable(x)}"><b>${esc(x.c.lib)}</b><small>${esc(x.c.code)} · ${prodMeta(x.c,x.q)}</small></div>`).join('')||`<div class="po off" aria-disabled="true"><small>Aucun produit ne correspond à « ${esc(inp.value)} ».</small></div>`;
     drop.hidden=false;inp.setAttribute('aria-expanded','true');inp.setAttribute('aria-activedescendant',k>=0?drop.id+'_'+k:'')};
-  const mv=d=>{if(!L.length)return;let j=k;for(let n=0;n<L.length;n++){j=(j+d+L.length)%L.length;if(L[j].q!==0)break}k=j;drop.querySelectorAll('.po').forEach((e,i)=>{e.classList.toggle('on',i===k);e.setAttribute('aria-selected',i===k)});inp.setAttribute('aria-activedescendant',drop.id+'_'+k);drop.children[k]?.scrollIntoView({block:'nearest'})};
+  const mv=d=>{if(!L.length)return;let j=k;for(let n=0;n<L.length;n++){j=(j+d+L.length)%L.length;if(sellable(L[j]))break}k=j;drop.querySelectorAll('.po').forEach((e,i)=>{e.classList.toggle('on',i===k);e.setAttribute('aria-selected',i===k)});inp.setAttribute('aria-activedescendant',drop.id+'_'+k);drop.children[k]?.scrollIntoView({block:'nearest'})};
   inp.addEventListener('input',()=>{hid.value='';info.textContent='';keepDraft(hid);draw()});
   inp.addEventListener('focus',()=>{if(!hid.value)draw()});
-  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();drop.hidden?draw():mv(1)}else if(e.key==='ArrowUp'){e.preventDefault();mv(-1)}else if(e.key==='Enter'){if(!drop.hidden){e.preventDefault();const x=L[k];if(x&&x.q!==0)pick(x.c)}}else if(e.key==='Escape'){close()}});
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();drop.hidden?draw():mv(1)}else if(e.key==='ArrowUp'){e.preventDefault();mv(-1)}else if(e.key==='Enter'){if(!drop.hidden){e.preventDefault();const x=L[k];if(x&&sellable(x))pick(x.c)}}else if(e.key==='Escape'){close()}});
   inp.addEventListener('blur',()=>setTimeout(close,150));
-  drop.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('.po');const x=L[+o?.dataset.i];if(x&&x.q!==0)pick(x.c)})}
+  drop.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('.po');const x=L[+o?.dataset.i];if(x&&sellable(x))pick(x.c)})}
 function dispWire(){const f=$('#fDisp');if(!f)return;f.querySelectorAll('.pcb').forEach(pcbWire);const wire=r=>{const sb=r.querySelector('.sb');if(sb)sb.onchange=()=>{r.querySelector('.mow').hidden=!sb.checked;if(sb.checked)r.querySelector('.mo').focus()}};
   f.querySelectorAll('.dlr').forEach(wire);$('#dAdd').onclick=()=>{const n=f.querySelectorAll('.dlr').length+50;$('#dXs').insertAdjacentHTML('beforeend',dlvRow(n,{code:''}));const r=$('#dXs').lastElementChild;wire(r);pcbWire(r.querySelector('.pcb'));r.querySelector('.ps').focus()}}
 async function dispSubmit(f){const d=D();if(!d)return;
@@ -2282,6 +3442,7 @@ async function dispSubmit(f){const d=D();if(!d)return;
   if(loose){loose.querySelector('.ps').focus();return toast('Choisissez le produit dans la liste des résultats de recherche.')}
   const rows=[...f.querySelectorAll('.dlr')].map(r=>({lid:r.dataset.lid||null,med:r.querySelector('.dlm b')?.textContent||'',code:r.querySelector('.pp').value,qty:Math.round(num(r.querySelector('.q').value)),subst:!!r.querySelector('.sb')?.checked,motif:r.querySelector('.mo')?.value.trim()||''})).filter(x=>x.code&&x.qty>0);
   if(!rows.length)return toast('Choisissez au moins un produit et une quantité.');
+  const nop=rows.find(x=>!(cat(x.code)?.prix>0));if(nop)return toast(`Prix de vente à fixer pour ${cat(nop.code)?.lib} (Leadership › Tarifs).`);
   if(rows.some(x=>x.subst&&!x.motif))return toast('Indiquez le motif de chaque substitution.');
   const need={};for(const x of rows)if(tracked(cat(x.code)))need[x.code]=(need[x.code]||0)+x.qty;
   for(const[code,q]of Object.entries(need)){const av=stAvail(code);if(q>av)return toast(`Stock insuffisant pour ${cat(code).lib} : ${av} disponible${av>1?'s':''} (lots non périmés).`)}
@@ -2316,7 +3477,7 @@ function stkAlerts(){if(!S.B?.stock)return{n:0};const R=stkRows(),t90=dIso(Date.
   const rup=R.filter(r=>r.c.actif&&!r.ok),low=R.filter(r=>r.c.actif&&r.ok&&r.ok<=r.s.seuil),exp=R.filter(r=>r.exp),soon=R.flatMap(r=>r.s.lots.filter(l=>l.qte>0&&l.per&&l.per>=t&&l.per<=t90).map(l=>({r,l})));
   return{rup,low,exp,soon,n:rup.length+low.length+exp.length}}
 function vStock(){const R=stkRows(),A=stkAlerts(),qq=norm0(S.sq?.stk||''),f=S.stf||'';
-  const L=R.filter(r=>(!qq||norm0(r.c.code+' '+r.c.lib).includes(qq))&&(!f||r.st[0]===f));
+  const LA=R.filter(r=>(!qq||norm0(r.c.code+' '+r.c.lib+' '+(r.c.lab||'')).includes(qq))&&(!f||r.st[0]===f)),L=LA.slice(0,200);
   const can=S.dept==='STK'||isAdmin();
   return`<div class="kpis">${kpi('Valeur du stock',fmt(R.reduce((s,r)=>s+r.val,0)),'au prix de vente · '+fmt(R.reduce((s,r)=>s+r.cost,0))+' au coût d’achat',1)}${kpi('Références suivies',R.length)}${kpi('Ruptures',A.rup.length)}${kpi('Sous le seuil d’alerte',A.low.length)}</div>
   <section class="card"><div class="hd"><h2>Inventaire</h2>${can?`<div class="bgrp"><button class="btn" data-a="stkX">${ico('download',16)} Exporter</button><button class="btn p" data-a="stkIn">+ Entrée en stock</button></div>`:''}</div>
@@ -2324,7 +3485,7 @@ function vStock(){const R=stkRows(),A=stkAlerts(),qq=norm0(S.sq?.stk||''),f=S.st
    <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Produit</th><th class="m">Stock</th><th class="m">Seuil</th><th>Prochaine péremption</th><th class="m">Valeur</th><th>Statut</th>${can?'<th class="m">Actions</th>':''}</tr></thead><tbody>
     ${L.map(r=>`<tr><td><b>${esc(r.c.lib)}</b><br><small class="muted">${esc(r.c.code)}${r.c.rx?' · sur ordonnance':''}${r.c.actif?'':' · inactif'}</small></td><td class="m"><b>${nf0.format(r.ok)}</b>${r.exp?`<br><small class="muted">+${r.exp} périmé(s)</small>`:''}</td><td class="m">${r.s.seuil}</td><td>${r.per?dD(r.per):'—'}</td><td class="m">${fmt(r.val)}</td><td><span class="tag ${r.st[1]}">${r.st[0]}</span></td>
      ${can?`<td class="m"><div class="pact"><button class="btn s" data-a="stkIn" data-code="${esc(r.c.code)}">Entrée</button><button class="btn s" data-a="stkAdj" data-code="${esc(r.c.code)}">Ajuster</button></div></td>`:''}</tr>`).join('')||`<tr><td colspan="7" class="empty">Aucun produit.</td></tr>`}</tbody></table></div>
-   <p class="muted" style="font-size:13px;margin-top:10px">Les produits et prix de vente se gèrent dans Leadership › Tarifs. Les lots périmés ne sont jamais délivrés : retirez-les depuis l’onglet Alertes.</p></section>`}
+   ${LA.length>L.length?`<p class="note" style="margin-top:10px">${L.length} produits affichés sur ${LA.length} : précisez la recherche ou le statut pour voir les autres.</p>`:''}<p class="muted" style="font-size:13px;margin-top:10px">Les produits et prix de vente se gèrent dans Leadership › Tarifs. Les lots périmés ne sont jamais délivrés : retirez-les depuis l’onglet Alertes.</p></section>`}
 const MVT={entrée:'g',sortie:'b',retour:'o',ajustement:'k',périmé:'r'};
 function vMouv(){const M=(S.B.mouv||[]).slice().reverse(),f=S.mvf||'',qq=norm0(S.sq?.mv||''),L=M.filter(m=>(!f||m.type===f)&&(!qq||norm0((cat(m.code)?.lib||m.code)+' '+(m.ref||'')+' '+(m.fourn||'')+' '+(m.lot||'')).includes(qq))).slice(0,300);
   const t30=dIso(Date.now()-30*dayMs),m30=M.filter(m=>m.at.slice(0,10)>=t30);
@@ -2387,7 +3548,7 @@ async function delivPdf(d){const J=await loadJsPDF(),doc=new J({unit:'mm',format
 const DNOM=['Kabila','Ilunga','Mbuyi','Kasongo','Tshibanda','Mukendi','Kalala','Ngoy','Mwamba','Lukusa','Kanku','Bokwala','Amani','Bahati','Kabeya','Nzuzi','Lutete','Makiese','Mputu','Kiese'],DPRE=['Sarah','Jean','Grâce','Patrick','Esther','Joseph','Ruth','Daniel','Aimée','Pierre','Rachel','Moïse','Divine','Josué','Merveille','Christian'];
 const DPRESC=[['Dr Bokwala Lisanga','Médecin','Cliniques Maternelles de Kinshasa'],['Dr Kalonji Mbuyi','Médecin','Hôpital Général de Référence de Kinshasa'],['Dr Tshiala Ngoy','Médecin spécialiste','Clinique Ngaliema'],['Dr Mwamba Ilunga','Médecin','Centre de santé Bondeko'],['Dr Kasongo Amani','Chirurgien-dentiste','Cabinet dentaire Sourire'],['Dr Lutete Kiese','Médecin','Hôpital du Cinquantenaire']];
 const DPOSO=['1 cp × 3/j','1 cp × 2/j','1 cp le soir','2 cp × 2/j','1 cuillère × 3/j','1 inj./j','1 bouffée si besoin'],DDUR=['3 jours','5 jours','7 jours','10 jours','1 mois'];
-function seedStockOff(B,big){const t=Date.now();for(const c of B.cat.filter(tracked)){const n=big?2:1+Math.floor(Math.random()*2);for(let i=0;i<n;i++){const q=big?40+Math.floor(Math.random()*120):Math.floor(Math.random()*60);if(!q)continue;
+function seedStockOff(B,big){const t=Date.now();for(const c of B.cat.filter(c=>tracked(c)&&c.prix>0&&(c.code.length<7||Math.random()<.35))){const n=big?2:1+Math.floor(Math.random()*2);for(let i=0;i<n;i++){const q=big?40+Math.floor(Math.random()*120):Math.floor(Math.random()*60);if(!q)continue;
   const per=dIso(t+(Math.random()<.08?-20:Math.random()<.12?40:200+Math.random()*600)*dayMs);stIn(B,c.code,q,{lot:'L'+Math.floor(1e3+Math.random()*9e3),per,pa:c.pa||null,fourn:B.fourn[Math.floor(Math.random()*B.fourn.length)],ref:'BL-'+Math.floor(1e4+Math.random()*9e4),at:new Date(t-(big?95:2)*dayMs).toISOString()})}}}
 function seedDemoOff(B){seedStockOff(B,false);const mk=o=>{const id=newPatientId(B);B.patients[id]={id,cree:now(),par:S.u,...o};return id};
   const a=mk({nom:'KABILA',postnom:'MWAMBA',prenom:'Sarah',sexe:'F',naissance:'1990-04-12',tel:'+243 81 234 5678',allergies:'Pénicillines'}),b=mk({nom:'ILUNGA',postnom:'KASONGO',prenom:'Jean',sexe:'M',naissance:'1978-09-02',tel:'+243 99 765 4321'});mk({nom:'MBUYI',postnom:'TSHIBANDA',prenom:'Grâce',sexe:'F',naissance:'2016-01-20',tel:'+243 85 111 2233'});
@@ -2396,7 +3557,7 @@ function seedDemoOff(B){seedStockOff(B,false);const mk=o=>{const id=newPatientId
   const id2=newOrdId(B);B.dossiers[id2]={id:id2,pid:b,ouvert:now(),par:S.u,statut:'ouvert',kind:'ord',orient:[{dept:'DIS',at:now(),par:S.u,motif:'Vente sans ordonnance',prio:null}],depts:['DIS'],clin:{},demandes:[],lignes:[],pay:[],disp:[],ord:{type:'libre',obs:'Maux de tête et fièvre légère depuis hier.',lignes:[],at:now(),par:S.u}}}
 async function anDemoOff(){if(!await ask('Simuler 3 mois d’activité','Des clients, ordonnances, ventes et mouvements de stock fictifs (marqués « démo ») seront ajoutés à cette officine pour remplir le tableau de bord. À n’utiliser que pour une officine d’essai. Continuer ?'))return;
   const pick=a=>a[Math.floor(Math.random()*a.length)],COM=['Accueil chaleureux, merci.','Conseils très clairs du pharmacien.','Attente un peu longue.','Prix corrects.','Produit manquant, j’ai dû revenir.','Personnel attentif.'];
-  await mutate(B=>{const sv=S.B;S.B=B;const T0=Date.parse(today()+'T12:00'),P=B.cat.filter(c=>c.actif&&tracked(c)),PL=P.filter(c=>!c.rx),PR=P.filter(c=>c.dept==='DIS');seedStockOff(B,true);
+  await mutate(B=>{const sv=S.B;S.B=B;const T0=Date.parse(today()+'T12:00'),P=B.cat.filter(c=>c.actif&&tracked(c)&&c.prix>0),PL=P.filter(c=>!c.rx),PR=P.filter(c=>c.dept==='DIS');seedStockOff(B,true);
     for(let i=0;i<170;i++){const dAgo=Math.floor(Math.random()*90),t0=T0-dAgo*dayMs+(Math.random()*10-4)*36e5,at=k=>new Date(t0+k*36e5).toISOString(),libre=Math.random()<.38;
       const sexe=Math.random()<.55?'F':'M',ay=Math.random()<.2?Math.floor(Math.random()*12):18+Math.floor(Math.random()*60);
       const pid=newPatientId(B);B.patients[pid]={id:pid,cree:at(0),par:S.u,nom:pick(DNOM),postnom:pick(DNOM),prenom:pick(DPRE)+' (démo)',sexe,naissance:dIso(T0-(ay*365.25+Math.random()*300)*dayMs),tel:'+243 8'+Math.floor(1e7+Math.random()*9e7),demo:true};
@@ -2533,13 +3694,13 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.anf){anF()[t
   if(t.dataset.sq){(S.sq??={})[t.dataset.sq]=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{const id=t.id,pos=t.selectionStart;rr();const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},220);return}
   keepDraft(t);if(t.dataset.pf){pfOnInput(t);return}
   if(t.id==='anP'){S.an.p=t.value;render();return}
-  if(t.id==='stF'){S.stf=t.value;render();return}if(t.id==='mvF'){S.mvf=t.value;render();return}
+  if(t.id==='stF'){S.stf=t.value;render();return}if(t.id==='tRx'){S.trx=t.value;render();return}if(t.id==='mvF'){S.mvf=t.value;render();return}
   if(t.id==='qP'){S.q=t.value;const qq=S.q.trim().toLowerCase(),ps=Object.values(S.B.patients).filter(p=>!p.passage);$('#pList').innerHTML=patList(qq?ps.filter(p=>(p.id+' '+pname(p)+' '+(p.tel||'')).toLowerCase().includes(qq)).slice(0,30):ps.slice(-8).reverse())}
   if(t.id==='tQ'){S.tq=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{const pos=t.selectionStart;render();const n=$('#tQ');n.focus();n.setSelectionRange(pos,pos)},250)}});
 document.addEventListener('change',e=>{const t=e.target;keepDraft(t);if(t.dataset.pf||t.dataset.pfr){pfOnChange(t);return}
   if(t.id==='tDep'){S.tdep=t.value;render();return}
   if(t.id==='dTo'){S.view.dest=t.value;const it=$('#dIt');it.innerHTML=S.B.cat.filter(x=>x.dept===t.value&&x.actif).map(x=>`<option value="${x.code}">${esc(x.lib)}</option>`).join('');it.previousElementSibling.textContent=t.value==='PHA'?'Produit':'Examen';$('#dN').previousElementSibling.textContent=t.value==='PHA'?'Posologie':'Renseignements cliniques';return}
-  if(t.dataset.cat){if(!isEd('tar'))return;const code=t.dataset.cat,f=t.dataset.f;let v=f==='actif'?t.checked:f==='prix'?num(t.value):t.value.trim();if(f==='prix'&&!(v>=0))return toast('Prix invalide.');if(f==='lib'&&!v)return toast('Le libellé ne peut pas être vide.');
+  if(t.dataset.cat){if(!isEd('tar'))return;const code=t.dataset.cat,f=t.dataset.f;let v=f==='actif'||f==='rx'?t.checked:f==='prix'?num(t.value):t.value.trim();if(f==='prix'&&!(v>=0))return toast('Prix invalide.');if(f==='lib'&&!v)return toast('Le libellé ne peut pas être vide.');
     (S.tarBuf??={})[code]={...(S.tarBuf[code]||{}),[f]:v};return}
   if(t.dataset.mu){if(!isEd('staff'))return;const x=S.staffBuf[t.dataset.mu];if(t.dataset.dep){const s=new Set(x.depts);t.checked?s.add(t.dataset.dep):s.delete(t.dataset.dep);x.depts=DK.filter(k=>s.has(k))}else x[t.dataset.role]=t.checked;return}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.closest('#vApp'))return;e.preventDefault();const id=f.id,d=D(),clr=()=>f.querySelectorAll('[id]').forEach(el=>delete S.drafts[dk(el.id)]);
@@ -2566,7 +3727,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.closest('#vA
   if(id==='fRmb'){const m=r2(num($('#bM').value)),cr=r2(-reste(d));if(!(m>0))return toast('Montant invalide.');if(m>cr+0.004)return toast('Le remboursement ne peut pas dépasser le crédit du patient ('+fmt(cr)+').');
     clr();f.querySelector('button').blur();await mutate(B=>{B.seq.rmb=(B.seq.rmb||0)+1;B.dossiers[d.id].pay.push({id:uid(),num:'RMB-'+pad(B.seq.rmb,6),montant:-m,mode:$('#bMo').value,ref:$('#bR').value.trim(),at:now(),par:S.u,type:'remb'})});const dd=S.B.dossiers[d.id];docChoice(dd,dd.pay.at(-1));return}
   if(id==='fCat'){const dept=$('#cD').value,lib=$('#cL').value.trim(),type=$('#cT').value,prix=num($('#cP').value);if(!lib||!(prix>=0))return toast('Libellé et prix requis.');if(!await ask('Ajouter ce tarif ?',`« ${lib} » · ${DEPTS[dept].s} · ${fmt(prix)}`))return;
-    mutate(B=>{let i=1,code;do{code=dept+pad(i++)}while(B.cat.some(c=>c.code===code));B.cat.push({dept,code,lib,type,prix,actif:true});return code}).then(c=>toast('Ajouté sous le code '+c+'.'));return}
+    mutate(B=>{let i=1,code;do{code=dept+pad(i++)}while(B.cat.some(c=>c.code===code));B.cat.push({dept,code,lib,type,prix,actif:true,...($('#cRx')?.checked&&type==='produit'?{rx:true}:{})});if(type==='produit'&&B.type==='officine')(B.stock??={})[code]??={seuil:10,lots:[]};return code}).then(c=>toast('Ajouté sous le code '+c+'.'));return}
   if(id==='fTaux'){const taux=num($('#aT').value);if(!(taux>0))return toast('Saisissez un taux valide.');f.querySelector('button').blur();
     await mutate(B=>{B.taux=taux});toast('Taux de change mis à jour : 1 $ = '+nf0.format(taux)+' FC.');return}
   if(id==='fInv'){const u=$('#iU').value.trim().toLowerCase(),nom=$('#iN').value.trim(),depts=[...f.querySelectorAll('input[name=iD]:checked')].map(i=>i.value),med=$('#iM').checked,admin=$('#iA').checked;

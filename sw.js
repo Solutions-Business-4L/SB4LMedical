@@ -1,5 +1,5 @@
 /* SB4L — fonctionnement hors ligne de SB4LMedical (à placer à côté de index.html) */
-const APP='sb4l-medical',VER='2026-12-11-3',CACHE=APP+'-'+VER,RT=APP+'-rt';
+const APP='sb4l-medical',VER='2026-12-11-7',CACHE=APP+'-'+VER,RT=APP+'-rt';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-512-maskable.png'];
 const LIBS=["https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js","https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"];
 const EXT=/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

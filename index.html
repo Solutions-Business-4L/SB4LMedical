@@ -62,7 +62,12 @@ label{display:block;font-size:13px;font-weight:500;margin:10px 0 4px;color:var(-
 .hsp{height:var(--hfull,58px)}
 .top{position:fixed;top:0;left:0;right:0;z-index:15;transition:padding .28s ease,row-gap .28s ease;background:var(--deep);color:#fff;padding:10px max(3vw,12px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--med)}
-.top b.lgrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.lgbox{flex:0 0 120px;height:120px;border:1px dashed var(--line,#cfdcdf);border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;padding:8px}.lgbox img{max-width:100%;max-height:100%;object-fit:contain}
+.top b.avimg{padding:0;overflow:hidden;background:#fff}.avimg img{width:100%;height:100%;object-fit:cover;display:block}.av.xl{width:84px;height:84px;font-size:28px;flex:none}
+.phrow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 16px}.hph{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #ffffff55}
+.pph{width:56px;height:56px;border-radius:50%;object-fit:cover;float:left;margin:0 12px 4px 0;border:2px solid var(--line,#dfe8ea)}
+.pill.rf{padding-inline:9px;display:inline-flex;align-items:center;justify-content:center}.pill.rf.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
+.bmk{white-space:nowrap}.ebrand .elogo{height:34px}
+.lgrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.lgbox{flex:0 0 120px;height:120px;border:1px dashed var(--line,#cfdcdf);border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;padding:8px}.lgbox img{max-width:100%;max-height:100%;object-fit:contain}
 .ebrand{display:flex;align-items:center;gap:10px;min-width:0}.elogo{height:40px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none;transition:height .28s ease}.top.mini .elogo{height:30px}.enm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand{font-family:Outfit,Inter,system-ui,sans-serif;font-size:19px;font-weight:600;transition:font-size .28s ease}.top .u{transition:font-size .28s ease}
 .top .hm{display:inline-block;white-space:nowrap;overflow:hidden;max-width:260px;opacity:1;transition:max-width .3s ease,opacity .2s ease,margin .3s ease}
@@ -663,9 +668,9 @@ function render(){if(S.inHub)return renderHub();if(!S.B)return;uiSave();
   if(!S.dept||(S.dept!=='ADM'&&!myDepts().includes(S.dept)))S.dept=myDepts()[0]||'ADM';
   const ds=[...myDepts(),'ADM'],tabs=tabsFor(S.dept);
   if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs[0]?.[0];
-  $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}">${isPaid()&&eLogo()?`<b class="brand ebrand"><img class="elogo" src="${eLogo()}" alt=""><span class="enm">${esc(S.B.nom)}</span>${isOff()?' <span class="etyp">Officine</span>':''}</b>`:`<b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span>${isOff()?' <span class="etyp">Officine</span>':''}</b>`}
+  $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand ebrand"><span class="bmk">SB<span class="b4l">4L</span><span class="gt">Medical</span></span>${eLogo()?`<img class="elogo" src="${eLogo()}" alt="Logo de ${esc(S.B.nom)}">`:''}<span class="u enm">${eLogo()?'':'· '}${esc(S.B.nom)}</span>${isOff()?' <span class="etyp">Officine</span>':''}</b>
    <div class="r"><label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(deptN(k))}</option>`).join('')}</select>
-   <span class="u hm">${esc(nameOf(S.u))}${isMed()?(isOff()?' · pharmacien':' · médecin'):''}</span><button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
+   ${myPhoto()?`<img class="hph hm" src="${myPhoto()}" alt="">`:''}<span class="u hm">${esc(nameOf(S.u))}${isMed()?(isOff()?' · pharmacien':' · médecin'):''}</span>${REFRESH_BTN}<button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
    ${S.view.n==='dos'?'':`<nav class="tabs${scrollY>2?' stuck':''}">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
    <main>${S.view.n==='dos'?(isOff()?vDosOff():vDos()):({accueil:isOff()?vAccueilOff:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:isOff()?vFileOff:vFile,stock:vStock,mouv:vMouv,alertes:vAlertes,tarifs:vTarifs,analyses:vAnalyses,autor:vAutor,rens:vRens,compte:vCompte}[S.tab]||(()=>''))()}${!myDepts().length&&S.tab==='compte'&&!isAdmin()?'<p class="muted" style="margin-top:14px">Aucun département ne vous est encore attribué : demandez à l’administrateur de vous en attribuer un.</p>':''}</main>`;
   $('#hDep')&&($('#hDep').onchange=e=>{S.dept=e.target.value;S.tab=null;S.view={n:'home'};render();scrollTo(0,0)});
@@ -852,7 +857,7 @@ async function pfLoad(){if(S.pfLoading)return;S.pfLoading=true;let P=null;await 
   S.pfLoading=false;render()}
 const pfDirty=()=>{S.drafts.__pf=S.pf;draftsSave()};
 function pfCard(){const P=S.pf;if(ownEstabs().length&&!P.roles.pro){P.roles.pro=true;P.pro=P.pro||{}}const both=P.roles.cli&&P.roles.pre;
-  return`<h2>Mes profils</h2><p class="muted" style="margin-top:0">Cochez les profils qui vous concernent : une même personne peut les cumuler. Les champs marqués <span class="req">*</span> sont obligatoires.</p>
+  return`${photoRow()}<h2>Mes profils</h2><p class="muted" style="margin-top:0">Cochez les profils qui vous concernent : une même personne peut les cumuler. Les champs marqués <span class="req">*</span> sont obligatoires.</p>
   <fieldset class="rofs" ${edRO('pf',!!S.pfSaved)?'disabled':''}>${ROLES.map(([r,t,s])=>`<div class="pfbox${P.roles[r]?' on':''}"><label class="pfhd"><input type="checkbox" data-pfr="${r}" ${P.roles[r]?'checked':''}><span><b>${t}</b><small>${s}</small></span><svg class="pfchev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
     ${P.roles[r]?`<div class="pfbd">${both&&r!=='pro'?`<p class="pfnote">Les renseignements communs (identité, adresse et contacts) sont repris automatiquement du profil ${r==='cli'?'prestataire':'client'}, et inversement.</p>`:''}
      ${r==='pro'?proList():''}${r==='pro'&&hubAdm()?`<p class="pfnote">Administrateur : vous pourrez reprendre ces renseignements dans la fiche de l’établissement (Réception et facturation › Administration).</p>`:''}${pfBody(r)}</div>`:''}</div>`).join('')}</fieldset>
@@ -882,7 +887,7 @@ function pfCheck(sec){const d=pfData(sec),bad=[];
 const pfClean=d=>{const o={};for(const[k,v]of Object.entries(d||{}))if(!k.startsWith('_')&&String(v??'').trim()!=='')o[k]=typeof v==='string'?v.trim():v;return o};
 async function pfSave(){const P=S.pf,bad=[];for(const r of['cli','pre','pro'])if(P.roles[r])for(const b of pfCheck(r))bad.push([r,b]);
   if(bad.length){const[r,[k,msg]]=bad[0];toast(`${ROLES.find(x=>x[0]===r)[1]} — ${msg}${bad.length>1?` (et ${bad.length-1} autre${bad.length>2?'s':''})`:''}`);const el=$(`#pf_${r}_${k}`);el?.scrollIntoView({block:'center'});el?.focus();return false}
-  const out={v:1,roles:{...P.roles},cli:pfClean(P.cli),pre:pfClean(P.pre),pro:pfClean(P.pro),etabs:P.etabs||S.pfSaved?.etabs||{},maj:new Date().toISOString()};
+  const out={v:1,roles:{...P.roles},cli:pfClean(P.cli),pre:pfClean(P.pre),pro:pfClean(P.pro),etabs:P.etabs||S.pfSaved?.etabs||{},maj:new Date().toISOString()};if(S.pfSaved?.photo)out.photo=S.pfSaved.photo;
   if(out.roles.pro){out.pro.maj=out.maj;if(!out.pro.eid&&!S.inHub&&S.B?.owner===S.u)out.pro.eid=S.eid}
   await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,out)});S.pfSaved=out;delete S.drafts.__pf;draftsSave();
   for(const x of myEstabs())try{await withB(x.eid,B=>{B.staff=B.staff||{};if(out.roles.pre)B.staff[S.u]={...out.pre,maj:out.maj};else delete B.staff[S.u]})}catch(e){}
@@ -961,7 +966,7 @@ function renderHub(){if(!S.inHub)return;try{const{t,an,f,rq,open}=S.hub;ss?.setI
   const T=[['home','Accueil'],['annu','Annuaire'],['jobs','Emplois'],['req','Demandes'+(n?` <span class="cnt">${n}</span>`:'')],['prof','Mon profil'],['etab','Établissements'],...(ownsEtab()?[]:[['compte','Mon compte']])];
   if(H.t==='compte'&&ownsEtab())H.t='home';
   v.innerHTML=`<div class="hstick"><header class="hhead"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· Espace</span></b>
-    <div class="r"><span class="u hm">${esc(myName())}</span>${ests.length?`<button class="pill" data-a="hubOpen" data-e="${ests[0].eid}" title="Ouvrir l’établissement">${esc(ests.length>1?'Mes établissements':ests[0].m.nom)} ›</button>`:''}<button class="pill" data-a="logout">Déconnexion</button></div></header>
+    <div class="r">${myPhoto()?`<img class="hph" src="${myPhoto()}" alt="">`:''}<span class="u hm">${esc(myName())}</span>${REFRESH_BTN}${ests.length?`<button class="pill" data-a="hubOpen" data-e="${ests[0].eid}" title="Ouvrir l’établissement">${esc(ests.length>1?'Mes établissements':ests[0].m.nom)} ›</button>`:''}<button class="pill" data-a="logout">Déconnexion</button></div></header>
    <nav class="tabs" aria-label="Espace">${T.map(([k,l])=>`<button data-a="hubTab" data-t="${k}" aria-current="${H.t===k}">${l}</button>`).join('')}</nav></div>
    <main class="hub">${S.pf?({home:hHome,annu:hAnnu,jobs:hJobs,req:hReq,prof:hProf,etab:hEtab,compte:hCompte}[H.t]||hHome)():'<p class="empty">Chargement…</p>'}</main>`;
   if(H.keepY)scrollTo(0,y);H.keepY=false;const f=H.focus&&document.getElementById(H.focus);if(f){f.focus();if(f.setSelectionRange&&f.value)f.setSelectionRange(f.value.length,f.value.length)}H.focus=null;if(S.pf)setTimeout(reqMarkSeen,0)}
@@ -1008,14 +1013,14 @@ function annuRes(){const H=S.hub,f=H.f,isE=H.an==='etab',q=norm0(f.q||'');
   return`<p class="muted rc">${L.length} résultat${L.length>1?'s':''}</p>${L.length?`<div class="rlist">${L.map(isE?etabCard:preCard).join('')}</div>`:`<div class="card empty">Aucun ${isE?'établissement':'professionnel'} ne correspond.${Object.values(f).some(Boolean)?' <button class="lnk" data-a="hubReset">Effacer les filtres</button>':''}</div>`}`}
 const contactRow=x=>{const w=waLink(x.tel);return x.tel||x.email||x.web?`<div class="crow">${x.tel?`<a class="btn s" href="tel:${esc(x.tel.replace(/\s/g,''))}">Appeler</a>`:''}${w?`<a class="btn s" href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}${x.email?`<a class="btn s" href="mailto:${esc(x.email)}">E-mail</a>`:''}${x.web?`<a class="btn s" href="${esc(/^https?:/.test(x.web)?x.web:'https://'+x.web)}" target="_blank" rel="noopener">Site web</a>`:''}</div>`:''};
 function etabCard(x){const mine=myEstabs().some(e=>e.eid===x.eid);
-  return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.sigle||x.nomE))}</span><div><h3>${esc(x.nomE)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Votre établissement</span>':''}</h3>
+  return`<article class="rcard"><div class="rhd">${avHtml(x.photo,x.sigle||x.nomE)}<div><h3>${esc(x.nomE)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Votre établissement</span>':''}</h3>
     <p class="muted">${[x.typeE,x.aut].filter(Boolean).map(esc).join(' · ')}</p></div></div>
    <p class="loc">${esc(where(x))}${x.adr?`<br><span class="muted">${esc(x.adr)}</span>`:''}</p>
    <div class="chips">${x.off?'<span class="tag gr">Officine pharmaceutique</span>':''}${x.urg?`<span class="tag rd">${x.off?'Pharmacie de garde 24 h/24':'Urgences 24 h/24'}</span>`:''}${x.rdv?`<span class="tag">${x.off?'Réservation de produits':'Rendez-vous'}</span>`:''}${x.lits?`<span class="tag gr">${esc(x.lits)} lits</span>`:''}${x.horaires?`<span class="tag gr">${esc(x.horaires)}</span>`:''}</div>
    ${x.desc?`<p class="desc">${esc(x.desc)}</p>`:''}${x.services?`<p class="desc"><b>Services :</b> ${esc(x.services)}</p>`:''}
    ${contactRow(x)}${mine?'':`<div class="act" style="justify-content:flex-start">${x.rdv?`<button class="btn p s" data-a="hubReq" data-ty="rdv" data-to="E:${x.eid}">${x.off?'Réserver ou envoyer une ordonnance':'Demander un rendez-vous'}</button>`:''}<button class="btn s" data-a="hubReq" data-ty="contact" data-to="E:${x.eid}">Envoyer un message</button></div>`}</article>`}
 function preCard(x){const mine=x.u===S.u,own=myAdminEstabs().length,d=x.dispo||{};
-  return`<article class="rcard"><div class="rhd"><span class="av lg">${esc(initials(x.nomAff))}</span><div><h3>${esc(x.nomAff)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Vous</span>':''}</h3>
+  return`<article class="rcard"><div class="rhd">${avHtml(x.photo,x.nomAff)}<div><h3>${esc(x.nomAff)}${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Vous</span>':''}</h3>
     <p class="muted">${[x.cat,x.spec].filter(Boolean).map(esc).join(' · ')}</p></div></div>
    <p class="loc">${esc(where(x))}${x.etabE?`<br><span class="muted">Exerce à ${esc(x.etabE)}</span>`:''}</p>
    <div class="chips">${DISPO.filter(([k])=>d[k]).map(([,l])=>`<span class="tag">${l}</span>`).join('')}${x.exp?`<span class="tag gr">${esc(x.exp)} an${x.exp>1?'s':''} d’expérience</span>`:''}${x.tarif?`<span class="tag gr">Consultation : ${esc(x.tarif)} $</span>`:''}</div>
@@ -1141,7 +1146,7 @@ function vitCard(){vitInit();const V=S.vit,pre=S.pf.pre||{};
    </fieldset><div class="act" style="justify-content:flex-start;align-items:center">${edBtns('vit',!!db.peek(anP.pre(S.u)),{save:'Enregistrer ma vitrine'})}${db.peek(anP.pre(S.u))?.pub?`<button class="btn s" data-a="hubGo" data-t="annu" data-k="pre">Voir dans l’annuaire</button>`:''}</div>`}
 async function vitSave(quiet){vitInit();const V=S.vit,pre=pfClean(S.pf.pre);if(V.pub&&!(S.pfSaved?.roles?.pre&&pre.nom&&pre.postnom)){toast('Enregistrez d’abord votre profil prestataire (nom et post-nom au minimum).');$('#pfCard').scrollIntoView({behavior:'smooth'});return false}
   if(V.pub&&!pre.cat){toast('Choisissez votre catégorie professionnelle dans le profil prestataire, puis enregistrez-le.');return false}
-  const card={u:S.u,pub:!!V.pub,nomAff:[pre.prenom,pre.nom,pre.postnom].filter(Boolean).join(' '),cat:pre.cat||'',spec:pre.spec||'',exp:pre.exp||'',lang:pre.lang||'',dipl:pre.dipl||'',pays:pre.pays||'',prov:pre.prov||'',zs:pre.zs||'',etabE:pre.etabE||'',
+  const card={u:S.u,...(myPhoto()?{photo:myPhoto()}:{}),pub:!!V.pub,nomAff:[pre.prenom,pre.nom,pre.postnom].filter(Boolean).join(' '),cat:pre.cat||'',spec:pre.spec||'',exp:pre.exp||'',lang:pre.lang||'',dipl:pre.dipl||'',pays:pre.pays||'',prov:pre.prov||'',zs:pre.zs||'',etabE:pre.etabE||'',
     bio:(V.bio||'').trim(),dispo:V.dispo||{},tarif:(V.tarif||'').trim(),horaires:(V.horaires||'').trim(),showTel:!!V.showTel,showMail:!!V.showMail,tel:V.showTel?pre.tel||'':'',email:V.showMail?pre.email||'':'',maj:now()};
   await db.doc(anP.pre(S.u)).set(card);S.vit=null;if(quiet)return;toast(card.pub?'Vitrine publiée dans l’annuaire.':'Vitrine enregistrée (non publiée).');renderHub()}
 /* établissements */
@@ -1171,7 +1176,7 @@ async function vitESave(){const e=S.B.etab;if(!e?.nomE){toast('Enregistrez d’a
   if(V.pub&&!e.prov&&e.pays==='CD'){toast('Indiquez la province (et si possible la zone de santé) dans la fiche, pour qu’on vous trouve.');return false}
   await mutate(B=>{B.vitrine=V});await vitEPush();toast(V.pub?'Établissement publié dans l’annuaire.':'Établissement retiré de l’annuaire.')}
 async function vitEPush(){const V=S.B.vitrine,e=S.B.etab;if(!V||!e)return;if(!V.pub){await db.doc(anP.etab(S.eid)).delete();return}
-  await db.doc(anP.etab(S.eid)).set({eid:S.eid,nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
+  await db.doc(anP.etab(S.eid)).set({eid:S.eid,...(S.B.logo?{photo:S.B.logo.data}:{}),nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
     tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:isOff(),maj:now()})}
 /* exemples fictifs pour essayer l'Espace */
 async function hubDemo(){const t=now(),E=[
@@ -1631,7 +1636,7 @@ function pdfBand(doc,sub,full){const PW=doc.internal.pageSize.getWidth(),M=12,h=
   doc.setFillColor(11,47,58);doc.rect(0,0,PW,h,'F');doc.setFillColor(19,168,158);doc.rect(0,h,PW,1.2,'F');
   pdfF(doc,'bold',full?15:11.5,[255,255,255]);doc.text(pdfTx(S.B.nom),M,yb,{maxWidth:PW-2*M-48});
   pdfF(doc,'normal',full?10.5:8.5,[169,201,204]);doc.text(pdfTx(sub),M,full?19:13.5,{maxWidth:PW-2*M-48});
-  const L=S.B.logo;let lg=false;
+  const L=isPaid()?S.B.logo:null;let lg=false;
   if(L)try{const bh=h-4,ih=bh-2.4,iw=Math.min(44,ih*L.w/L.h),ih2=iw*L.h/L.w,bw=iw+2.4;doc.setFillColor(255,255,255);doc.roundedRect(PW-M-bw,2,bw,bh,1.2,1.2,'F');doc.addImage(L.data,/jpeg/.test(L.data.slice(5,16))?'JPEG':'PNG',PW-M-bw+1.2,2+(bh-ih2)/2,iw,ih2,'sb4lLogo','FAST');lg=true}catch(e){}
   if(!lg){pdfF(doc,'bold',10,[255,255,255]);doc.text('SB',PW-M-38,yb);doc.setFillColor(212,42,42);doc.roundedRect(PW-M-32.6,yb-3.4,7,4.6,.6,.6,'F');doc.text('4L',PW-M-31.8,yb);doc.setTextColor(94,234,212);doc.text('Medical',PW-M-24.6,yb)}
   return h+8}
@@ -1642,25 +1647,25 @@ const PAID=['pro','clinique','reseau'];
 const isPaid=()=>PAID.includes(S.B?.plan);
 const planName=p=>({pro:'Pro',clinique:'Clinique',reseau:'Réseau'})[p]||'Essentiel (gratuite)';
 const eLogo=()=>S.B?.logo?.data||'';
-function logoRead(file){return new Promise((res,rej)=>{if(!/^image\/(png|jpe?g|webp|gif|svg\+xml)$/.test(file.type))return rej('type');if(file.size>8e6)return rej('size');
-  const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,360/Math.max(im.naturalWidth||360,im.naturalHeight||360)),w=Math.max(1,Math.round((im.naturalWidth||360)*k)),h=Math.max(1,Math.round((im.naturalHeight||360)*k));
+function logoRead(file,MX=360){return new Promise((res,rej)=>{if(!/^image\/(png|jpe?g|webp|gif|svg\+xml)$/.test(file.type))return rej('type');if(file.size>8e6)return rej('size');
+  const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,MX/Math.max(im.naturalWidth||MX,im.naturalHeight||MX)),w=Math.max(1,Math.round((im.naturalWidth||360)*k)),h=Math.max(1,Math.round((im.naturalHeight||360)*k));
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);let data=c.toDataURL('image/png');
     if(data.length>220000){const c2=document.createElement('canvas');c2.width=w;c2.height=h;const y=c2.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,w,h);y.drawImage(c,0,0);data=c2.toDataURL('image/jpeg',.9)}
     URL.revokeObjectURL(url);res({data,w,h})}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(url);rej('read')};im.src=url})}
 function logoCard(){const L=S.B.logo,adm=isAdmin(),paid=isPaid();
   return`<section class="card" id="logoCard" style="margin-bottom:16px"><div class="hd"><h2>Logo de l’établissement</h2><span class="tag ${paid?'g':'gr'}">Offre ${esc(planName(S.B.plan))}${S.B.planDemo?' · démonstration':''}</span></div>
    <div class="lgrow" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div class="lgbox" style="width:120px;flex:none">${L?`<img src="${L.data}" alt="Logo de ${esc(S.B.nom)}">`:'<span class="muted">Aucun logo</span>'}</div>
-   <div style="flex:1 1 240px;min-width:0"><p style="margin:0 0 6px"><b>Sur les reçus, factures et documents</b> (A4 et tickets 58/80 mm) : ${L?'le logo est imprimé':'le logo sera imprimé'}, quelle que soit l’offre.</p>
-    <p class="muted" style="margin:0">${paid?(L?'Dans l’application : le logo remplace celui de SB4LMedical dans la barre du haut, pour tous les membres.':'Dans l’application : une fois ajouté, le logo remplacera celui de SB4LMedical dans la barre du haut.'):'Dans l’application : l’affichage du logo à la place de celui de SB4LMedical est réservé aux offres payantes (Pro, Clinique, Réseau).'}</p>
+   <div style="flex:1 1 240px;min-width:0"><p style="margin:0 0 6px"><b>Dans l’application et dans l’Annuaire</b> : le logo s’affiche à côté de celui de SB4LMedical, quelle que soit l’offre.</p>
+    <p style="margin:0 0 6px"><b>Sur les reçus, factures et documents</b> (A4 et tickets 58/80 mm) : ${paid?'le logo de l’établissement est imprimé (offre payante).':'seul le logo SB4LMedical est imprimé. Le logo de l’établissement y figure avec une offre payante (Pro, Clinique, Réseau).'}</p>
     <p class="muted" style="margin:6px 0 0;font-size:13px">PNG, JPEG ou WebP ; idéalement carré ou horizontal, sur fond transparent ou blanc. L’image est réduite automatiquement.</p>
     ${adm?`<div class="bgrp" style="margin-top:12px"><button class="btn p" data-a="logoPick">${L?'Changer le logo':'Ajouter un logo'}</button>${L?'<button class="btn d" data-a="logoDel">Retirer</button>':''}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden></div>`:'<p class="muted" style="margin:10px 0 0;font-size:13px">Seul un administrateur peut changer le logo.</p>'}
    </div></div></section>`}
 document.addEventListener('change',async e=>{if(e.target.id!=='logoF')return;const f=e.target.files[0];e.target.value='';if(!f||!isAdmin())return;
-  try{const L=await logoRead(f);await mutate(B=>{B.logo={...L,at:now(),par:S.u}});toast('Logo enregistré : il figure désormais sur les reçus et documents.')}
+  try{const L=await logoRead(f);await mutate(B=>{B.logo={...L,at:now(),par:S.u}});try{if(S.B.vitrine?.pub)await vitEPush()}catch(x){}toast(isPaid()?'Logo enregistré : il figure dans l’application, l’Annuaire et sur les documents.':'Logo enregistré : il figure dans l’application et l’Annuaire.')}
   catch(x){toast(x==='type'?'Format non pris en charge : choisissez une image PNG, JPEG ou WebP.':x==='size'?'Image trop lourde (8 Mo au maximum).':'Cette image n’a pas pu être lue.')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a="logoPick"],[data-a="logoDel"]');if(!b||!isAdmin())return;e.preventDefault();e.stopPropagation();
   if(b.dataset.a==='logoPick')return $('#logoF')?.click();
-  if(!await ask('Retirer le logo ?','Les reçus et documents reprendront la marque SB4LMedical.'))return;await mutate(B=>{delete B.logo});toast('Logo retiré.')},true);
+  if(!await ask('Retirer le logo ?','Seul le logo SB4LMedical restera affiché.'))return;await mutate(B=>{delete B.logo});try{if(S.B.vitrine?.pub)await vitEPush()}catch(x){}toast('Logo retiré.')},true);
 /* trame noir et blanc pour les imprimantes thermiques (ESC/POS) */
 function logoRaster(mm){const L=S.B?.logo;if(!L)return Promise.resolve(null);return new Promise(res=>{const im=new Image();im.onload=()=>{try{
   const maxW=mm==='58'?240:320,maxH=140,k=Math.min(maxW/L.w,maxH/L.h,2),w=Math.max(8,Math.round(L.w*k)),h=Math.max(8,Math.round(L.h*k)),wb=Math.ceil(w/8);
@@ -1669,6 +1674,30 @@ function logoRaster(mm){const L=S.B?.logo;if(!L)return Promise.resolve(null);ret
   const out=new Uint8Array(wb*h);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=yy*w+xx,o=g[i],n=o<128?0:255,er=o-n;if(n===0)out[yy*wb+(xx>>3)]|=0x80>>(xx&7);
     if(xx+1<w)g[i+1]+=er*7/16;if(yy+1<h){if(xx>0)g[i+w-1]+=er*3/16;g[i+w]+=er*5/16;if(xx+1<w)g[i+w+1]+=er/16}}
   res({wb,h,data:out})}catch(e){res(null)}};im.onerror=()=>res(null);im.src=L.data})}
+/* ================= photos de profil, actualisation ================= */
+const avHtml=(src,txt,cls='av lg')=>src?`<span class="${cls} avimg"><img src="${src}" alt=""></span>`:`<span class="${cls}">${esc(initials(txt||'?'))}</span>`;
+const myPhoto=()=>S.pfSaved?.photo||'';
+async function myPhotoSet(data){const base=S.pfSaved||{v:1,roles:{...(S.pf?.roles||{})},cli:{},pre:{},pro:{},etabs:{}};const out={...base,maj:new Date().toISOString()};if(data)out.photo=data;else delete out.photo;
+  await db.doc(prP(S.u)).set({v:1,box:await enc(S.key,out)});S.pfSaved=out;if(S.pf){if(data)S.pf.photo=data;else delete S.pf.photo}
+  const c=db.peek(anP.pre(S.u));if(c){const n={...c};if(data)n.photo=data;else delete n.photo;await db.doc(anP.pre(S.u)).set(n)}
+  try{await ownerPush(out)}catch(e){}}
+function photoRow(){const ph=myPhoto(),nm=myName();
+  return`<div class="phrow">${avHtml(ph,nm,'av xl')}<div style="flex:1 1 220px;min-width:0"><b>Photo de profil</b><p class="muted" style="margin:2px 0 8px;font-size:13.5px">Visible sur votre vitrine dans l’Annuaire et dans l’application, quel que soit votre profil (client, patient, prestataire) et votre offre.</p>
+   <div class="bgrp"><button class="btn s p" data-a="phPick">${ph?'Changer la photo':'Ajouter une photo'}</button>${ph?'<button class="btn s d" data-a="phDel">Retirer</button>':''}<input type="file" id="phF" accept="image/png,image/jpeg,image/webp" hidden></div></div></div>`}
+function patPhotoRow(p){const can=S.dept==='REC'||isAdmin();
+  return`<div class="phrow" style="margin:6px 0 4px">${avHtml(p.photo,pname(p),'av lg')}${can?`<div class="bgrp"><button class="btn s" data-a="ppPick" data-pid="${esc(p.id)}">${p.photo?'Changer la photo':'Ajouter une photo'}</button>${p.photo?`<button class="btn s d" data-a="ppDel" data-pid="${esc(p.id)}">Retirer</button>`:''}<input type="file" id="ppF" data-pid="${esc(p.id)}" accept="image/*" capture="user" hidden></div>`:''}</div>`}
+const imgErr=x=>toast(x==='type'?'Format non pris en charge : choisissez une image PNG, JPEG ou WebP.':x==='size'?'Image trop lourde (8 Mo au maximum).':'Cette image n’a pas pu être lue.');
+document.addEventListener('change',async e=>{const id=e.target.id;if(id!=='phF'&&id!=='ppF')return;const f=e.target.files[0],pid=e.target.dataset.pid;e.target.value='';if(!f)return;
+  try{const L=await logoRead(f,320);
+    if(id==='phF'){await myPhotoSet(L.data);toast('Photo de profil enregistrée.');S.inHub?renderHub():render()}
+    else{await mutate(B=>{const p=B.patients[pid];if(p)p.photo=L.data});toast('Photo enregistrée.');patView(pid)}}catch(x){imgErr(x)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a="phPick"],[data-a="phDel"],[data-a="ppPick"],[data-a="ppDel"],[data-a="appRefresh"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.a,pid=b.dataset.pid;
+  if(a==='appRefresh'){b.classList.add('spin');toast('Actualisation…');try{if(S.B&&!S.inHub)uiSave();draftsSave()}catch(x){}try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}setTimeout(()=>location.reload(),250);return}
+  if(a==='phPick')return $('#phF')?.click();
+  if(a==='ppPick')return $('#ppF')?.click();
+  if(a==='phDel'){if(!await ask('Retirer la photo de profil ?','Vos initiales seront affichées à la place.'))return;await myPhotoSet(null);toast('Photo retirée.');return S.inHub?renderHub():render()}
+  if(a==='ppDel'){await mutate(B=>{const p=B.patients[pid];if(p)delete p.photo});toast('Photo retirée.');patView(pid)}},true);
+const REFRESH_BTN='<button class="pill rf" data-a="appRefresh" title="Actualiser l’application" aria-label="Actualiser l’application"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>';
 /* ================= terminaux de paiement (POS) : tickets 58 / 80 mm ================= */
 const POS_K='sb4l:pos';
 function posCfg(){let c={};try{c=JSON.parse(localStorage.getItem(POS_K)||'{}')||{}}catch(e){}return{fmt:'a4',via:'sys',auto:false,acc:true,cut:true,copies:1,...c}}
@@ -1684,7 +1713,7 @@ function tkData(d,y,kind){const p=pat(d.pid)||{},E=S.B.etab||{},off=isOff(),o=d.
   const items=lines(d).filter(x=>!x.annule).map(x=>({lib:x.lib,q:x.qty,pu:x.pu,m:lv(x)}));
   const tot=[['Total',fmt(total(d)),1],['Payé',fmt(paid(d)),0],['Reste à payer',fmt(reste(d)),1]];
   const pay=y?[[rb?'Montant remboursé':'Montant reçu',fmt(Math.abs(y.montant))],['Mode',y.mode+(y.ref?' · '+y.ref:'')],['Caissier',whoName(y.par)]]:[];
-  return{logo:eLogo(),etab:S.B.nom,head,title,meta,items,tot,pay,fc:fc(reste(d)),foot:['Merci de votre confiance.','SB4LMedical · Solutions Business 4L']}}
+  return{logo:isPaid()?eLogo():'',etab:S.B.nom,head,title,meta,items,tot,pay,fc:fc(reste(d)),foot:['Merci de votre confiance.','SB4LMedical · Solutions Business 4L']}}
 /* rendu HTML (impression système du terminal) */
 function tkHtml(t,mm){const w=mm==='58'?48:72,fs=mm==='58'?10.5:12,e=v=>esc(tkTx(v));
   return`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${e(t.title)}</title><style>
@@ -1742,7 +1771,7 @@ async function tkPrint(t){const c=posCfg(),mm=c.fmt==='58'?'58':'80',n=Math.max(
     await tkPrintHtml(tkHtml(t,mm),mm)
   }catch(e){console.error(e);const m=String(e?.message||e);
     toast(m==='nobt'?'Bluetooth indisponible dans ce navigateur : utilisez Chrome sur Android, ou choisissez « Impression système ».':m==='nochar'?'Cette imprimante ne propose pas de service d’impression Bluetooth compatible.':/cancel|chosen/i.test(m)?'Aucune imprimante choisie.':'Le ticket n’a pas pu être imprimé : vérifiez l’imprimante.')}}
-function tkTest(){const E=S.B?.etab||{};tkPrint({logo:eLogo(),etab:S.B?.nom||'SB4LMedical',head:[E.adr,E.tel?'Tél. '+E.tel:''].filter(Boolean),title:'Test d’impression',meta:[['Date',dT(now())],['Format',posCfg().fmt+' mm']],items:[{lib:'Paracétamol 500 mg, comprimés (plaquette de 10)',q:2,pu:.5,m:1},{lib:'Consultation',q:1,pu:10,m:10}],tot:[['Total',fmt(11),1]],pay:[],fc:fc(11),foot:['Accents : é è à ç ô','Si ce ticket est lisible, l’imprimante est prête.']})}
+function tkTest(){const E=S.B?.etab||{};tkPrint({logo:isPaid()?eLogo():'',etab:S.B?.nom||'SB4LMedical',head:[E.adr,E.tel?'Tél. '+E.tel:''].filter(Boolean),title:'Test d’impression',meta:[['Date',dT(now())],['Format',posCfg().fmt+' mm']],items:[{lib:'Paracétamol 500 mg, comprimés (plaquette de 10)',q:2,pu:.5,m:1},{lib:'Consultation',q:1,pu:10,m:10}],tot:[['Total',fmt(11),1]],pay:[],fc:fc(11),foot:['Accents : é è à ç ô','Si ce ticket est lisible, l’imprimante est prête.']})}
 /* réglages (Mon compte) */
 function posCard(){const c=posCfg(),bt=!!navigator.bluetooth;
   return`<section class="card" id="posCard" style="margin-top:14px"><h2>Impression des reçus sur cet appareil</h2>
@@ -1920,7 +1949,7 @@ async function efRequest(){const bad=pfCheck('etab');if(bad.length){toast('Fiche
   await mutate(B=>{(B.ficheReq??=[]).push({id:uid(),at:now(),par:S.u,data,ch,statut:'demandé'})});
   toast('Demande envoyée : la fiche sera mise à jour après autorisation (Leadership › Autorisations).')}
 async function vitEPushFor(eid,B){const V=B.vitrine,e=B.etab;if(!V||!e)return;if(!V.pub){await db.doc(anP.etab(eid)).delete();return}
-  await db.doc(anP.etab(eid)).set({eid,nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
+  await db.doc(anP.etab(eid)).set({eid,...(B.logo?{photo:B.logo.data}:{}),nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
     tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:B.type==='officine',maj:now()})}
 async function metaNom(eid,nom){const m=db.peek(mP(eid));if(m&&nom&&m.nom!==nom){m.nom=nom;await db.doc(mP(eid)).set(m);if(eid===S.eid)S.meta=m}}
 async function fiDecide(id,ok){const r=(S.B.ficheReq||[]).find(x=>x.id===id);if(!r||r.statut!=='demandé')return;let motif='';
@@ -1995,7 +2024,7 @@ function vDos(){const d=S.B.dossiers[S.view.did];if(!d)return'<p class="empty">D
   const here=cur(d)===dep,canOrient=d.statut==='ouvert'&&!d.clotMed&&isClin(dep)&&here,canMed=isMed()&&isClin(dep)&&!d.clotMed&&here,canAdm=dep==='REC'&&d.clotMed&&d.statut!=='clos';
   const tech=TECH.includes(dep);
   return`<button class="btn s" data-a="back" style="margin-bottom:12px">‹ Retour</button>
-  <div class="pcard"><div><h2>${esc(pname(p))}</h2><span class="id">${esc(p.id)}</span> <span class="id">${esc(d.id)}</span>
+  <div class="pcard"><div>${p.photo?`<img class="pph" src="${p.photo}" alt="">`:''}<h2>${esc(pname(p))}</h2><span class="id">${esc(p.id)}</span> <span class="id">${esc(d.id)}</span>
    <div class="meta" style="margin-top:8px">${p.sexe==='F'?'Femme':'Homme'}${p.naissance?' · '+age(p.naissance)+' (né'+(p.sexe==='F'?'e':'')+' le '+dD(p.naissance)+')':''}${p.groupe?' · groupe '+esc(p.groupe):''}${p.allergies?' · <b>allergies : '+esc(p.allergies)+'</b>':''}</div>
    <div class="meta">Ouvert le ${dT(d.ouvert)} · actuellement : ${esc(DEPTS[cur(d)].s)} · ${d.statut==='clos'?'clôturé':d.clotMed?'clôture médicale faite':'en cours'}</div></div>
    <div class="acts">${canOrient?`<button class="btn" data-a="orient">Orienter</button>`:''}${canMed?`<button class="btn" data-a="clotmed">Clôture médicale</button>`:''}${canAdm?`<button class="btn p" data-a="clotadm">Clôture administrative</button>`:''}${dep==='REC'?`<button class="btn" data-a="facture">Facture</button>`:''}${d.clotMed&&!tech&&dep!=='REC'?`<button class="btn" data-a="dlrap">Télécharger le rapport</button>`:''}</div></div>
@@ -2118,7 +2147,7 @@ function reportBody(d){const p=pat(d.pid),c=d.clotMed;
    ${d.depts.map(sec).join('')}
    ${d.demandes.length?`<h4>Examens et produits</h4>${d.demandes.map(x=>`<p><b>${esc(x.lib)}</b> (${esc(DEPTS[x.to].s)}, ${dD(x.at)})${x.statut==='fait'?' : '+esc(x.resultat||'fait'):' : non réalisé'}</p>`).join('')}`:''}
    ${c?`<h4>Conclusion</h4><p><b>Issue :</b> ${esc(c.issue)}</p><p>${esc(c.conclusion)}</p>${c.reco?`<p><b>Recommandations :</b> ${esc(c.reco)}</p>`:''}<p class="muted">Clôture médicale le ${dT(c.at)} par ${esc(drName(c.par))}, ${esc(DEPTS[c.dept].n)}.</p>`:''}`}
-const docHtml=(title,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f2a33;max-width:800px;margin:30px auto;padding:0 20px}h1,h2{font-family:Outfit,Arial,sans-serif}h4{color:#0b7a75;border-bottom:2px solid #e3f4f2;padding-bottom:4px;margin:18px 0 6px;font-size:16px}.band{background:#0b2f3a;color:#fff;border-bottom:4px solid #13a89e;padding:14px 18px;margin:-30px -20px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.band h1{margin:0;font-size:21px;color:#fff}.band .sub{color:#a9c9cc;font-size:13px}.band .lg{white-space:nowrap}.b4l{background:#d42a2a;color:#fff;padding:0 .2em;border-radius:.18em}.muted{color:#5a6f77}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dce7ea;padding:6px;text-align:left}td.m,th.m{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #0b2f3a}@media print{body{margin:0}}</style></head><body><div class="band"><div><h1>${esc(S.B.nom)}</h1><div class="sub">${esc(title)}</div></div>${S.B.logo?`<img src="${S.B.logo.data}" alt="" style="max-height:56px;max-width:180px;background:#fff;border-radius:6px;padding:4px">`:'<b class="lg">SB<span class="b4l">4L</span><span style="color:#5eead4">Medical</span></b>'}</div>${body}<p class="muted" style="margin-top:30px">Document édité le ${dT(now())} par ${esc(nameOf(S.u))}.</p></body></html>`;
+const docHtml=(title,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f2a33;max-width:800px;margin:30px auto;padding:0 20px}h1,h2{font-family:Outfit,Arial,sans-serif}h4{color:#0b7a75;border-bottom:2px solid #e3f4f2;padding-bottom:4px;margin:18px 0 6px;font-size:16px}.band{background:#0b2f3a;color:#fff;border-bottom:4px solid #13a89e;padding:14px 18px;margin:-30px -20px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.band h1{margin:0;font-size:21px;color:#fff}.band .sub{color:#a9c9cc;font-size:13px}.band .lg{white-space:nowrap}.b4l{background:#d42a2a;color:#fff;padding:0 .2em;border-radius:.18em}.muted{color:#5a6f77}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dce7ea;padding:6px;text-align:left}td.m,th.m{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #0b2f3a}@media print{body{margin:0}}</style></head><body><div class="band"><div><h1>${esc(S.B.nom)}</h1><div class="sub">${esc(title)}</div></div>${isPaid()&&S.B.logo?`<img src="${S.B.logo.data}" alt="" style="max-height:56px;max-width:180px;background:#fff;border-radius:6px;padding:4px">`:'<b class="lg">SB<span class="b4l">4L</span><span style="color:#5eead4">Medical</span></b>'}</div>${body}<p class="muted" style="margin-top:30px">Document édité le ${dT(now())} par ${esc(nameOf(S.u))}.</p></body></html>`;
 function receiptBody(d,y){const rb=y.montant<0;return`<h2>${rb?'Reçu de remboursement':'Reçu de paiement'} ${esc(y.num)}</h2><table><tbody><tr><td>Date</td><td class="m">${dT(y.at)}</td></tr><tr><td>${rb?'Montant remboursé':'Montant reçu'}</td><td class="m"><b>${fmt(Math.abs(y.montant))}</b> (${fc(Math.abs(y.montant))})</td></tr><tr><td>Mode</td><td class="m">${esc(y.mode)}${y.ref?' · '+esc(y.ref):''}</td></tr><tr><td>Caissier</td><td class="m">${esc(whoName(y.par))}</td></tr></tbody></table>`}
 function printDoc(html){return new Promise((res,rej)=>{try{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print();res()}catch(e){rej(e)}setTimeout(()=>f.remove(),60000)},350)}catch(e){rej(e)}})}
@@ -2163,7 +2192,7 @@ function patForm(p){p=p||{};openD(`<h2>${p.id?'Modifier le patient':'Nouveau pat
     if(!o.nom)return $('#pErr').textContent='Le nom est obligatoire.';
     mutate(B=>{if(p.id){Object.assign(B.patients[p.id],o);return p.id}const id=newPatientId(B);B.patients[id]={id,cree:now(),par:S.u,...o};return id}).then(id=>{closeD();toast(p.id?'Patient modifié.':'Patient '+id+' créé.');if(!p.id)patView(id)},x=>$('#pErr').textContent=errMsg(x))}}
 function patView(pid){S.dlgPat=pid;setTimeout(()=>S.B&&uiSave(),0);if(isOff())return patViewOff(pid);const p=pat(pid),ds=Object.values(S.B.dossiers).filter(d=>d.pid===pid).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=ds.find(d=>d.statut!=='clos');
-  openD(`<h2>${esc(pname(p))}</h2><p class="muted" style="margin-top:0">${esc(p.id)} · ${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}</p>
+  openD(`<h2>${esc(pname(p))}</h2><p class="muted" style="margin-top:0">${esc(p.id)} · ${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}</p>${patPhotoRow(p)}
    ${o?`<div class="note">Un dossier est déjà ouvert pour ce patient : ${esc(o.id)}, actuellement en ${esc(DEPTS[cur(o)].s)}.</div>`:`<h3 style="margin-top:14px">Ouvrir un dossier et orienter le patient</h3><form id="fNd"><div class="row"><div><label for="nD">Vers</label><select id="nD">${ORIENT.map(k=>`<option value="${k}">${esc(DEPTS[k].n)}</option>`).join('')}</select></div><div id="nPw"><label for="nP">Gravité (urgences)</label><select id="nP">${Object.entries(PRIO).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div>
     <label for="nM">Motif de venue</label><input id="nM" placeholder="Ex. : fièvre depuis 3 jours" required>
     <label class="chk"><input type="checkbox" id="nF" checked> Facturer l'ouverture du dossier (${fmt(cat('REC01')?.prix||0)})</label>
@@ -3448,7 +3477,7 @@ function vFileOff(){const l=openDos().filter(d=>cur(d)==='DIS'&&!d.clotMed).sort
    <div class="list">${sqF('dis',l).map(d=>offItem(d,'attente '+wait(d))).join('')||'<p class="empty">Aucune ordonnance en attente.</p>'}</div></section>${clientsCard()}</div>`}
 /* ---------- fiche client : nouvelle ordonnance ---------- */
 function patViewOff(pid){const p=pat(pid),ds=Object.values(S.B.dossiers).filter(d=>d.pid===pid).sort((a,b)=>b.ouvert.localeCompare(a.ouvert)),o=ds.filter(d=>d.statut!=='clos');
-  openD(`<h2>${esc(pname(p))}</h2><p class="muted" style="margin-top:0">${esc(p.id)} · ${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}${p.allergies?` · <b style="color:var(--red,#c62828)">allergies : ${esc(p.allergies)}</b>`:''}</p>
+  openD(`<h2>${esc(pname(p))}</h2><p class="muted" style="margin-top:0">${esc(p.id)} · ${p.sexe==='F'?'Féminin':'Masculin'}${p.naissance?' · '+age(p.naissance):''}${p.tel?' · '+esc(p.tel):''}${p.allergies?` · <b style="color:var(--red,#c62828)">allergies : ${esc(p.allergies)}</b>`:''}</p>${patPhotoRow(p)}
    ${o.length?`<div class="note">${o.length} ordonnance(s) ou vente(s) en cours pour ce client : ${o.map(d=>esc(d.id)).join(', ')}.</div>`:''}
    <h3 style="margin-top:14px">Que voulez-vous enregistrer ?</h3>
    <div class="otc"><button class="ocard" data-a="ordNew" data-pid="${esc(pid)}" data-t="ord">${ico('file',22)}<b>Ordonnance médicale</b><small>Saisir l’ordonnance du prescripteur : elle sera validée par le pharmacien puis délivrée.</small></button>
@@ -3489,7 +3518,7 @@ function vDosOff(){const d=S.B.dossiers[S.view.did];if(!d)return'<p class="empty
   const canClo=isMed()&&dep==='REC'&&!d.clotMed&&d.statut==='ouvert',canAdm=dep==='REC'&&(d.clotMed||(isLibre(d)&&(d.disp||[]).length))&&d.statut!=='clos';
   const TN={resume:'Synthèse',ord:isLibre(d)?'Demande du client':'Ordonnance',fact:'Délivrance et facturation'};
   return`<button class="btn s" data-a="back" style="margin-bottom:12px">‹ Retour</button>
-  <div class="pcard"><div><h2>${esc(pname(p))}</h2><span class="id">${esc(p.id)}</span> <span class="id">${esc(d.id)}</span>
+  <div class="pcard"><div>${p.photo?`<img class="pph" src="${p.photo}" alt="">`:''}<h2>${esc(pname(p))}</h2><span class="id">${esc(p.id)}</span> <span class="id">${esc(d.id)}</span>
    <div class="meta" style="margin-top:8px">${p.passage?'Client de passage':(p.sexe==='F'?'Femme':'Homme')+(p.naissance?' · '+age(p.naissance):'')}${p.allergies?' · <b>allergies : '+esc(p.allergies)+'</b>':''}</div>
    <div class="meta">${ordType(d)} reçue le ${dT(d.ouvert)}${isLibre(d)?'':' · '+esc(d.ord?.presc?.nom||'')} · ${ordState(d)[0].toLowerCase()}</div></div>
    <div class="acts">${canClo?`<button class="btn" data-a="clotmed">Clôture pharmaceutique</button>`:''}${canAdm?`<button class="btn p" data-a="clotadm">Clôture administrative</button>`:''}${dep==='REC'?`<button class="btn" data-a="facture">Facture</button>`:''}${(d.disp||[]).length?`<button class="btn" data-a="dlrap">Bon de délivrance</button>`:''}</div></div>

@@ -1117,6 +1117,7 @@ function hCompte(){const P=S.pfSaved||S.pf||{},R=P.roles||{},nm=idName(P.pre)||i
     <div class="bgrp"><button class="btn" data-a="hubTab" data-t="prof">${ico('user',16)} Mettre à jour mes informations</button><button class="btn" data-a="hubTab" data-t="etab">${ico('plus',16)} Créer ou rejoindre un établissement</button></div></section>
    <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L (Medical, Money, Family).</p>
     <form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password" required><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="6" required><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password" required><div class="bgrp" style="margin-top:12px"><button class="btn p">Changer le mot de passe</button></div></form></section></div>
+   ${posCard().replace('margin-top:14px','margin-top:16px')}
    <section class="card" style="margin-top:16px"><h2>Session</h2><p class="muted">Sur un appareil partagé, déconnectez-vous après usage. Vos données restent enregistrées sur cet appareil.</p><div class="bgrp"><button class="btn" data-a="logout">Se déconnecter</button></div></section>
    <section class="card" style="margin-top:16px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
     <p class="muted">Votre identifiant, votre mot de passe, vos profils, votre vitrine dans l’annuaire et vos données SB4LMoney et SB4LFamily seront effacés de ce navigateur${ests.length?', et vous quitterez vos établissements':''}. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité. Cette action est irréversible.</p>
@@ -1632,11 +1633,104 @@ function pdfBand(doc,sub,full){const PW=doc.internal.pageSize.getWidth(),M=12,h=
   return h+8}
 function pdfFoot(doc){const PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=12,np=doc.getNumberOfPages();
   for(let i=1;i<=np;i++){doc.setPage(i);doc.setDrawColor(220,231,234);doc.line(M,PH-10,PW-M,PH-10);pdfF(doc,'normal',7.5,[120,140,146]);doc.text(pdfTx(`${S.B.nom} · SB4LMedical · édité le ${dT(now())} par ${nameOf(S.u)}`),M,PH-6);doc.text(`Page ${i} / ${np}`,PW-M,PH-6,{align:'right'})}}
+/* ================= terminaux de paiement (POS) : tickets 58 / 80 mm ================= */
+const POS_K='sb4l:pos';
+function posCfg(){let c={};try{c=JSON.parse(localStorage.getItem(POS_K)||'{}')||{}}catch(e){}return{fmt:'a4',via:'sys',auto:false,acc:true,cut:true,copies:1,...c}}
+function posSave(c){try{localStorage.setItem(POS_K,JSON.stringify(c))}catch(e){}}
+const posTicket=()=>posCfg().fmt!=='a4';
+const tkTx=v=>String(v??'').replace(/[   ]/g,' ').replace(/[−–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/·/g,'-').replace(/≈/g,'~');
+/* contenu d'un ticket : reçu, facture ou bon de délivrance */
+function tkData(d,y,kind){const p=pat(d.pid)||{},E=S.B.etab||{},off=isOff(),o=d.ord||{},rb=y&&y.montant<0;
+  const head=[E.adr,[E.commune,E.ville].filter(Boolean).join(', '),E.tel?'Tél. '+E.tel:''].filter(Boolean);
+  const title=kind==='deliv'?(off&&!isLibre(d)?'Bon de délivrance':'Ticket de vente'):y?(rb?'Reçu de remboursement':'Reçu de paiement'):'Facture';
+  const meta=[];if(y)meta.push(['N°',y.num]);meta.push(['Date',dT(y?y.at:now())],['Dossier',d.id],[off?'Client':'Patient',pname(p)||'—']);
+  if(off&&!isLibre(d)&&o.presc?.nom)meta.push(['Prescripteur',o.presc.nom]);
+  const items=lines(d).filter(x=>!x.annule).map(x=>({lib:x.lib,q:x.qty,pu:x.pu,m:lv(x)}));
+  const tot=[['Total',fmt(total(d)),1],['Payé',fmt(paid(d)),0],['Reste à payer',fmt(reste(d)),1]];
+  const pay=y?[[rb?'Montant remboursé':'Montant reçu',fmt(Math.abs(y.montant))],['Mode',y.mode+(y.ref?' · '+y.ref:'')],['Caissier',whoName(y.par)]]:[];
+  return{etab:S.B.nom,head,title,meta,items,tot,pay,fc:fc(reste(d)),foot:['Merci de votre confiance.','SB4LMedical · Solutions Business 4L']}}
+/* rendu HTML (impression système du terminal) */
+function tkHtml(t,mm){const w=mm==='58'?48:72,fs=mm==='58'?10.5:12,e=v=>esc(tkTx(v));
+  return`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${e(t.title)}</title><style>
+  @page{size:${mm}mm 200mm;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}
+  body{width:${mm}mm;padding:3mm ${(mm-w)/2}mm 4mm;font:${fs}px/1.35 Arial,Helvetica,sans-serif;color:#000}
+  .c{text-align:center}.b{font-weight:700}.t{font-size:${fs+4}px;font-weight:700;margin:4px 0 2px}.h{font-size:${fs+2}px;font-weight:700}
+  .sep{border-top:1px dashed #000;margin:5px 0}.r{display:flex;justify-content:space-between;gap:6px}.r span:last-child{text-align:right;white-space:nowrap}
+  .it{margin:3px 0}.it .l{word-break:break-word}.sm{font-size:${fs-1.5}px}</style></head><body>
+  <div class="c h">${e(t.etab)}</div>${t.head.map(x=>`<div class="c sm">${e(x)}</div>`).join('')}
+  <div class="sep"></div><div class="c t">${e(t.title.toUpperCase())}</div>
+  ${t.meta.map(([k,v])=>`<div class="r sm"><span>${e(k)}</span><span>${e(v)}</span></div>`).join('')}
+  <div class="sep"></div>${t.items.map(x=>`<div class="it"><div class="l">${e(x.lib)}</div><div class="r sm"><span>${x.q} x ${e(fmt(x.pu))}</span><span>${e(fmt(x.m))}</span></div></div>`).join('')}
+  <div class="sep"></div>${t.tot.map(([k,v,b])=>`<div class="r${b?' b':''}"><span>${e(k)}</span><span>${e(v)}</span></div>`).join('')}<div class="r sm"><span></span><span>${e(t.fc)}</span></div>
+  ${t.pay.length?`<div class="sep"></div>${t.pay.map(([k,v])=>`<div class="r sm"><span>${e(k)}</span><span>${e(v)}</span></div>`).join('')}`:''}
+  <div class="sep"></div>${t.foot.map(x=>`<div class="c sm">${e(x)}</div>`).join('')}</body></html>`}
+function tkPrintHtml(html,mm){return new Promise((res,rej)=>{try{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText=`position:fixed;left:-9999px;top:0;width:${mm}mm;height:10px;border:0`;document.body.appendChild(f);
+  const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();
+  setTimeout(()=>{try{const h=Math.ceil(w.document.body.scrollHeight*25.4/96)+6,st=w.document.createElement('style');st.textContent=`@page{size:${mm}mm ${h}mm;margin:0}`;w.document.head.appendChild(st);w.focus();w.print();res()}catch(e){rej(e)}setTimeout(()=>f.remove(),60000)},350)}catch(e){rej(e)}})}
+/* rendu ESC/POS (imprimantes thermiques : application RawBT ou Bluetooth) */
+const CP1252={0x20ac:0x80,0x201a:0x82,0x192:0x83,0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2c6:0x88,0x2030:0x89,0x160:0x8a,0x2039:0x8b,0x152:0x8c,0x17d:0x8e,0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2dc:0x98,0x2122:0x99,0x161:0x9a,0x203a:0x9b,0x153:0x9c,0x17e:0x9e,0x178:0x9f};
+function tkEsc(t,mm,acc){const N=mm==='58'?32:48,out=[],put=(...b)=>out.push(...b);
+  const enc=s=>{s=tkTx(s);if(!acc)s=s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[œ]/g,'oe').replace(/[Œ]/g,'OE');for(const ch of s){const c=ch.codePointAt(0);put(c<0x80||(c>=0xa0&&c<=0xff)?c:CP1252[c]??0x3f)}};
+  const ln=s=>{enc(s);put(0x0a)};
+  const wrap=(s,n=N)=>{const r=[];let cur='';for(const w of tkTx(s).split(/\s+/)){if(!w)continue;if((cur+' '+w).trim().length>n){if(cur)r.push(cur);cur=w.length>n?w.slice(0,n):w}else cur=(cur+' '+w).trim()}if(cur)r.push(cur);return r.length?r:['']};
+  const lr=(a,b)=>{a=tkTx(a);b=tkTx(b);const sp=N-a.length-b.length;if(sp>=1)return ln(a+' '.repeat(sp)+b);ln(a);ln(' '.repeat(Math.max(0,N-b.length))+b)};
+  const center=on=>put(0x1b,0x61,on?1:0),bold=on=>put(0x1b,0x45,on?1:0),big=on=>put(0x1d,0x21,on?0x11:0),dash=()=>ln('-'.repeat(N));
+  put(0x1b,0x40);if(acc)put(0x1b,0x74,16);
+  center(1);bold(1);wrap(t.etab,N).forEach(ln);bold(0);t.head.forEach(h=>wrap(h).forEach(ln));
+  dash();big(1);bold(1);wrap(t.title.toUpperCase(),Math.floor(N/2)).forEach(ln);big(0);bold(0);center(0);
+  t.meta.forEach(([k,v])=>lr(k,v));dash();
+  t.items.forEach(x=>{wrap(x.lib).forEach(ln);lr('  '+x.q+' x '+fmt(x.pu),fmt(x.m))});dash();
+  t.tot.forEach(([k,v,b])=>{bold(!!b);lr(k,v);bold(0)});lr('',t.fc);
+  if(t.pay.length){dash();t.pay.forEach(([k,v])=>lr(k,v))}
+  dash();center(1);t.foot.forEach(f=>wrap(f).forEach(ln));center(0);put(0x0a,0x0a,0x0a);
+  if(posCfg().cut)put(0x1d,0x56,0x42,0x00);
+  return new Uint8Array(out)}
+const tkB64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s)};
+/* Bluetooth (BLE) : imprimantes et terminaux qui exposent un service d'impression */
+const BLE_SVC=[0x18f0,0xff00,0xffe0,0xae30,0xfee7,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','000018f0-0000-1000-8000-00805f9b34fb'];
+let bleChar=null;
+async function bleGet(force){if(bleChar&&!force&&bleChar.service.device.gatt.connected)return bleChar;
+  if(!navigator.bluetooth)throw new Error('nobt');
+  const dev=bleChar&&!force?bleChar.service.device:await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SVC});
+  const g=await dev.gatt.connect();
+  for(const sv of await g.getPrimaryServices())for(const ch of await sv.getCharacteristics())if(ch.properties.writeWithoutResponse||ch.properties.write){bleChar=ch;const c=posCfg();c.bleName=dev.name||'Imprimante';posSave(c);return ch}
+  throw new Error('nochar')}
+async function bleSend(u8){const ch=await bleGet();for(let i=0;i<u8.length;i+=180){const part=u8.subarray(i,i+180);if(ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(part);else await ch.writeValue(part);await new Promise(r=>setTimeout(r,20))}}
+/* envoi d'un ticket selon le réglage de l'appareil */
+async function tkPrint(t){const c=posCfg(),mm=c.fmt==='58'?'58':'80',n=Math.max(1,Math.min(3,+c.copies||1));
+  try{
+    if(c.via==='rawbt'){const u=tkEsc(t,mm,c.acc),all=new Uint8Array(u.length*n);for(let i=0;i<n;i++)all.set(u,i*u.length);location.href='intent:base64,'+tkB64(all)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';return toast('Ticket envoyé à RawBT.')}
+    if(c.via==='ble'){const u=tkEsc(t,mm,c.acc);for(let i=0;i<n;i++)await bleSend(u);return toast(`Ticket imprimé (${mm} mm).`)}
+    await tkPrintHtml(tkHtml(t,mm),mm)
+  }catch(e){console.error(e);const m=String(e?.message||e);
+    toast(m==='nobt'?'Bluetooth indisponible dans ce navigateur : utilisez Chrome sur Android, ou choisissez « Impression système ».':m==='nochar'?'Cette imprimante ne propose pas de service d’impression Bluetooth compatible.':/cancel|chosen/i.test(m)?'Aucune imprimante choisie.':'Le ticket n’a pas pu être imprimé : vérifiez l’imprimante.')}}
+function tkTest(){const E=S.B?.etab||{};tkPrint({etab:S.B?.nom||'SB4LMedical',head:[E.adr,E.tel?'Tél. '+E.tel:''].filter(Boolean),title:'Test d’impression',meta:[['Date',dT(now())],['Format',posCfg().fmt+' mm']],items:[{lib:'Paracétamol 500 mg, comprimés (plaquette de 10)',q:2,pu:.5,m:1},{lib:'Consultation',q:1,pu:10,m:10}],tot:[['Total',fmt(11),1]],pay:[],fc:fc(11),foot:['Accents : é è à ç ô','Si ce ticket est lisible, l’imprimante est prête.']})}
+/* réglages (Mon compte) */
+function posCard(){const c=posCfg(),bt=!!navigator.bluetooth;
+  return`<section class="card" id="posCard" style="margin-top:14px"><h2>Impression des reçus sur cet appareil</h2>
+   <p class="muted" style="margin-top:0">Pour un terminal de paiement (POS) ou une imprimante thermique, choisissez la largeur du rouleau. Le réglage vaut pour cet appareil seulement.</p>
+   <div class="row"><div><label for="poF">Format des reçus</label><select id="poF"><option value="a4"${c.fmt==='a4'?' selected':''}>Page A4 (PDF)</option><option value="80"${c.fmt==='80'?' selected':''}>Ticket 80 mm</option><option value="58"${c.fmt==='58'?' selected':''}>Ticket 58 mm</option></select></div>
+   <div><label for="poV">Envoi du ticket</label><select id="poV"${c.fmt==='a4'?' disabled':''}><option value="sys"${c.via==='sys'?' selected':''}>Impression système (imprimante intégrée du POS)</option><option value="rawbt"${c.via==='rawbt'?' selected':''}>Application RawBT (Android)</option><option value="ble"${c.via==='ble'?' selected':''}${bt?'':' disabled'}>Bluetooth direct${bt?'':' (non pris en charge ici)'}</option></select></div>
+   <div style="flex:0 1 120px"><label for="poN">Exemplaires</label><select id="poN"${c.fmt==='a4'?' disabled':''}>${[1,2,3].map(n=>`<option${+c.copies===n?' selected':''}>${n}</option>`).join('')}</select></div></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px">
+    <label class="chk"><input type="checkbox" id="poA"${c.auto?' checked':''}${c.fmt==='a4'?' disabled':''}> Imprimer le ticket automatiquement après chaque encaissement</label>
+    <label class="chk"><input type="checkbox" id="poC"${c.acc?' checked':''}${c.fmt==='a4'?' disabled':''}> Imprimer les accents (é, è, à…)</label>
+    <label class="chk"><input type="checkbox" id="poX"${c.cut?' checked':''}${c.fmt==='a4'?' disabled':''}> Couper le papier à la fin</label></div>
+   ${c.fmt!=='a4'?`<p class="muted" style="font-size:13px">${c.via==='rawbt'?'RawBT reçoit le ticket et l’envoie à l’imprimante intégrée ou Bluetooth : installez-la depuis le Play Store et choisissez-y votre imprimante.':c.via==='ble'?`Imprimante Bluetooth : ${esc(c.bleName||'aucune choisie, elle sera demandée au premier ticket')}.`:'Le ticket s’ouvre dans la fenêtre d’impression du terminal : choisissez l’imprimante intégrée et la taille de papier '+c.fmt+' mm.'}</p>`:''}
+   <div class="act" style="justify-content:flex-start"><button class="btn" data-a="posTest"${c.fmt==='a4'?' disabled':''}>Imprimer un ticket de test</button>${c.via==='ble'&&c.fmt!=='a4'?'<button class="btn" data-a="posBle">Choisir l’imprimante Bluetooth</button>':''}</div></section>`}
+document.addEventListener('change',e=>{const id=e.target.id;if(!['poF','poV','poN','poA','poC','poX'].includes(id))return;const c=posCfg();
+  if(id==='poF')c.fmt=e.target.value;if(id==='poV')c.via=e.target.value;if(id==='poN')c.copies=+e.target.value;if(id==='poA')c.auto=e.target.checked;if(id==='poC')c.acc=e.target.checked;if(id==='poX')c.cut=e.target.checked;
+  posSave(c);const card=$('#posCard');if(card)card.outerHTML=posCard();toast('Réglage d’impression enregistré pour cet appareil.')});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a="posTest"],[data-a="posBle"]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.a==='posTest')return tkTest();
+  try{bleChar=null;await bleGet(true);toast('Imprimante Bluetooth enregistrée.');const card=$('#posCard');if(card)card.outerHTML=posCard()}catch(err){toast(String(err?.message)==='nobt'?'Bluetooth indisponible dans ce navigateur.':'Aucune imprimante compatible choisie.')}},true);
+
 /* choix commun : télécharger le PDF ou l'imprimer */
-function pdfChoice(title,info,name,make,okMsg='Document téléchargé.'){openD(`<h2>${esc(title)}</h2><p class="muted">${info} Que voulez-vous faire ?</p>
-   <div style="display:grid;gap:10px;margin-top:14px"><button class="btn p" id="pcDl" style="justify-content:center">Télécharger dans l'appareil (PDF)</button><button class="btn" id="pcPr">Imprimer sur l'imprimante connectée</button></div>
+function pdfChoice(title,info,name,make,okMsg='Document téléchargé.',tk){const tik=tk&&posTicket();openD(`<h2>${esc(title)}</h2><p class="muted">${info} Que voulez-vous faire ?</p>
+   <div style="display:grid;gap:10px;margin-top:14px">${tik?`<button class="btn p" id="pcTk" style="justify-content:center">Imprimer le ticket (${posCfg().fmt} mm)</button>`:''}<button class="btn${tik?'':' p'}" id="pcDl" style="justify-content:center">${tik?'Télécharger le PDF (A4)':'Télécharger dans l\'appareil (PDF)'}</button><button class="btn" id="pcPr">Imprimer ${tik?'en A4':'sur l\'imprimante connectée'}</button></div>
    <div class="act"><button class="btn" data-a="close">Fermer</button></div>`);
   const busy=(b,on,t)=>{b.disabled=on;b.textContent=t};
+  if(tik)$('#pcTk').onclick=async()=>{const b=$('#pcTk');busy(b,1,'Impression du ticket…');await tkPrint(tk());closeD()};
   $('#pcDl').onclick=async()=>{const b=$('#pcDl');busy(b,1,'Préparation du PDF…');try{await saveFile(name,await make(),'application/pdf');closeD();toast(okMsg)}catch(e){console.error(e);busy(b,0,"Télécharger dans l'appareil (PDF)");toast(e?.code==='declined'?'Téléchargement annulé.':'Le PDF n’a pas pu être créé : vérifiez la connexion internet.')}};
   $('#pcPr').onclick=async()=>{const b=$('#pcPr');busy(b,1,'Préparation de l’impression…');let buf;
     try{buf=await make()}catch(e){busy(b,0,"Imprimer sur l'imprimante connectée");return toast('Le PDF n’a pas pu être créé : vérifiez la connexion internet.')}
@@ -1852,6 +1946,7 @@ function vCompte(){const mm=S.meta.members[S.u]||{},ests=metas().filter(x=>x.m.m
    <p class="muted">Départements : ${(mm.depts||[]).map(k=>esc(DEPTS[k]?.s||k)).join(', ')||'aucun'}</p>
    ${ests.length>1?`<p class="muted">Établissements sur ce navigateur : ${ests.map(x=>esc(x.m.nom)).join(', ')}</p>`:''}</section>
    <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L.</p><form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password"><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password"><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:12px">Changer le mot de passe</button></form></section></div>
+  ${posCard()}
   <section class="card" id="pfCard" style="margin-top:14px">${S.pf?pfCard():(pfLoad(),'<p class="muted">Chargement des profils…</p>')}</section>
   <section class="card" style="margin-top:14px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
    <p class="muted">Vous pouvez quitter seulement cet établissement, ou supprimer définitivement votre compte SB4L de ce navigateur, avec ses données SB4LMoney et SB4LFamily. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité.</p>
@@ -2008,8 +2103,8 @@ async function facturePdf(d,y){const J=await loadJsPDF(),doc=new J({unit:'mm',fo
   if(d.pay.length){need(10+6*d.pay.length);yy+=4;F('bold',11);doc.text('Paiements',M,yy);yy+=6;F('normal',9.5);for(const x of d.pay){doc.text(tx(`${x.num} · ${dT(x.at)} · ${x.mode}${x.ref?' · '+x.ref:''}`),M,yy);doc.text(tx(fmt(x.montant)),PW-M,yy,{align:'right'});yy+=5.5}}
   pdfFoot(doc);
   return doc.output('arraybuffer')}
-function docChoice(d,y){const t=y?(y.montant<0?`Remboursement de ${fmt(-y.montant)} effectué`:`Paiement de ${fmt(y.montant)} encaissé`):`Facture du dossier ${d.id}`;
-  pdfChoice(t,`${y?`Reçu ${esc(y.num)} · reste à payer ${fmt(reste(d))}. `:''}${y?'La facture et le reçu sont réunis dans un même document.':''}`,`${y?(y.montant<0?'Remboursement_':'Recu_')+y.num+'_':'Facture_'}${d.id}.pdf`,()=>facturePdf(d,y))}
+function docChoice(d,y){const c=posCfg();if(y&&c.fmt!=='a4'&&c.auto)return tkPrint(tkData(d,y));const t=y?(y.montant<0?`Remboursement de ${fmt(-y.montant)} effectué`:`Paiement de ${fmt(y.montant)} encaissé`):`Facture du dossier ${d.id}`;
+  pdfChoice(t,`${y?`Reçu ${esc(y.num)} · reste à payer ${fmt(reste(d))}. `:''}${y?'La facture et le reçu sont réunis dans un même document.':''}`,`${y?(y.montant<0?'Remboursement_':'Recu_')+y.num+'_':'Facture_'}${d.id}.pdf`,()=>facturePdf(d,y),'Document téléchargé.',()=>tkData(d,y))}
 function factureBody(d){const p=pat(d.pid),l=lines(d);
   return`<h2>Facture · dossier ${esc(d.id)}</h2><p>${esc(pname(p))} · ${esc(p.id)}${p.assurance?' · prise en charge : '+esc(p.assurance):''}</p>
    <table><thead><tr><th>Service</th><th>Libellé</th><th class="m">Qté</th><th class="m">P.U.</th><th class="m">Montant</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(DEPTS[x.dept].s)}</td><td>${esc(x.lib)}${x.annule?' (annulé)':''}</td><td class="m">${x.qty}</td><td class="m">${fmt(x.pu)}</td><td class="m">${fmt(lv(x))}</td></tr>`).join('')}
@@ -3685,7 +3780,7 @@ Object.assign(ICO,{file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 
 const OFF_ACT={ordNew:b=>ordForm(b.dataset.pid,b.dataset.t),ordEdit:()=>{const d=D();ordForm(d.pid,d.ord?.type,d.id)},offPassage:()=>offPassage(),
   stkIn:b=>stkInD(b.dataset.code),stkAdj:b=>stkAdjD(b.dataset.code),stkPer:b=>stkPer(b.dataset.code,b.dataset.lot),stkX:()=>stkExport(),mvX:()=>mvExport(),stkI:()=>$('#stkF').click(),
   clotmed:()=>clotPhaD(),
-  dlrap:b=>{const d=S.B.dossiers[b.dataset.did||S.view.did];if(!d)return;pdfChoice(isLibre(d)?'Bon de délivrance':'Ordonnance et bon de délivrance',`${esc(pname(pat(d.pid)))} · ${esc(d.id)}.`,`Delivrance_${d.id}.pdf`,()=>delivPdf(d),'Document téléchargé.')}};
+  dlrap:b=>{const d=S.B.dossiers[b.dataset.did||S.view.did];if(!d)return;pdfChoice(isLibre(d)?'Bon de délivrance':'Ordonnance et bon de délivrance',`${esc(pname(pat(d.pid)))} · ${esc(d.id)}.`,`Delivrance_${d.id}.pdf`,()=>delivPdf(d),'Document téléchargé.',()=>tkData(d,null,'deliv'))}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')return closeD();
   if(a==='pfEtab'){e.preventDefault();return pfEtabSwap(b.dataset.e)}

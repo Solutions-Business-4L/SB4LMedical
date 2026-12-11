@@ -62,7 +62,9 @@ label{display:block;font-size:13px;font-weight:500;margin:10px 0 4px;color:var(-
 .hsp{height:var(--hfull,58px)}
 .top{position:fixed;top:0;left:0;right:0;z-index:15;transition:padding .28s ease,row-gap .28s ease;background:var(--deep);color:#fff;padding:10px max(3vw,12px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--med)}
-.top b.brand{font-family:Outfit,Inter,system-ui,sans-serif;font-size:19px;font-weight:600;transition:font-size .28s ease}.top .u{transition:font-size .28s ease}
+.top b.lgrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.lgbox{flex:0 0 120px;height:120px;border:1px dashed var(--line,#cfdcdf);border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;padding:8px}.lgbox img{max-width:100%;max-height:100%;object-fit:contain}
+.ebrand{display:flex;align-items:center;gap:10px;min-width:0}.elogo{height:40px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none;transition:height .28s ease}.top.mini .elogo{height:30px}.enm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand{font-family:Outfit,Inter,system-ui,sans-serif;font-size:19px;font-weight:600;transition:font-size .28s ease}.top .u{transition:font-size .28s ease}
 .top .hm{display:inline-block;white-space:nowrap;overflow:hidden;max-width:260px;opacity:1;transition:max-width .3s ease,opacity .2s ease,margin .3s ease}
 .top.mini{padding-top:5px;padding-bottom:7px;row-gap:4px;box-shadow:0 6px 18px rgb(11 47 58/.18)}.top.mini b.brand{font-size:16px}.top.mini .brand .u{font-size:12.5px}
 .top.mini .hm{max-width:0;opacity:0;margin:0 -4px}.top.mini select,.top.mini .pill{min-height:32px;font-size:13px;padding-block:3px}.top .u{color:#a9c9cc;font-weight:400;font-size:14px}
@@ -550,7 +552,7 @@ async function afterLogin(){sessSave(S.u,S.raw);const all=metas();let last=null;
   showHub(hf||'home');const hy=S.hub?.y;if(hy){delete S.hub.y;requestAnimationFrame(()=>scrollTo(0,hy))}}
 async function createEstab(nom,demo,type){type=type==='officine'?'officine':'sante';applyType(type);const eid=uid(),raw=crypto.getRandomValues(new Uint8Array(32));
   const meta={v:1,type,nom,cree:now(),members:{[S.u]:{wk:await wrapK(S.key,raw),depts:[...DK],med:true,admin:true,nom:nameOf(S.u)}},invites:{}};
-  S.eid=eid;S.meta=meta;S.EK=await dek(raw);const B=type==='officine'?newDBOff(nom):newDB(nom);if(demo){const sv=S.B;S.B=B;try{type==='officine'?seedDemoOff(B):seedDemo(B)}finally{S.B=sv}}B.owner=S.u;if(S.pf?.roles?.pro)B.etab={...ficheClean(S.pf.pro),nomE:nom,maj:now(),par:S.u};if(type==='officine')B.etab={...(B.etab||{}),nomE:nom,typeE:'Pharmacie / officine',maj:now(),par:S.u};
+  S.eid=eid;S.meta=meta;S.EK=await dek(raw);const B=type==='officine'?newDBOff(nom):newDB(nom);if(demo){const sv=S.B;S.B=B;try{type==='officine'?seedDemoOff(B):seedDemo(B)}finally{S.B=sv}B.plan='pro';B.planDemo=true}B.owner=S.u;if(S.pf?.roles?.pro)B.etab={...ficheClean(S.pf.pro),nomE:nom,maj:now(),par:S.u};if(type==='officine')B.etab={...(B.etab||{}),nomE:nom,typeE:'Pharmacie / officine',maj:now(),par:S.u};
   await db.doc(mP(eid)).set(meta);const box=await enc(S.EK,B);await db.doc(bP(eid)).set({v:1,box});await openEstab(eid);toast(type==='officine'?'Officine créée. Vous en êtes l’administrateur et le pharmacien.':'Établissement créé. Vous en êtes l’administrateur.')}
 async function join(eid,code){const m=db.peek(mP(eid)),iv=m?.invites?.[S.u];if(!iv)throw'Invitation introuvable.';
   let raw;try{raw=await unwrapK(await derive(code,ub64(iv.salt)),iv.wk)}catch(e){throw'Code incorrect.'}
@@ -661,7 +663,7 @@ function render(){if(S.inHub)return renderHub();if(!S.B)return;uiSave();
   if(!S.dept||(S.dept!=='ADM'&&!myDepts().includes(S.dept)))S.dept=myDepts()[0]||'ADM';
   const ds=[...myDepts(),'ADM'],tabs=tabsFor(S.dept);
   if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs[0]?.[0];
-  $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span>${isOff()?' <span class="etyp">Officine</span>':''}</b>
+  $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}">${isPaid()&&eLogo()?`<b class="brand ebrand"><img class="elogo" src="${eLogo()}" alt=""><span class="enm">${esc(S.B.nom)}</span>${isOff()?' <span class="etyp">Officine</span>':''}</b>`:`<b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· ${esc(S.B.nom)}</span>${isOff()?' <span class="etyp">Officine</span>':''}</b>`}
    <div class="r"><label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(deptN(k))}</option>`).join('')}</select>
    <span class="u hm">${esc(nameOf(S.u))}${isMed()?(isOff()?' · pharmacien':' · médecin'):''}</span><button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
    ${S.view.n==='dos'?'':`<nav class="tabs${scrollY>2?' stuck':''}">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
@@ -785,7 +787,7 @@ function vAutor(){const m=S.meta,mem=Object.entries(m.members),inv=Object.entrie
   ${vitEtabCard()}
   <div style="margin-top:14px"><section class="card"><h2>Sauvegarde</h2><p class="muted">Les dossiers sont enregistrés dans ce navigateur. Téléchargez régulièrement une sauvegarde chiffrée : elle s'importe depuis l'écran de connexion d'un autre appareil, avec votre mot de passe.</p><button class="btn p" data-a="bak">Télécharger une sauvegarde</button></section>
 </div>`}
-function vRens(){return`<div class="muted" style="margin:0 0 12px;font-size:13.5px">${isAdmin()?'Ces renseignements identifient officiellement l’établissement : ils apparaissent sur la vitrine publique et servent aux analyses.':'Consultation seule : seul un administrateur peut modifier ces renseignements.'}</div>${vEtabCard()}${vCatsCard()}`}
+function vRens(){return`<div class="muted" style="margin:0 0 12px;font-size:13.5px">${isAdmin()?'Ces renseignements identifient officiellement l’établissement : ils apparaissent sur la vitrine publique et servent aux analyses.':'Consultation seule : seul un administrateur peut modifier ces renseignements.'}</div>${logoCard()}${vEtabCard()}${vCatsCard()}`}
 
 
 /* pays (ISO 3166, noms français) ; provinces de la RDC et leurs 519 zones de santé (OCHA / DRC IM Working Group 2024) */
@@ -1629,10 +1631,44 @@ function pdfBand(doc,sub,full){const PW=doc.internal.pageSize.getWidth(),M=12,h=
   doc.setFillColor(11,47,58);doc.rect(0,0,PW,h,'F');doc.setFillColor(19,168,158);doc.rect(0,h,PW,1.2,'F');
   pdfF(doc,'bold',full?15:11.5,[255,255,255]);doc.text(pdfTx(S.B.nom),M,yb,{maxWidth:PW-2*M-48});
   pdfF(doc,'normal',full?10.5:8.5,[169,201,204]);doc.text(pdfTx(sub),M,full?19:13.5,{maxWidth:PW-2*M-48});
-  pdfF(doc,'bold',10,[255,255,255]);doc.text('SB',PW-M-38,yb);doc.setFillColor(212,42,42);doc.roundedRect(PW-M-32.6,yb-3.4,7,4.6,.6,.6,'F');doc.text('4L',PW-M-31.8,yb);doc.setTextColor(94,234,212);doc.text('Medical',PW-M-24.6,yb);
+  const L=S.B.logo;let lg=false;
+  if(L)try{const bh=h-4,ih=bh-2.4,iw=Math.min(44,ih*L.w/L.h),ih2=iw*L.h/L.w,bw=iw+2.4;doc.setFillColor(255,255,255);doc.roundedRect(PW-M-bw,2,bw,bh,1.2,1.2,'F');doc.addImage(L.data,/jpeg/.test(L.data.slice(5,16))?'JPEG':'PNG',PW-M-bw+1.2,2+(bh-ih2)/2,iw,ih2,'sb4lLogo','FAST');lg=true}catch(e){}
+  if(!lg){pdfF(doc,'bold',10,[255,255,255]);doc.text('SB',PW-M-38,yb);doc.setFillColor(212,42,42);doc.roundedRect(PW-M-32.6,yb-3.4,7,4.6,.6,.6,'F');doc.text('4L',PW-M-31.8,yb);doc.setTextColor(94,234,212);doc.text('Medical',PW-M-24.6,yb)}
   return h+8}
 function pdfFoot(doc){const PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=12,np=doc.getNumberOfPages();
   for(let i=1;i<=np;i++){doc.setPage(i);doc.setDrawColor(220,231,234);doc.line(M,PH-10,PW-M,PH-10);pdfF(doc,'normal',7.5,[120,140,146]);doc.text(pdfTx(`${S.B.nom} · SB4LMedical · édité le ${dT(now())} par ${nameOf(S.u)}`),M,PH-6);doc.text(`Page ${i} / ${np}`,PW-M,PH-6,{align:'right'})}}
+/* ================= logo de l'établissement ================= */
+const PAID=['pro','clinique','reseau'];
+const isPaid=()=>PAID.includes(S.B?.plan);
+const planName=p=>({pro:'Pro',clinique:'Clinique',reseau:'Réseau'})[p]||'Essentiel (gratuite)';
+const eLogo=()=>S.B?.logo?.data||'';
+function logoRead(file){return new Promise((res,rej)=>{if(!/^image\/(png|jpe?g|webp|gif|svg\+xml)$/.test(file.type))return rej('type');if(file.size>8e6)return rej('size');
+  const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,360/Math.max(im.naturalWidth||360,im.naturalHeight||360)),w=Math.max(1,Math.round((im.naturalWidth||360)*k)),h=Math.max(1,Math.round((im.naturalHeight||360)*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);let data=c.toDataURL('image/png');
+    if(data.length>220000){const c2=document.createElement('canvas');c2.width=w;c2.height=h;const y=c2.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,w,h);y.drawImage(c,0,0);data=c2.toDataURL('image/jpeg',.9)}
+    URL.revokeObjectURL(url);res({data,w,h})}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(url);rej('read')};im.src=url})}
+function logoCard(){const L=S.B.logo,adm=isAdmin(),paid=isPaid();
+  return`<section class="card" id="logoCard" style="margin-bottom:16px"><div class="hd"><h2>Logo de l’établissement</h2><span class="tag ${paid?'g':'gr'}">Offre ${esc(planName(S.B.plan))}${S.B.planDemo?' · démonstration':''}</span></div>
+   <div class="lgrow" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div class="lgbox" style="width:120px;flex:none">${L?`<img src="${L.data}" alt="Logo de ${esc(S.B.nom)}">`:'<span class="muted">Aucun logo</span>'}</div>
+   <div style="flex:1 1 240px;min-width:0"><p style="margin:0 0 6px"><b>Sur les reçus, factures et documents</b> (A4 et tickets 58/80 mm) : ${L?'le logo est imprimé':'le logo sera imprimé'}, quelle que soit l’offre.</p>
+    <p class="muted" style="margin:0">${paid?(L?'Dans l’application : le logo remplace celui de SB4LMedical dans la barre du haut, pour tous les membres.':'Dans l’application : une fois ajouté, le logo remplacera celui de SB4LMedical dans la barre du haut.'):'Dans l’application : l’affichage du logo à la place de celui de SB4LMedical est réservé aux offres payantes (Pro, Clinique, Réseau).'}</p>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">PNG, JPEG ou WebP ; idéalement carré ou horizontal, sur fond transparent ou blanc. L’image est réduite automatiquement.</p>
+    ${adm?`<div class="bgrp" style="margin-top:12px"><button class="btn p" data-a="logoPick">${L?'Changer le logo':'Ajouter un logo'}</button>${L?'<button class="btn d" data-a="logoDel">Retirer</button>':''}<input type="file" id="logoF" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden></div>`:'<p class="muted" style="margin:10px 0 0;font-size:13px">Seul un administrateur peut changer le logo.</p>'}
+   </div></div></section>`}
+document.addEventListener('change',async e=>{if(e.target.id!=='logoF')return;const f=e.target.files[0];e.target.value='';if(!f||!isAdmin())return;
+  try{const L=await logoRead(f);await mutate(B=>{B.logo={...L,at:now(),par:S.u}});toast('Logo enregistré : il figure désormais sur les reçus et documents.')}
+  catch(x){toast(x==='type'?'Format non pris en charge : choisissez une image PNG, JPEG ou WebP.':x==='size'?'Image trop lourde (8 Mo au maximum).':'Cette image n’a pas pu être lue.')}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a="logoPick"],[data-a="logoDel"]');if(!b||!isAdmin())return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.a==='logoPick')return $('#logoF')?.click();
+  if(!await ask('Retirer le logo ?','Les reçus et documents reprendront la marque SB4LMedical.'))return;await mutate(B=>{delete B.logo});toast('Logo retiré.')},true);
+/* trame noir et blanc pour les imprimantes thermiques (ESC/POS) */
+function logoRaster(mm){const L=S.B?.logo;if(!L)return Promise.resolve(null);return new Promise(res=>{const im=new Image();im.onload=()=>{try{
+  const maxW=mm==='58'?240:320,maxH=140,k=Math.min(maxW/L.w,maxH/L.h,2),w=Math.max(8,Math.round(L.w*k)),h=Math.max(8,Math.round(L.h*k)),wb=Math.ceil(w/8);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  const px=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2];
+  const out=new Uint8Array(wb*h);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=yy*w+xx,o=g[i],n=o<128?0:255,er=o-n;if(n===0)out[yy*wb+(xx>>3)]|=0x80>>(xx&7);
+    if(xx+1<w)g[i+1]+=er*7/16;if(yy+1<h){if(xx>0)g[i+w-1]+=er*3/16;g[i+w]+=er*5/16;if(xx+1<w)g[i+w+1]+=er/16}}
+  res({wb,h,data:out})}catch(e){res(null)}};im.onerror=()=>res(null);im.src=L.data})}
 /* ================= terminaux de paiement (POS) : tickets 58 / 80 mm ================= */
 const POS_K='sb4l:pos';
 function posCfg(){let c={};try{c=JSON.parse(localStorage.getItem(POS_K)||'{}')||{}}catch(e){}return{fmt:'a4',via:'sys',auto:false,acc:true,cut:true,copies:1,...c}}
@@ -1648,7 +1684,7 @@ function tkData(d,y,kind){const p=pat(d.pid)||{},E=S.B.etab||{},off=isOff(),o=d.
   const items=lines(d).filter(x=>!x.annule).map(x=>({lib:x.lib,q:x.qty,pu:x.pu,m:lv(x)}));
   const tot=[['Total',fmt(total(d)),1],['Payé',fmt(paid(d)),0],['Reste à payer',fmt(reste(d)),1]];
   const pay=y?[[rb?'Montant remboursé':'Montant reçu',fmt(Math.abs(y.montant))],['Mode',y.mode+(y.ref?' · '+y.ref:'')],['Caissier',whoName(y.par)]]:[];
-  return{etab:S.B.nom,head,title,meta,items,tot,pay,fc:fc(reste(d)),foot:['Merci de votre confiance.','SB4LMedical · Solutions Business 4L']}}
+  return{logo:eLogo(),etab:S.B.nom,head,title,meta,items,tot,pay,fc:fc(reste(d)),foot:['Merci de votre confiance.','SB4LMedical · Solutions Business 4L']}}
 /* rendu HTML (impression système du terminal) */
 function tkHtml(t,mm){const w=mm==='58'?48:72,fs=mm==='58'?10.5:12,e=v=>esc(tkTx(v));
   return`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${e(t.title)}</title><style>
@@ -1657,7 +1693,7 @@ function tkHtml(t,mm){const w=mm==='58'?48:72,fs=mm==='58'?10.5:12,e=v=>esc(tkTx
   .c{text-align:center}.b{font-weight:700}.t{font-size:${fs+4}px;font-weight:700;margin:4px 0 2px}.h{font-size:${fs+2}px;font-weight:700}
   .sep{border-top:1px dashed #000;margin:5px 0}.r{display:flex;justify-content:space-between;gap:6px}.r span:last-child{text-align:right;white-space:nowrap}
   .it{margin:3px 0}.it .l{word-break:break-word}.sm{font-size:${fs-1.5}px}</style></head><body>
-  <div class="c h">${e(t.etab)}</div>${t.head.map(x=>`<div class="c sm">${e(x)}</div>`).join('')}
+  ${t.logo?`<div class="c" style="margin-bottom:3px"><img src="${t.logo}" alt="" style="max-width:${mm==='58'?34:46}mm;max-height:20mm;filter:grayscale(1) contrast(1.2)"></div>`:''}<div class="c h">${e(t.etab)}</div>${t.head.map(x=>`<div class="c sm">${e(x)}</div>`).join('')}
   <div class="sep"></div><div class="c t">${e(t.title.toUpperCase())}</div>
   ${t.meta.map(([k,v])=>`<div class="r sm"><span>${e(k)}</span><span>${e(v)}</span></div>`).join('')}
   <div class="sep"></div>${t.items.map(x=>`<div class="it"><div class="l">${e(x.lib)}</div><div class="r sm"><span>${x.q} x ${e(fmt(x.pu))}</span><span>${e(fmt(x.m))}</span></div></div>`).join('')}
@@ -1669,13 +1705,14 @@ function tkPrintHtml(html,mm){return new Promise((res,rej)=>{try{const f=documen
   setTimeout(()=>{try{const h=Math.ceil(w.document.body.scrollHeight*25.4/96)+6,st=w.document.createElement('style');st.textContent=`@page{size:${mm}mm ${h}mm;margin:0}`;w.document.head.appendChild(st);w.focus();w.print();res()}catch(e){rej(e)}setTimeout(()=>f.remove(),60000)},350)}catch(e){rej(e)}})}
 /* rendu ESC/POS (imprimantes thermiques : application RawBT ou Bluetooth) */
 const CP1252={0x20ac:0x80,0x201a:0x82,0x192:0x83,0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2c6:0x88,0x2030:0x89,0x160:0x8a,0x2039:0x8b,0x152:0x8c,0x17d:0x8e,0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2dc:0x98,0x2122:0x99,0x161:0x9a,0x203a:0x9b,0x153:0x9c,0x17e:0x9e,0x178:0x9f};
-function tkEsc(t,mm,acc){const N=mm==='58'?32:48,out=[],put=(...b)=>out.push(...b);
+function tkEsc(t,mm,acc,ras){const N=mm==='58'?32:48,out=[],put=(...b)=>out.push(...b);
   const enc=s=>{s=tkTx(s);if(!acc)s=s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[œ]/g,'oe').replace(/[Œ]/g,'OE');for(const ch of s){const c=ch.codePointAt(0);put(c<0x80||(c>=0xa0&&c<=0xff)?c:CP1252[c]??0x3f)}};
   const ln=s=>{enc(s);put(0x0a)};
   const wrap=(s,n=N)=>{const r=[];let cur='';for(const w of tkTx(s).split(/\s+/)){if(!w)continue;if((cur+' '+w).trim().length>n){if(cur)r.push(cur);cur=w.length>n?w.slice(0,n):w}else cur=(cur+' '+w).trim()}if(cur)r.push(cur);return r.length?r:['']};
   const lr=(a,b)=>{a=tkTx(a);b=tkTx(b);const sp=N-a.length-b.length;if(sp>=1)return ln(a+' '.repeat(sp)+b);ln(a);ln(' '.repeat(Math.max(0,N-b.length))+b)};
   const center=on=>put(0x1b,0x61,on?1:0),bold=on=>put(0x1b,0x45,on?1:0),big=on=>put(0x1d,0x21,on?0x11:0),dash=()=>ln('-'.repeat(N));
   put(0x1b,0x40);if(acc)put(0x1b,0x74,16);
+  if(ras){center(1);for(let y0=0;y0<ras.h;y0+=64){const hh=Math.min(64,ras.h-y0);put(0x1d,0x76,0x30,0x00,ras.wb&255,ras.wb>>8,hh&255,hh>>8);for(let i=y0*ras.wb;i<(y0+hh)*ras.wb;i++)out.push(ras.data[i])}put(0x0a)}
   center(1);bold(1);wrap(t.etab,N).forEach(ln);bold(0);t.head.forEach(h=>wrap(h).forEach(ln));
   dash();big(1);bold(1);wrap(t.title.toUpperCase(),Math.floor(N/2)).forEach(ln);big(0);bold(0);center(0);
   t.meta.forEach(([k,v])=>lr(k,v));dash();
@@ -1699,12 +1736,13 @@ async function bleSend(u8){const ch=await bleGet();for(let i=0;i<u8.length;i+=18
 /* envoi d'un ticket selon le réglage de l'appareil */
 async function tkPrint(t){const c=posCfg(),mm=c.fmt==='58'?'58':'80',n=Math.max(1,Math.min(3,+c.copies||1));
   try{
-    if(c.via==='rawbt'){const u=tkEsc(t,mm,c.acc),all=new Uint8Array(u.length*n);for(let i=0;i<n;i++)all.set(u,i*u.length);location.href='intent:base64,'+tkB64(all)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';return toast('Ticket envoyé à RawBT.')}
-    if(c.via==='ble'){const u=tkEsc(t,mm,c.acc);for(let i=0;i<n;i++)await bleSend(u);return toast(`Ticket imprimé (${mm} mm).`)}
+    const ras=c.via!=='sys'&&t.logo?await logoRaster(mm):null;
+    if(c.via==='rawbt'){const u=tkEsc(t,mm,c.acc,ras),all=new Uint8Array(u.length*n);for(let i=0;i<n;i++)all.set(u,i*u.length);location.href='intent:base64,'+tkB64(all)+'#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';return toast('Ticket envoyé à RawBT.')}
+    if(c.via==='ble'){const u=tkEsc(t,mm,c.acc,ras);for(let i=0;i<n;i++)await bleSend(u);return toast(`Ticket imprimé (${mm} mm).`)}
     await tkPrintHtml(tkHtml(t,mm),mm)
   }catch(e){console.error(e);const m=String(e?.message||e);
     toast(m==='nobt'?'Bluetooth indisponible dans ce navigateur : utilisez Chrome sur Android, ou choisissez « Impression système ».':m==='nochar'?'Cette imprimante ne propose pas de service d’impression Bluetooth compatible.':/cancel|chosen/i.test(m)?'Aucune imprimante choisie.':'Le ticket n’a pas pu être imprimé : vérifiez l’imprimante.')}}
-function tkTest(){const E=S.B?.etab||{};tkPrint({etab:S.B?.nom||'SB4LMedical',head:[E.adr,E.tel?'Tél. '+E.tel:''].filter(Boolean),title:'Test d’impression',meta:[['Date',dT(now())],['Format',posCfg().fmt+' mm']],items:[{lib:'Paracétamol 500 mg, comprimés (plaquette de 10)',q:2,pu:.5,m:1},{lib:'Consultation',q:1,pu:10,m:10}],tot:[['Total',fmt(11),1]],pay:[],fc:fc(11),foot:['Accents : é è à ç ô','Si ce ticket est lisible, l’imprimante est prête.']})}
+function tkTest(){const E=S.B?.etab||{};tkPrint({logo:eLogo(),etab:S.B?.nom||'SB4LMedical',head:[E.adr,E.tel?'Tél. '+E.tel:''].filter(Boolean),title:'Test d’impression',meta:[['Date',dT(now())],['Format',posCfg().fmt+' mm']],items:[{lib:'Paracétamol 500 mg, comprimés (plaquette de 10)',q:2,pu:.5,m:1},{lib:'Consultation',q:1,pu:10,m:10}],tot:[['Total',fmt(11),1]],pay:[],fc:fc(11),foot:['Accents : é è à ç ô','Si ce ticket est lisible, l’imprimante est prête.']})}
 /* réglages (Mon compte) */
 function posCard(){const c=posCfg(),bt=!!navigator.bluetooth;
   return`<section class="card" id="posCard" style="margin-top:14px"><h2>Impression des reçus sur cet appareil</h2>
@@ -2080,7 +2118,7 @@ function reportBody(d){const p=pat(d.pid),c=d.clotMed;
    ${d.depts.map(sec).join('')}
    ${d.demandes.length?`<h4>Examens et produits</h4>${d.demandes.map(x=>`<p><b>${esc(x.lib)}</b> (${esc(DEPTS[x.to].s)}, ${dD(x.at)})${x.statut==='fait'?' : '+esc(x.resultat||'fait'):' : non réalisé'}</p>`).join('')}`:''}
    ${c?`<h4>Conclusion</h4><p><b>Issue :</b> ${esc(c.issue)}</p><p>${esc(c.conclusion)}</p>${c.reco?`<p><b>Recommandations :</b> ${esc(c.reco)}</p>`:''}<p class="muted">Clôture médicale le ${dT(c.at)} par ${esc(drName(c.par))}, ${esc(DEPTS[c.dept].n)}.</p>`:''}`}
-const docHtml=(title,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f2a33;max-width:800px;margin:30px auto;padding:0 20px}h1,h2{font-family:Outfit,Arial,sans-serif}h4{color:#0b7a75;border-bottom:2px solid #e3f4f2;padding-bottom:4px;margin:18px 0 6px;font-size:16px}.band{background:#0b2f3a;color:#fff;border-bottom:4px solid #13a89e;padding:14px 18px;margin:-30px -20px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.band h1{margin:0;font-size:21px;color:#fff}.band .sub{color:#a9c9cc;font-size:13px}.band .lg{white-space:nowrap}.b4l{background:#d42a2a;color:#fff;padding:0 .2em;border-radius:.18em}.muted{color:#5a6f77}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dce7ea;padding:6px;text-align:left}td.m,th.m{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #0b2f3a}@media print{body{margin:0}}</style></head><body><div class="band"><div><h1>${esc(S.B.nom)}</h1><div class="sub">${esc(title)}</div></div><b class="lg">SB<span class="b4l">4L</span><span style="color:#5eead4">Medical</span></b></div>${body}<p class="muted" style="margin-top:30px">Document édité le ${dT(now())} par ${esc(nameOf(S.u))}.</p></body></html>`;
+const docHtml=(title,body)=>`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.5 Inter,Arial,sans-serif;color:#0f2a33;max-width:800px;margin:30px auto;padding:0 20px}h1,h2{font-family:Outfit,Arial,sans-serif}h4{color:#0b7a75;border-bottom:2px solid #e3f4f2;padding-bottom:4px;margin:18px 0 6px;font-size:16px}.band{background:#0b2f3a;color:#fff;border-bottom:4px solid #13a89e;padding:14px 18px;margin:-30px -20px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.band h1{margin:0;font-size:21px;color:#fff}.band .sub{color:#a9c9cc;font-size:13px}.band .lg{white-space:nowrap}.b4l{background:#d42a2a;color:#fff;padding:0 .2em;border-radius:.18em}.muted{color:#5a6f77}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #dce7ea;padding:6px;text-align:left}td.m,th.m{text-align:right}tr.tot td{font-weight:700;border-top:2px solid #0b2f3a}@media print{body{margin:0}}</style></head><body><div class="band"><div><h1>${esc(S.B.nom)}</h1><div class="sub">${esc(title)}</div></div>${S.B.logo?`<img src="${S.B.logo.data}" alt="" style="max-height:56px;max-width:180px;background:#fff;border-radius:6px;padding:4px">`:'<b class="lg">SB<span class="b4l">4L</span><span style="color:#5eead4">Medical</span></b>'}</div>${body}<p class="muted" style="margin-top:30px">Document édité le ${dT(now())} par ${esc(nameOf(S.u))}.</p></body></html>`;
 function receiptBody(d,y){const rb=y.montant<0;return`<h2>${rb?'Reçu de remboursement':'Reçu de paiement'} ${esc(y.num)}</h2><table><tbody><tr><td>Date</td><td class="m">${dT(y.at)}</td></tr><tr><td>${rb?'Montant remboursé':'Montant reçu'}</td><td class="m"><b>${fmt(Math.abs(y.montant))}</b> (${fc(Math.abs(y.montant))})</td></tr><tr><td>Mode</td><td class="m">${esc(y.mode)}${y.ref?' · '+esc(y.ref):''}</td></tr><tr><td>Caissier</td><td class="m">${esc(whoName(y.par))}</td></tr></tbody></table>`}
 function printDoc(html){return new Promise((res,rej)=>{try{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   const w=f.contentWindow;w.document.open();w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print();res()}catch(e){rej(e)}setTimeout(()=>f.remove(),60000)},350)}catch(e){rej(e)}})}

@@ -70,7 +70,7 @@ label{display:block;font-size:13px;font-weight:500;margin:10px 0 4px;color:var(-
 .avimg{padding:0;overflow:hidden;background:#fff}.avfit img{object-fit:contain!important;padding:4px}.avimg img{width:100%;height:100%;object-fit:cover;display:block}.av.xl{width:84px;height:84px;font-size:28px;flex:none}
 .phrow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 16px}.hph{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #ffffff55}
 .pph{width:56px;height:56px;border-radius:50%;object-fit:cover;float:left;margin:0 12px 4px 0;border:2px solid var(--line,#dfe8ea)}
-.pill.rf{padding-inline:9px;display:inline-flex;align-items:center;justify-content:center;position:relative}.pill.rf .sy{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 2px #05303f}body[data-sy=ok] .pill.rf .sy{background:#16a34a}body[data-sy=wait] .pill.rf .sy{background:#f59e0b}body[data-sy=err] .pill.rf .sy{background:#dc2626}.pill.rf.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
+.btn.dz{color:var(--red);border-color:#f3c4c4}.btn.dz:hover{background:#fdecec}.pill.rf{padding-inline:9px;display:inline-flex;align-items:center;justify-content:center;position:relative}.pill.rf .sy{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 2px #05303f}body[data-sy=ok] .pill.rf .sy{background:#16a34a}body[data-sy=wait] .pill.rf .sy{background:#f59e0b}body[data-sy=err] .pill.rf .sy{background:#dc2626}.pill.rf.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
 .bmk{white-space:nowrap}.ebrand .elogo{height:34px}
 .lgrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.lgbox{flex:0 0 120px;height:120px;border:1px dashed var(--line,#cfdcdf);border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;padding:8px}.lgbox img{max-width:100%;max-height:100%;object-fit:contain}
 .ebrand{display:flex;align-items:center;gap:10px;min-width:0}.elogo{height:40px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none;transition:height .28s ease}.top.mini .elogo{height:30px}.enm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -676,7 +676,7 @@ $('#fLog').addEventListener('submit',async ev=>{ev.preventDefault();const er=$('
   }catch(e){er.textContent=typeof e==='string'?e:'Connexion impossible pour le moment, réessayez.'}
   b.disabled=false;b.textContent=mode==='C'?'Créer mon compte':'Se connecter';
 });
-const metas=()=>db.list('medical').map(p=>({eid:p.slice(8),m:db.peek(p)})).filter(x=>x.m?.v);
+const metas=()=>db.list('medical').map(p=>({eid:p.slice(8),m:db.peek(p)})).filter(x=>x.m?.v&&!x.m.closed);
 async function afterLogin(){sessSave(S.u,S.raw);const all=metas();let last=null;try{last=JSON.parse(ss?.getItem(SESS+':med-ui')||'null')?.eid}catch(e){}
   const mine=all.find(x=>x.eid===last&&x.m.members?.[S.u])||all.find(x=>x.m.members?.[S.u]);
   try{const h=JSON.parse(ss?.getItem(SESS+':med-hubx')||'null');if(h)S.hub={t:'home',an:'etab',f:{},rq:'recv',...h}}catch(e){}
@@ -701,7 +701,7 @@ async function uiRestore(){try{const d=JSON.parse(ss?.getItem(SESS+':med-drafts'
     if(x.view?.n==='dos'&&S.B.dossiers[x.view.did])S.view=x.view;
     const f=x.f||{};S.sq=f.sq||{};S.q=f.q||'';S.tq=f.tq||'';S.tdep=f.tdep||'';S.trx=f.trx||'';S.stf=f.stf||'';S.mvf=f.mvf||'';if(f.an)S.an=f.an;
     S.restorePat=x.pat&&S.B.patients?.[x.pat]?x.pat:null;S.restoreY=x.y||0}catch(e){}}
-async function openEstab(eid){if(!db.peek(bP(eid)))await syEnsure(eid);if(!db.peek(bP(eid))){showHub();toast('Les dossiers de cet établissement ne sont pas encore sur cet appareil : connectez-vous à Internet puis réessayez.');return}const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;S.inHub=false;try{ss?.removeItem(SESS+':med-hub')}catch(e){}
+async function openEstab(eid){if(db.peek(mP(eid))?.closed){showHub();return toast('Cet établissement a été fermé.')}if(!db.peek(bP(eid)))await syEnsure(eid);if(!db.peek(bP(eid))){showHub();toast('Les dossiers de cet établissement ne sont pas encore sur cet appareil : connectez-vous à Internet puis réessayez.');return}const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;S.inHub=false;try{ss?.removeItem(SESS+':med-hub')}catch(e){}
   try{raw=await unwrapK(S.key,mm.wk)}catch(e){showHub();toast("La clé de l'établissement ne correspond pas à ce compte.");return}
   S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;S.ef=null;S.efDirty=false;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;applyType(S.B.type);
   S.dept=myDepts()[0]||'ADM';S.tab=null;S.view={n:'home'};await uiRestore();
@@ -713,7 +713,7 @@ async function openEstab(eid){if(!db.peek(bP(eid)))await syEnsure(eid);if(!db.pe
   if(!m.deptsV2&&mm.admin)await mutMeta(x=>{for(const v of Object.values(x.members))if(v.admin)v.depts=DK.filter(k=>v.depts.includes(k)||NEWD.includes(k));x.deptsV2=true});
   S.unsub.forEach(f=>f());
   S.unsub=[db.doc(bP(eid)).onSnapshot(async s=>{const x=s.data();if(!x?.box||x.box.ct===S.bct)return;try{S.B=await dec(S.EK,x.box);S.bct=x.box.ct;render()}catch(e){}}),
-    db.doc(mP(eid)).onSnapshot(s=>{const x=s.data();if(!x)return;if(!x.members?.[S.u]){toast("Votre accès à l'établissement a été retiré.");sessEnd();setTimeout(()=>location.reload(),1500);return}if(JSON.stringify(x)!==JSON.stringify(S.meta)){S.meta=x;if(S.dept!=='ADM'&&!myDepts().includes(S.dept))S.dept=myDepts()[0]||'ADM';render()}})];setTimeout(staffSync,300)}
+    db.doc(mP(eid)).onSnapshot(s=>{const x=s.data();if(!x)return;if(x.closed){(S.unsub||[]).forEach(f=>f());S.unsub=[];S.eid=null;S.B=null;toast('Cet établissement a été fermé par son administrateur.');showHub();return}if(!x.members?.[S.u]){toast("Votre accès à l'établissement a été retiré.");sessEnd();setTimeout(()=>location.reload(),1500);return}if(JSON.stringify(x)!==JSON.stringify(S.meta)){S.meta=x;if(S.dept!=='ADM'&&!myDepts().includes(S.dept))S.dept=myDepts()[0]||'ADM';render()}})];setTimeout(staffSync,300)}
 
 /* fiche du personnel : reprend l'identité du profil prestataire (Nom Postnom Prénom) pour l'afficher dans les dossiers */
 async function staffSync(){try{if(!S.B||!S.eid)return;const d=db.peek(prP(S.u));if(!d?.box)return;const P=await dec(S.key,d.box);if(!P?.roles?.pre||!idName(P.pre))return;
@@ -739,10 +739,30 @@ function delAcctDlg(){const inE=!!(S.B&&S.eid&&!S.inHub);const draw=full=>{if(!i
     try{if(!await idUnlock(S.u,pw))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
     try{await deleteAccount(full,acctPlan(full))}catch(x){er.textContent=errMsg(x)}}};
   draw(false)}
+/* fermeture d'un établissement : dossiers, vitrine et offres effacés sur tous les appareils ; la fiche réduite « fermé » prévient les autres membres */
+async function closeEstab(eid,quiet){const m=db.peek(mP(eid));if(!m)return;
+  for(const k of db.keys())if(k.startsWith(mP(eid)+'/')||k===anP.etab(eid)||(k.startsWith('annu/job/')&&db.peek(k)?.eid===eid))await db.doc(k).delete();
+  await db.doc(mP(eid)).set({v:m.v||1,nom:m.nom,type:m.type,closed:now(),closedBy:S.u,members:Object.fromEntries(Object.keys(m.members||{}).map(u=>[u,{}])),invites:{}});
+  if(!quiet)await syFlush(6000)}
+function closeEstabDlg(eid){const m=db.peek(mP(eid));if(!m||!m.members?.[S.u]?.admin)return toast('Seul un administrateur peut fermer l’établissement.');
+  const n=Object.keys(m.members).length,pub=!!db.peek(anP.etab(eid));
+  openD(`<h2>Fermer l’établissement</h2>
+   <p style="margin:6px 0"><b>${esc(m.nom)}</b> sera fermé définitivement :</p>
+   <ul class="muted" style="margin:4px 0 10px;padding-left:20px"><li>tous les dossiers, stocks, factures et paiements seront effacés, sur cet appareil et sur tous les appareils synchronisés ;</li>${n>1?`<li>les ${n-1} autre(s) membre(s) du personnel perdront l’accès ;</li>`:''}${pub?'<li>la vitrine sera retirée de l’annuaire, avec ses offres d’emploi ;</li>':''}<li>cette action est irréversible.</li></ul>
+   <p style="margin:0 0 12px"><button type="button" class="btn s" id="ceB">Télécharger d’abord une sauvegarde</button></p>
+   <form id="fClose"><label for="ceN">Pour confirmer, saisissez le nom de l’établissement</label><input id="ceN" autocomplete="off" placeholder="${esc(m.nom)}" required>
+    <label for="ceP">Votre mot de passe</label><input id="ceP" type="password" autocomplete="current-password" required><div class="err" id="ceE"></div>
+    <div class="act"><button type="button" class="btn" id="ceX">Annuler</button><button class="btn p" style="background:var(--red);border-color:var(--red)">Fermer définitivement</button></div></form>`);
+  $('#ceX').onclick=closeD;$('#ceB').onclick=()=>exportBackup(eid).catch(e=>toast(errMsg(e)));
+  $('#fClose').onsubmit=async e=>{e.preventDefault();const er=$('#ceE');er.textContent='';
+    if($('#ceN').value.trim().toLowerCase()!==String(m.nom).trim().toLowerCase()){er.textContent='Le nom saisi ne correspond pas.';return}
+    try{if(!await idUnlock(S.u,$('#ceP').value))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
+    const b=e.submitter||$('#fClose button.p');b.disabled=true;b.textContent='Fermeture…';
+    try{if(S.eid===eid){(S.unsub||[]).forEach(f=>f());S.unsub=[]}await closeEstab(eid);closeD();toast(`« ${m.nom} » est fermé.`);if(S.eid===eid){S.eid=null;S.B=null}showHub()}catch(x){er.textContent=errMsg(x);b.disabled=false;b.textContent='Fermer définitivement'}}}
 async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un autre administrateur.';const u=S.u;
   if(S.B?.staff?.[u]&&!S.inHub&&!P.wipe.some(x=>x.eid===S.eid))try{await mutate(B=>{delete B.staff[u]})}catch(e){}
   (S.unsub||[]).forEach(f=>f());S.unsub=[];
-  for(const x of P.wipe)for(const k of db.keys())if(k===mP(x.eid)||k.startsWith(mP(x.eid)+'/')||k===anP.etab(x.eid)||(k.startsWith('annu/job/')&&db.peek(k)?.eid===x.eid))await db.doc(k).delete();
+  for(const x of P.wipe)await closeEstab(x.eid,true);
   for(const x of P.leave){const m=db.peek(mP(x.eid));if(!m?.members)continue;delete m.members[u];await db.doc(mP(x.eid)).set(m)}
   if(full){for(const x of metas())if(x.m.invites?.[u]){delete x.m.invites[u];await db.doc(mP(x.eid)).set(x.m)}
     for(const k of db.keys())if(k===idP(u)||k===prP(u)||k===anP.pre(u)||k==='money/'+u||k.startsWith('money/inbox/'+u+'/')||k==='family/comptes/'+u||k.startsWith('family/comptes/'+u+'/'))await db.doc(k).delete();
@@ -752,8 +772,8 @@ async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un
   closeD();location.reload()}
 /* sauvegarde */
 const APP='SB4LMedical';
-async function exportBackup(){const u=S.u,docs={[idP(u)]:db.peek(idP(u)),[mP(S.eid)]:db.peek(mP(S.eid)),[bP(S.eid)]:db.peek(bP(S.eid))};
-  await saveFile(`${APP}_sauvegarde_${S.u}_${today()}.json`,JSON.stringify({app:APP,v:2,u,eid:S.eid,cree:now(),docs}),'application/json')}
+async function exportBackup(E=S.eid){const u=S.u,docs={[idP(u)]:db.peek(idP(u)),[mP(E)]:db.peek(mP(E)),[bP(E)]:db.peek(bP(E))};
+  await saveFile(`${APP}_sauvegarde_${S.u}_${today()}.json`,JSON.stringify({app:APP,v:2,u,eid:E,cree:now(),docs}),'application/json')}
 async function importBackup(file){const er=$('#lerr');er.textContent='';const pw=$('#lp').value;
   if(!pw){er.textContent="Saisissez d'abord votre mot de passe, puis importez la sauvegarde.";return}
   let b;try{b=JSON.parse(await file.text())}catch(e){er.textContent=`Ce fichier n'est pas une sauvegarde ${APP}.`;return}
@@ -1284,7 +1304,7 @@ function hEtab(){const E=myEstabs(),inv=metas().filter(x=>x.m.invites?.[S.u]),pr
   return`${E.length?`<h2 class="hsec" style="margin-top:0">Mes établissements</h2><div class="rlist">${E.map(x=>{const me=x.m.members[S.u],pub=db.peek(anP.etab(x.eid)),nj=anList('annu/job/').filter(j=>j.eid===x.eid&&j.statut!=='fermée').length;
     return`<article class="rcard"><div class="rhd"><span class="vcl" ${vcAttr('E:'+x.eid)}>${avHtml(x.m.logo||pub?.photo,x.m.nom,'av lg',1)}</span><div><h3><span class="vcl" ${vcAttr('E:'+x.eid)}>${esc(x.m.nom)}</span></h3><p class="muted">${ETYPES[etype(x.m)].n} · ${me.admin?'Administrateur':'Membre du personnel'} · ${Object.keys(x.m.members).length} membre(s)</p></div></div>
      <div class="chips">${pub?'<span class="tag">Visible dans l’annuaire</span>':'<span class="tag gr">Pas encore dans l’annuaire</span>'}${nj?`<span class="tag gr">${nj} offre(s) d’emploi</span>`:''}</div>
-     <div class="act" style="justify-content:flex-start"><button class="btn p s" data-a="hubOpen" data-e="${x.eid}">Ouvrir</button>${me.admin?`<button class="btn s" data-a="hubVit" data-e="${x.eid}">${pub?'Gérer la vitrine':'Publier la vitrine'}</button><button class="btn s" data-a="hubJobNew">Publier une offre</button>`:''}</div></article>`}).join('')}</div>`:''}
+     <div class="act" style="justify-content:flex-start"><button class="btn p s" data-a="hubOpen" data-e="${x.eid}">Ouvrir</button>${me.admin?`<button class="btn s" data-a="hubVit" data-e="${x.eid}">${pub?'Gérer la vitrine':'Publier la vitrine'}</button><button class="btn s" data-a="hubJobNew">Publier une offre</button><button class="btn s dz" data-a="hubClose" data-e="${x.eid}">Fermer l’établissement</button>`:''}</div></article>`}).join('')}</div>`:''}
   ${inv.length?`<p class="card note" style="margin-top:14px">Vous avez ${inv.length} invitation(s) en attente : <button class="lnk" data-a="hubTab" data-t="home">la ou les accepter</button>.</p>`:''}
   <section class="card" style="margin-top:14px"><h2>${E.length?'Créer un autre établissement':'Créer mon établissement'}</h2><p class="muted" style="margin-top:0">Vous en deviendrez l’administrateur : dossiers patients, facturation, personnel et vitrine publique.${pro.nomE?' Les renseignements de votre profil propriétaire seront repris dans la fiche.':''}</p>
    <form id="fEst"><fieldset class="etypes"><legend>Type d’établissement <span class="req">*</span></legend>${Object.entries(ETYPES).map(([k,t],i)=>`<label class="etc"><input type="radio" name="etyp" value="${k}"${(S.hub.etyp||(/pharmacie|officine/i.test(pro.typeE||'')?'officine':'sante'))===k?' checked':''}><span>${ico(k==='officine'?'bag':'hosp',22)}<b>${t.n}</b><small>${t.ex}</small><small class="pc">Pièce maîtresse : ${t.piece}</small></span></label>`).join('')}</fieldset>
@@ -1329,6 +1349,7 @@ async function hubAct(a,b){const H=S.hub,i=b.dataset.i,R=i&&db.peek(anP.req(i));
   if(a==='hubGo'){H.t=b.dataset.t;const k=b.dataset.k;if(H.t==='annu'){H.an=k||H.an;H.f={};if(b.dataset.emploi)H.f.d_emploi=true}if(H.t==='req'&&k)H.rq=k;try{ss?.setItem(SESS+':med-hub',H.t)}catch(e){}renderHub();scrollTo(0,0);if(k==='vit')setTimeout(()=>$('#vitCard')?.scrollIntoView({behavior:'smooth'}),50);return}
   if(a==='hubRole'){const r=b.dataset.r;(S.ed??={}).pf=true;S.pf.roles[r]=true;pfDirty();H.t='prof';renderHub();setTimeout(()=>$('#pfsec_'+r)?.scrollIntoView({behavior:'smooth',block:'start'}),60);toast('Complétez votre profil puis enregistrez-le.');return}
   if(a==='hubOpen')return openEstab(b.dataset.e);
+  if(a==='hubClose')return closeEstabDlg(b.dataset.e);
   if(a==='hubAn'){H.an=b.dataset.k;H.f={};renderHub();return}
   if(a==='hubReset'){H.f={};renderHub();return}
   if(a==='hubRq'){H.rq=b.dataset.k;H.open=null;H.fresh=null;renderHub();return}

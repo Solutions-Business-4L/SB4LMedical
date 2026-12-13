@@ -70,7 +70,7 @@ label{display:block;font-size:13px;font-weight:500;margin:10px 0 4px;color:var(-
 .avimg{padding:0;overflow:hidden;background:#fff}.avfit img{object-fit:contain!important;padding:4px}.avimg img{width:100%;height:100%;object-fit:cover;display:block}.av.xl{width:84px;height:84px;font-size:28px;flex:none}
 .phrow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 16px}.hph{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #ffffff55}
 .pph{width:56px;height:56px;border-radius:50%;object-fit:cover;float:left;margin:0 12px 4px 0;border:2px solid var(--line,#dfe8ea)}
-.pill.rf{padding-inline:9px;display:inline-flex;align-items:center;justify-content:center}.pill.rf.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
+.pill.rf{padding-inline:9px;display:inline-flex;align-items:center;justify-content:center;position:relative}.pill.rf .sy{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 2px #05303f}body[data-sy=ok] .pill.rf .sy{background:#16a34a}body[data-sy=wait] .pill.rf .sy{background:#f59e0b}body[data-sy=err] .pill.rf .sy{background:#dc2626}.pill.rf.spin svg{animation:rfspin .8s linear infinite}@keyframes rfspin{to{transform:rotate(360deg)}}
 .bmk{white-space:nowrap}.ebrand .elogo{height:34px}
 .lgrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.lgbox{flex:0 0 120px;height:120px;border:1px dashed var(--line,#cfdcdf);border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;padding:8px}.lgbox img{max-width:100%;max-height:100%;object-fit:contain}
 .ebrand{display:flex;align-items:center;gap:10px;min-width:0}.elogo{height:40px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none;transition:height .28s ease}.top.mini .elogo{height:30px}.enm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -435,6 +435,129 @@ async function sessResume(){const x=sessGet();if(!x)return null;try{if(!await id
 async function idCreate(u,pw,nom){const raw=crypto.getRandomValues(new Uint8Array(32));await db.doc(idP(u)).set({v:2,...await wrapRaw(pw,raw),nom:nom||'',cree:new Date().toISOString()});return{key:await dek(raw),raw}}
 async function idUnlock(u,pw){const d=(await db.doc(idP(u)).get()).data();if(!d?.wk)return null;const raw=await rawOf(d,pw);return{key:await dek(raw),raw}}
 async function idRewrap(u,raw,pw){const d=(await db.doc(idP(u)).get()).data();await db.doc(idP(u)).set({...d,...await wrapRaw(pw,raw)})}
+/* ================= synchronisation en ligne SB4L (Supabase) =================
+   Copie serveur du stockage clé → valeur de l'appareil (table kv). Hors ligne, tout continue sur l'appareil ;
+   les modifications partent dès le retour du réseau. Les dossiers et profils partent déjà chiffrés. */
+const SY_URL=(()=>{try{return localStorage.getItem('sb4lsync:url')}catch(e){return null}})()||'https://pgbmtchgrghfmhdnzebm.supabase.co';
+const SY_KEY='sb_publishable_4sCQtmcDpN63800awjXPRA_nzWih0JI',SY_DOM='users.sb4l.app';
+const SY={u:null,st:null,on:false,busy:null,again:false,err:'',last:0,timer:0,apply:false,tokP:null,uiPend:false};
+try{if(localStorage.getItem('sb4lsync:url'))window.__sy=SY}catch(e){}
+const syOk=k=>/^(id|profil|annu|medical)\//.test(k);
+const syHex=a=>[...a].map(b=>b.toString(16).padStart(2,'0')).join('');
+const syMail=u=>'x'+syHex(te.encode(u))+'@'+SY_DOM;
+async function sySecret(u,pw){const k=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);return syHex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('sb4l-auth|'+u),iterations:150000,hash:'SHA-256'},k,256)))}
+function syLoad(u){let s=null;try{s=JSON.parse(localStorage.getItem('sb4lsync:'+u)||'null')}catch(e){}return{seq:0,rev:{},dirty:{},...(s||{})}}
+function sySave(){try{if(SY.u&&SY.st)localStorage.setItem('sb4lsync:'+SY.u,JSON.stringify(SY.st))}catch(e){}}
+/* versions de référence (dernière valeur commune avec le serveur) pour fusionner les modifications concurrentes */
+const syIdb=(()=>{let p;const open=()=>p??=new Promise((res,rej)=>{const r=indexedDB.open('sb4lsync',1);r.onupgradeneeded=()=>r.result.createObjectStore('base');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const tx=async(m,f)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction('base',m),q=f(t.objectStore('base'));t.oncomplete=()=>res(q?.result);t.onerror=()=>rej(t.error)})};
+  return{get:k=>tx('readonly',s=>s.get(k)).catch(()=>undefined),put:(k,v)=>tx('readwrite',s=>{s.put(v,k)}).catch(()=>{}),del:k=>tx('readwrite',s=>{s.delete(k)}).catch(()=>{})}})();
+const syBK=k=>SY.u+'|'+k;
+async function syFetch(path,o={},auth=true){const h={apikey:SY_KEY,'Content-Type':'application/json'};if(auth){await syToken();h.Authorization='Bearer '+SY.st.at}
+  let r;try{r=await fetch(SY_URL+path,{...o,headers:{...h,...(o.headers||{})}})}catch(e){const x=new Error('net');x.net=1;throw x}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const x=new Error(j?.message||j?.msg||j?.error_description||('HTTP '+r.status));x.status=r.status;x.j=j||{};throw x}return j}
+function syTok(j){if(!j?.access_token)throw new Error('confirm');Object.assign(SY.st,{at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-90)*1e3});sySave()}
+const syAuth=async(grant,body)=>syTok(await syFetch('/auth/v1/token?grant_type='+grant,{method:'POST',body:JSON.stringify(body)},false));
+function syToken(){const s=SY.st;if(s.at&&Date.now()<s.exp)return Promise.resolve();
+  return SY.tokP??=(async()=>{await null;try{if(s.rt){try{return await syAuth('refresh_token',{refresh_token:s.rt})}catch(e){if(e.net)throw e;s.rt=null;s.at=null}}
+    if(!s.sec)throw new Error('nopw');try{return await syAuth('password',{email:syMail(SY.u),password:s.sec})}catch(e){if(e.net||!s.newSec)throw e;await syAuth('password',{email:syMail(SY.u),password:s.newSec});s.sec=s.newSec;delete s.newSec;sySave()}}finally{SY.tokP=null}})()}
+/* clés de mon compte et de mes établissements, à envoyer si elles n'ont jamais été synchronisées */
+function syMarkMine(){const s=SY.st,u=SY.u,my=new Set(metas().filter(x=>x.m.members?.[u]).map(x=>x.eid));
+  for(const k of db.keys()){if(!syOk(k)||s.rev[k])continue;let ok=k===idP(u)||k===prP(u)||k===anP.pre(u);const m=k.match(/^medical\/([^/]+)(\/db)?$/);if(m)ok=my.has(m[1]);
+    if(k.startsWith('annu/etab/'))ok=my.has(k.slice(10));
+    if(k.startsWith('annu/job/')||k.startsWith('annu/req/')){const v=db.peek(k);ok=!!v&&!v.demo&&(my.has(v.eid)||v.de===u||v.a===u||v.par===u)}
+    if(ok)s.dirty[k]=1}sySave()}
+/* toute écriture locale d'une clé synchronisée est marquée « à envoyer » */
+function syWrap(d){const doc0=d.doc;d.doc=path=>{const o=doc0(path);if(!syOk(path))return o;
+  const mk=()=>{if(SY.apply||!SY.st)return;const v=db.peek(path);if(path.startsWith('annu/')&&v?.demo)return;SY.st.dirty[path]=1;sySave();syDot();syKick(1500)};
+  return{...o,set:async x=>{await o.set(x);mk()},update:async x=>{await o.update(x);mk()},delete:async()=>{await o.delete();mk()}}};return d}
+async function syWriteLocal(k,v){SY.apply=true;try{if(v===undefined)await db.doc(k).delete();else await db.doc(k).set(v)}finally{SY.apply=false}}
+/* fusion à trois voies : base commune, version locale, version du serveur */
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function jmerge(b,l,r,p=''){if(jeq(l,r))return l;if(b!==undefined&&jeq(l,b))return r;if(b!==undefined&&jeq(r,b))return l;
+  if(l===undefined||r===undefined)return l===undefined?r:l;
+  if(isO(l)&&isO(r)){const o={},bb=isO(b)?b:{};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=jmerge(bb[k],l[k],r[k],p+'/'+k);if(v!==undefined)o[k]=v}return o}
+  if(Array.isArray(l)&&Array.isArray(r))return amerge(Array.isArray(b)?b:[],l,r,p);
+  if(typeof l==='number'&&typeof r==='number'&&/\/seq\//.test(p))return Math.max(l,r);
+  return l}
+function amerge(b,l,r,p){const idA=a=>a.every(x=>isO(x)&&x.id!=null);
+  if(idA(l)&&idA(r)){const B=new Map(b.filter(isO).map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),out=[],seen=new Set();
+    for(const x of r){seen.add(x.id);const v=jmerge(B.get(x.id),L.get(x.id),x,p);if(v!==undefined)out.push(v)}
+    for(const x of l)if(!seen.has(x.id)&&!B.has(x.id))out.push(x);return out}
+  const key=x=>JSON.stringify(x),Bs=new Set(b.map(key)),Ls=new Set(l.map(key)),Rs=new Set(r.map(key));
+  const out=r.filter(x=>!(Bs.has(key(x))&&!Ls.has(key(x))));for(const x of l)if(!Rs.has(key(x))&&!Bs.has(key(x)))out.push(x);return out}
+/* deux appareils hors ligne ont créé le même numéro (patient, dossier, ordonnance) : la fiche locale prend le numéro libre suivant */
+function syFixIds(b,l,r){if(!isO(l)||!isO(r))return l;b=isO(b)?b:{};l.seq=l.seq||{};
+  for(const[col,ctr,mk]of[['patients','pat',(o,n)=>'PAT-'+pad(n,6)],['dossiers','dos',(o,n)=>o.replace(/\d+$/,pad(n,5))]]){
+    let again=true;while(again){again=false;const L=l[col]||{},R=r[col]||{},Bc=b[col]||{};
+      for(const id of Object.keys(L))if(R[id]&&!Bc[id]&&!jeq(L[id],R[id])){let n=Math.max(l.seq[ctr]||0,r.seq?.[ctr]||0),nid;do{n++;nid=mk(id,n)}while(L[nid]||R[nid]);
+        l=JSON.parse(JSON.stringify(l).split(JSON.stringify(id)).join(JSON.stringify(nid)));l.seq[ctr]=n;SY.renum=(SY.renum||0)+1;again=true;break}}}
+  return l}
+async function syKeyFor(k){if(k===prP(SY.u))return S.key;const m=k.match(/^medical\/([^/]+)\/db$/);if(!m)return null;if(m[1]===S.eid&&S.EK)return S.EK;
+  const w=db.peek(mP(m[1]))?.members?.[SY.u]?.wk;return w&&S.key?dek(await unwrapK(S.key,w)):null}
+async function syMergeVal(k,base,loc,rem){
+  if(loc?.box&&rem?.box){try{const K=await syKeyFor(k);if(K){const b=base?.box?await dec(K,base.box).catch(()=>undefined):undefined;const R=await dec(K,rem.box);let L=await dec(K,loc.box);if(/\/db$/.test(k))L=syFixIds(b,L,R);return{...rem,...loc,box:await enc(K,jmerge(b,L,R))}}}catch(e){}
+    await syIdb.put('perdu|'+syBK(k)+'|'+Date.now(),loc);return rem}
+  return jmerge(base,loc,rem)}
+async function syApply(r){const s=SY.st,k=r.k;if(!syOk(k)||(s.rev[k]||0)>=r.rev)return false;const rem=r.deleted?undefined:r.v;
+  if(s.dirty[k]){const loc=db.peek(k),m=await syMergeVal(k,await syIdb.get(syBK(k)),loc,rem);if(!jeq(m,loc))await syWriteLocal(k,m);if(jeq(m,rem))delete s.dirty[k]}
+  else if(!jeq(db.peek(k),rem))await syWriteLocal(k,rem);
+  s.rev[k]=r.rev;if(rem===undefined)syIdb.del(syBK(k));else await syIdb.put(syBK(k),rem);return true}
+const SY_SEL='select=k,v,rev,deleted,seq';
+async function syPull(){const s=SY.st;let any=false,from=Math.max(0,(s.seq||0)-100);
+  for(let i=0;i<100;i++){const rows=await syFetch(`/rest/v1/kv?${SY_SEL}&seq=gt.${from}&order=seq.asc&limit=200`);
+    for(const r of rows){if(await syApply(r))any=true;s.seq=Math.max(s.seq||0,r.seq)}from=s.seq;sySave();if(rows.length<200)break}
+  for(const x of metas())if(x.m.members?.[SY.u]&&!db.peek(bP(x.eid))&&await syGet(bP(x.eid)))any=true;
+  if(any)syUI();return any}
+async function syGet(k){const rows=await syFetch(`/rest/v1/kv?${SY_SEL}&k=eq.${encodeURIComponent(k)}`);let any=false;for(const r of rows)if(await syApply(r))any=true;return any}
+const syPri=k=>k.startsWith('id/')?0:k.startsWith('profil/')?1:/^medical\/[^/]+$/.test(k)?2:k.startsWith('medical/')?3:4;
+async function syPush(){const s=SY.st;
+  for(const k of Object.keys(s.dirty).sort((a,b)=>syPri(a)-syPri(b))){
+    for(let t=0;t<4&&s.dirty[k];t++){const v=db.peek(k),del=v===undefined;if(del&&!s.rev[k]){delete s.dirty[k];break}
+      try{const r=await syFetch('/rest/v1/rpc/sb4l_put',{method:'POST',body:JSON.stringify({p_k:k,p_v:del?null:v,p_rev:s.rev[k]||0,p_del:del})});
+        s.rev[k]=r.rev;s.seq=s.seq||0;if(jeq(db.peek(k),v))delete s.dirty[k];if(del)syIdb.del(syBK(k));else await syIdb.put(syBK(k),v);sySave()}
+      catch(e){if(e.j?.code==='40001'){await syGet(k);continue}
+        if(e.j?.code==='42501'||e.j?.code==='54000'||e.status===400){delete s.dirty[k];sySave();if(e.j?.code==='54000')SY.big=k;break}throw e}}}}
+async function syLink(){const s=SY.st;if(s.linked)return syToken();if(!s.sec)throw new Error('nopw');
+  try{await syToken()}catch(e){if(e.net||(e.status&&e.status>=500))throw e;
+    if(await syFetch('/rest/v1/rpc/sb4l_name_taken',{method:'POST',body:JSON.stringify({u:SY.u})},false)){SY.on=false;throw new Error('taken')}
+    syTok(await syFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:syMail(SY.u),password:s.sec,data:{sb4l:SY.u}})},false))}
+  s.linked=true;sySave();syMarkMine()}
+async function syPw(){const s=SY.st;if(!s.newSec)return;await syFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:s.newSec})});s.sec=s.newSec;delete s.newSec;sySave()}
+function syKick(ms){if(!SY.on)return;clearTimeout(SY.timer);SY.timer=setTimeout(syRun,ms)}
+function syRun(){clearTimeout(SY.timer);if(!SY.on||!SY.st)return Promise.resolve();if(SY.busy){SY.again=true;return SY.busy}
+  SY.busy=(async()=>{await null;try{if(navigator.onLine===false)throw Object.assign(new Error('net'),{net:1});
+      await syLink();await syPw();await syPull();await syPush();if(Object.keys(SY.st.dirty).length)await syPush();SY.err='';SY.last=Date.now()}
+    catch(e){SY.err=e.net?'off':e.message==='taken'?'taken':e.message==='confirm'?'confirm':e.message==='nopw'?'nopw':(e.message||'err')}
+    finally{SY.busy=null;syDot();const a=SY.again;SY.again=false;if(SY.on)SY.timer=setTimeout(syRun,a?400:SY.err&&SY.err!=='off'?60e3:document.hidden?120e3:20e3)}})();return SY.busy}
+function syFlush(ms=4000){return Promise.race([syRun(),new Promise(r=>setTimeout(r,ms))]).catch(()=>{})}
+async function syBegin(u,pw){SY.u=u;SY.st=syLoad(u);if(pw){const sec=await sySecret(u,pw);if(SY.st.sec&&SY.st.sec!==sec&&SY.st.linked)SY.st.newSec=sec;else if(!SY.st.linked||!SY.st.sec)SY.st.sec=sec}
+  sySave();SY.on=true;if(SY.st.linked)syMarkMine();syKick(300)}
+/* premier usage sur un nouvel appareil : récupérer le compte depuis le serveur */
+async function syRemote(u,pw){SY.u=u;SY.st=syLoad(u);SY.st.sec=await sySecret(u,pw);SY.st.at=null;SY.st.rt=null;
+  try{await syAuth('password',{email:syMail(u),password:SY.st.sec})}catch(e){if(e.net)throw"Serveur SB4L injoignable : vérifiez la connexion Internet.";return false}
+  SY.st.linked=true;sySave();await syPull();return!!db.peek(idP(u))}
+async function syTaken(u){try{return!!await syFetch('/rest/v1/rpc/sb4l_name_taken',{method:'POST',body:JSON.stringify({u})},false)}catch(e){return false}}
+/* rejoindre ou ouvrir un établissement dont le contenu n'est pas encore sur cet appareil */
+async function syEnsure(eid){if(db.peek(bP(eid))||!SY.on)return;await syFlush(8000);if(!db.peek(bP(eid)))try{await syGet(bP(eid))}catch(e){}}
+async function syPwChanged(pw){if(!SY.st)return;SY.st.newSec=await sySecret(SY.u,pw);sySave();syKick(0)}
+async function syDeleteMe(){if(!SY.st?.linked)return;try{await syFlush(5000);await syFetch('/rest/v1/rpc/sb4l_delete_me',{method:'POST',body:'{}'})}catch(e){}try{localStorage.removeItem('sb4lsync:'+SY.u)}catch(e){}SY.on=false}
+/* rafraîchir l'écran après réception de données, sans perturber une saisie en cours */
+function syUI(){if(!S.u)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){SY.uiPend=true;return}SY.uiPend=false;try{if(S.inHub)renderHub()}catch(e){}}
+addEventListener('focusout',()=>{if(SY.uiPend)setTimeout(syUI,300)});
+addEventListener('online',()=>syKick(200));document.addEventListener('visibilitychange',()=>{if(!document.hidden)syKick(200)});
+function syState(){const n=SY.st?Object.keys(SY.st.dirty).length:0;if(!SY.st)return['off','Synchronisation inactive.'];
+  const e=SY.err;if(e==='taken')return['err','Ce nom d’utilisateur est déjà utilisé sur le serveur SB4L par un autre compte (ou avec un autre mot de passe). Vos données restent sur cet appareil.'];
+  if(e==='confirm')return['err','Le serveur demande une confirmation par e-mail : désactivez « Confirm email » dans Supabase (Authentication › Sign In / Providers › Email).'];
+  if(e==='nopw')return['err','Déconnectez-vous puis reconnectez-vous pour activer la synchronisation de ce compte.'];
+  if(e==='off')return['off',`Hors ligne : ${n?n+' modification'+(n>1?'s':'')+' en attente, envoi automatique au retour du réseau.':'les données sont enregistrées sur cet appareil.'}`];
+  if(e)return['err','Synchronisation interrompue ('+e+'). Nouvel essai automatique dans une minute.'];
+  if(SY.busy||n)return['wait',n?n+' modification'+(n>1?'s':'')+' en cours d’envoi…':'Synchronisation…'];
+  return['ok',SY.last?'Synchronisé à '+new Date(SY.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Vos données sont à jour sur tous vos appareils.':'Connexion au serveur…']}
+function syDot(){const[c,t]=syState();document.body.dataset.sy=c;const x=document.getElementById('syTxt');if(x)x.textContent=t;document.querySelectorAll('.pill.rf').forEach(b=>b.title='Actualiser l’application · '+t)}
+const syCard=()=>`<section class="card" style="margin-top:16px"><h2>Synchronisation en ligne</h2><p class="muted" id="syTxt" style="margin:0 0 10px">${esc(syState()[1])}</p><p class="muted" style="margin:0 0 10px;font-size:.85em">Connectez-vous avec le même nom d’utilisateur et le même mot de passe sur un autre appareil pour y retrouver vos établissements. Les dossiers sont chiffrés avant l’envoi.</p><div class="bgrp"><button class="btn" data-a="syNow">Synchroniser maintenant</button></div></section>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="syNow"]');if(!b)return;e.preventDefault();e.stopPropagation();if(!SY.on&&SY.st){SY.on=true;SY.err=''}SY.err=SY.err==='off'?'':SY.err;syDot();syRun().then(()=>toast(syState()[1]))},true);
 async function saveFile(filename,data,type){
   try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename,data:typeof data==='string'?te.encode(data).buffer:data});return}}catch(e){if(e?.code==='declined')throw e}
   const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
@@ -547,9 +670,9 @@ $('#fLog').addEventListener('submit',async ev=>{ev.preventDefault();const er=$('
   if(mode==='C'){if(pw.length<6){er.textContent='Mot de passe : 6 caractères minimum.';return}if(pw!==$('#lp2').value){er.textContent='Les deux mots de passe ne correspondent pas.';return}}
   const b=$('#lgo');b.disabled=true;b.textContent='Patientez…';
   try{let K;
-    if(mode==='C'){if(await idExists(u))throw"Ce nom d'utilisateur existe déjà dans SB4L : connectez-vous avec votre mot de passe.";K=await idCreate(u,pw)}
-    else{K=await idUnlock(u,pw);if(!K)throw'Compte introuvable.'}
-    $('#lp').value='';$('#lp2').value='';S.u=u;S.key=K.key;S.raw=K.raw;await afterLogin();
+    if(mode==='C'){if(await idExists(u)||(navigator.onLine!==false&&await syTaken(u)))throw"Ce nom d'utilisateur existe déjà dans SB4L : connectez-vous avec votre mot de passe.";K=await idCreate(u,pw)}
+    else{K=await idUnlock(u,pw);if(!K){if(navigator.onLine===false)throw'Compte introuvable sur cet appareil. Connectez-vous à Internet pour récupérer votre compte SB4L.';b.textContent='Récupération de votre compte…';if(!await syRemote(u,pw))throw"Compte introuvable, ou mot de passe incorrect.";K=await idUnlock(u,pw);if(!K)throw'Compte introuvable.'}}
+    $('#lp').value='';$('#lp2').value='';S.u=u;S.key=K.key;S.raw=K.raw;await syBegin(u,pw);await afterLogin();
   }catch(e){er.textContent=typeof e==='string'?e:'Connexion impossible pour le moment, réessayez.'}
   b.disabled=false;b.textContent=mode==='C'?'Créer mon compte':'Se connecter';
 });
@@ -567,7 +690,7 @@ async function createEstab(nom,demo,type){type=type==='officine'?'officine':'san
 async function join(eid,code){const m=db.peek(mP(eid)),iv=m?.invites?.[S.u];if(!iv)throw'Invitation introuvable.';
   let raw;try{raw=await unwrapK(await derive(code,ub64(iv.salt)),iv.wk)}catch(e){throw'Code incorrect.'}
   m.members[S.u]={wk:await wrapK(S.key,raw),depts:iv.depts,med:iv.med,admin:iv.admin,nom:iv.nom||nameOf(S.u)};delete m.invites[S.u];
-  await db.doc(mP(eid)).set(m);await openEstab(eid);toast('Bienvenue dans '+m.nom+'.')}
+  await db.doc(mP(eid)).set(m);await syEnsure(eid);if(!db.peek(bP(eid)))throw'Invitation acceptée : connectez-vous à Internet pour télécharger les dossiers de l’établissement, puis ouvrez-le.';await openEstab(eid);toast('Bienvenue dans '+m.nom+'.')}
 /* état de l'écran et brouillons conservés pour le rafraîchissement (brouillons chiffrés avec la clé de l'établissement) */
 function uiSave(){try{ss?.setItem(SESS+':med-ui',JSON.stringify({eid:S.eid,dept:S.dept,tab:S.tab,view:S.view,y:scrollY,pat:S.dlgPat||null,f:{sq:S.sq||{},q:S.q||'',tq:S.tq||'',tdep:S.tdep||'',trx:S.trx||'',stf:S.stf||'',mvf:S.mvf||'',an:S.an||null}}))}catch(e){}draftsSave()}
 let drT;function draftsSave(){clearTimeout(drT);drT=setTimeout(async()=>{try{if(ss&&S.EK)ss.setItem(SESS+':med-drafts',JSON.stringify({eid:S.eid,box:await enc(S.EK,S.drafts)}))}catch(e){}},300)}
@@ -578,7 +701,7 @@ async function uiRestore(){try{const d=JSON.parse(ss?.getItem(SESS+':med-drafts'
     if(x.view?.n==='dos'&&S.B.dossiers[x.view.did])S.view=x.view;
     const f=x.f||{};S.sq=f.sq||{};S.q=f.q||'';S.tq=f.tq||'';S.tdep=f.tdep||'';S.trx=f.trx||'';S.stf=f.stf||'';S.mvf=f.mvf||'';if(f.an)S.an=f.an;
     S.restorePat=x.pat&&S.B.patients?.[x.pat]?x.pat:null;S.restoreY=x.y||0}catch(e){}}
-async function openEstab(eid){const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;S.inHub=false;try{ss?.removeItem(SESS+':med-hub')}catch(e){}
+async function openEstab(eid){if(!db.peek(bP(eid)))await syEnsure(eid);if(!db.peek(bP(eid))){showHub();toast('Les dossiers de cet établissement ne sont pas encore sur cet appareil : connectez-vous à Internet puis réessayez.');return}const m=db.peek(mP(eid)),mm=m.members[S.u];let raw;S.inHub=false;try{ss?.removeItem(SESS+':med-hub')}catch(e){}
   try{raw=await unwrapK(S.key,mm.wk)}catch(e){showHub();toast("La clé de l'établissement ne correspond pas à ce compte.");return}
   S.eid=eid;S.meta=m;S.EK=await dek(raw);S.EKraw=raw;S.ef=null;S.efDirty=false;const d=db.peek(bP(eid));S.B=await dec(S.EK,d.box);S.bct=d.box.ct;applyType(S.B.type);
   S.dept=myDepts()[0]||'ADM';S.tab=null;S.view={n:'home'};await uiRestore();
@@ -624,6 +747,7 @@ async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un
   if(full){for(const x of metas())if(x.m.invites?.[u]){delete x.m.invites[u];await db.doc(mP(x.eid)).set(x.m)}
     for(const k of db.keys())if(k===idP(u)||k===prP(u)||k===anP.pre(u)||k==='money/'+u||k.startsWith('money/inbox/'+u+'/')||k==='family/comptes/'+u||k.startsWith('family/comptes/'+u+'/'))await db.doc(k).delete();
     try{for(const k of Object.keys(localStorage))if(k==='sb4lfamily:comptes/'+u||k.startsWith('sb4lfamily:comptes/'+u+'/'))localStorage.removeItem(k)}catch(e){}}
+  if(full)await syDeleteMe();else await syFlush(5000);
   sessEnd();try{ss?.setItem('sb4l:flash',full?'Votre compte SB4L a été supprimé de ce navigateur.':'Vous avez quitté l’établissement.')}catch(e){}
   closeD();location.reload()}
 /* sauvegarde */
@@ -646,11 +770,11 @@ $('#lImp').onclick=()=>$('#lFile').click();
 $('#lFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&db)importBackup(f)};
 (async()=>{
   if(!window.crypto?.subtle){$('#lerr').textContent="Ce navigateur ne permet pas le chiffrement : ouvrez la page dans un navigateur récent, à une adresse en https.";$('#lgo').textContent='Indisponible';return}
-  db=makeDb();
+  db=syWrap(makeDb());
   if(!db.persistent)$('#lnote').textContent+=" Attention : ce navigateur bloque l'enregistrement, les données seront perdues à la fermeture de la page.";
   ready=true;$('#lgo').disabled=false;setMode(mode);
   try{const fl=ss?.getItem('sb4l:flash');if(fl){ss.removeItem('sb4l:flash');setTimeout(()=>toast(fl),300)}}catch(e){}
-  const R=await sessResume();if(R){S.u=R.u;S.key=R.K.key;S.raw=R.K.raw;try{await afterLogin()}catch(e){sessEnd();location.reload()}}
+  const R=await sessResume();if(R){S.u=R.u;S.key=R.K.key;S.raw=R.K.raw;syBegin(R.u,null).catch(()=>{});try{await afterLogin()}catch(e){sessEnd();location.reload()}}
 })();
 
 /* ================= boîtes de dialogue ================= */
@@ -1130,13 +1254,14 @@ function hCompte(){const P=S.pfSaved||S.pf||{},R=P.roles||{},nm=idName(P.pre)||i
    <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L (Medical, Money, Family).</p>
     <form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password" required><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="6" required><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password" required><div class="bgrp" style="margin-top:12px"><button class="btn p">Changer le mot de passe</button></div></form></section></div>
    ${posCard().replace('margin-top:14px','margin-top:16px')}
+   ${syCard()}
    <section class="card" style="margin-top:16px"><h2>Session</h2><p class="muted">Sur un appareil partagé, déconnectez-vous après usage. Vos données restent enregistrées sur cet appareil.</p><div class="bgrp"><button class="btn" data-a="logout">Se déconnecter</button></div></section>
    <section class="card" style="margin-top:16px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
     <p class="muted">Votre identifiant, votre mot de passe, vos profils, votre vitrine dans l’annuaire et vos données SB4LMoney et SB4LFamily seront effacés de ce navigateur${ests.length?', et vous quitterez vos établissements':''}. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité. Cette action est irréversible.</p>
     <div class="bgrp"><button class="btn d" data-a="delacct">Supprimer mon compte…</button></div></section>`}
 async function pwChange(){const a=$('#pw0').value,b=$('#pw1').value;if(b.length<6)return toast('Nouveau mot de passe : 6 caractères minimum.');if(b!==$('#pw2').value)return toast('La confirmation ne correspond pas.');
   if(!await ask('Changer le mot de passe ?','Le nouveau mot de passe servira pour toutes les applications SB4L.'))return;
-  try{try{await idUnlock(S.u,a)}catch(x){return toast('Mot de passe actuel incorrect.')}await idRewrap(S.u,S.raw,b);['#pw0','#pw1','#pw2'].forEach(i=>$(i)&&($(i).value=''));toast('Mot de passe changé pour toutes les applications SB4L.')}catch(x){toast(errMsg(x))}}
+  try{try{await idUnlock(S.u,a)}catch(x){return toast('Mot de passe actuel incorrect.')}await idRewrap(S.u,S.raw,b);syPwChanged(b).catch(()=>{});['#pw0','#pw1','#pw2'].forEach(i=>$(i)&&($(i).value=''));toast('Mot de passe changé pour toutes les applications SB4L.')}catch(x){toast(errMsg(x))}}
 function hProf(){const R=S.pf.roles;
   return`<section class="card" id="pfCard">${pfCard()}</section>${R.pre?`<section class="card" id="vitCard" style="margin-top:14px">${vitCard()}</section>`:`<p class="card note" style="margin-top:14px">Professionnel(le) de santé ? Cochez « Prestataire » ci-dessus pour publier votre vitrine dans l’annuaire et recevoir des demandes.</p>`}`}
 function vitInit(){const p=db.peek(anP.pre(S.u));if(!S.vit)S.vit=p?{...p,dispo:{...(p.dispo||{})}}:{pub:false,dispo:{cons:true},showTel:true,showMail:false,bio:'',tarif:'',horaires:''}}
@@ -1704,12 +1829,12 @@ document.addEventListener('change',async e=>{const id=e.target.id;if(id!=='phF'&
     if(id==='phF'){await myPhotoSet(L.data);toast('Photo de profil enregistrée.');S.inHub?renderHub():render()}
     else{await mutate(B=>{const p=B.patients[pid];if(p)p.photo=L.data});toast('Photo enregistrée.');patView(pid)}}catch(x){imgErr(x)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a="phPick"],[data-a="phDel"],[data-a="ppPick"],[data-a="ppDel"],[data-a="appRefresh"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.a,pid=b.dataset.pid;
-  if(a==='appRefresh'){b.classList.add('spin');toast('Actualisation…');try{if(S.B&&!S.inHub)uiSave();draftsSave()}catch(x){}try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}setTimeout(()=>location.reload(),250);return}
+  if(a==='appRefresh'){b.classList.add('spin');toast('Actualisation…');try{if(S.B&&!S.inHub)uiSave();draftsSave()}catch(x){}try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}await syFlush(3000);setTimeout(()=>location.reload(),250);return}
   if(a==='phPick')return $('#phF')?.click();
   if(a==='ppPick')return $('#ppF')?.click();
   if(a==='phDel'){if(!await ask('Retirer la photo de profil ?','Vos initiales seront affichées à la place.'))return;await myPhotoSet(null);toast('Photo retirée.');return S.inHub?renderHub():render()}
   if(a==='ppDel'){await mutate(B=>{const p=B.patients[pid];if(p)delete p.photo});toast('Photo retirée.');patView(pid)}},true);
-const REFRESH_BTN='<button class="pill rf" data-a="appRefresh" title="Actualiser l’application" aria-label="Actualiser l’application"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>';
+const REFRESH_BTN='<button class="pill rf" data-a="appRefresh" title="Actualiser l’application" aria-label="Actualiser l’application"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><i class="sy" aria-hidden="true"></i></button>';
 /* ================= cartes de visite (synthèse d'un profil) ================= */
 const vcAttr=k=>`data-a="vcard" data-k="${esc(k)}" role="button" tabindex="0" title="Voir la carte de visite"`;
 function vcRow(lbl,val){return val?`<div class="vcr"><span>${esc(lbl)}</span><b>${val}</b></div>`:''}
@@ -2054,6 +2179,7 @@ function vCompte(){const mm=S.meta.members[S.u]||{},ests=metas().filter(x=>x.m.m
    ${ests.length>1?`<p class="muted">Établissements sur ce navigateur : ${ests.map(x=>esc(x.m.nom)).join(', ')}</p>`:''}</section>
    <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L.</p><form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password"><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password"><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:12px">Changer le mot de passe</button></form></section></div>
   ${posCard()}
+  ${syCard().replace('margin-top:16px','margin-top:14px')}
   <section class="card" id="pfCard" style="margin-top:14px">${S.pf?pfCard():(pfLoad(),'<p class="muted">Chargement des profils…</p>')}</section>
   <section class="card" style="margin-top:14px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
    <p class="muted">Vous pouvez quitter seulement cet établissement, ou supprimer définitivement votre compte SB4L de ce navigateur, avec ses données SB4LMoney et SB4LFamily. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité.</p>
@@ -3892,7 +4018,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='close')return closeD();
   if(a==='pfEtab'){e.preventDefault();return pfEtabSwap(b.dataset.e)}
   if(isOff()&&OFF_ACT[a])return OFF_ACT[a](b);
-  if(a==='logout'){if(!await ask('Se déconnecter ?','Vous devrez saisir à nouveau votre mot de passe pour accéder à l’établissement. Toutes les données enregistrées restent sur cet appareil.'))return;sessEnd();return location.reload()}
+  if(a==='logout'){if(!await ask('Se déconnecter ?','Vous devrez saisir à nouveau votre mot de passe pour accéder à l’établissement. Toutes les données enregistrées restent sur cet appareil.'))return;toast('Déconnexion…');await syFlush(3000);sessEnd();return location.reload()}
   if(a==='edOn'||a==='edCancel'||a==='edSave')return edAct(a,b.dataset.k);
   if(a==='fiApp'||a==='fiRef')return fiDecide(b.dataset.i,a==='fiApp');
   if(a==='infPdf'){const d=S.B.dossiers[S.view.did];if(d)infDoc(d);return}

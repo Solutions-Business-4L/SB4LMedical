@@ -862,6 +862,14 @@ addEventListener('popstate',async e=>{const st=e.state;
   await navApply(st.nav)});
 
 /* ================= réinitialisation des données d'un établissement ================= */
+/* avant une action irréversible : proposer obligatoirement une sauvegarde si elle n'a pas été téléchargée */
+function bkGate(form,eid,label){return new Promise(res=>{if(form.dataset.saved==='1')return res(true);const act=form.querySelector('.act');act.hidden=true;
+  const box=document.createElement('div');box.className='note w';box.style.margin='12px 0 0';box.innerHTML=`<p style="margin:0 0 10px"><b>Vous n’avez pas encore sauvegardé les données.</b> Une fois l’opération faite, elles ne pourront plus être récupérées sans ce fichier de sauvegarde.</p><div class="bgrp"><button type="button" class="btn p" data-k="save">Sauvegarder, puis ${label}</button><button type="button" class="btn dz" data-k="skip">Continuer sans sauvegarde</button><button type="button" class="btn" data-k="no">Annuler</button></div>`;
+  form.appendChild(box);box.querySelector('button').focus();
+  box.onclick=async e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
+    if(k==='no'){box.remove();act.hidden=false;return res(false)}
+    if(k==='save'){try{await exportBackup(eid);form.dataset.saved='1';toast('Sauvegarde téléchargée.')}catch(x){toast('La sauvegarde a échoué : '+errMsg(x));return}}
+    box.remove();act.hidden=false;res(true)}})}
 function resetEstabDlg(){if(!S.B||!isAdmin())return toast('Seul un administrateur peut réinitialiser les données.');const B=S.B,off=isOff();
   const np=Object.keys(B.patients||{}).length,nd=Object.keys(B.dossiers||{}).length,ns=Object.values(B.stock||{}).reduce((a,x)=>a+(x.lots?.length||0),0),nm=(B.mouv||[]).length,nst=Object.keys(B.staff||{}).length;
   openD(`<h2>Réinitialiser les données</h2><p style="margin:6px 0 10px">Choisissez ce qui sera remis à zéro dans <b>${esc(B.nom)}</b>. L’établissement, ses membres, sa vitrine, son logo et le taux de change sont conservés.</p>
@@ -875,13 +883,14 @@ function resetEstabDlg(){if(!S.B||!isAdmin())return toast('Seul un administrateu
     <label for="rzN">Pour confirmer, recopiez le nom : <b>${esc(B.nom)}</b></label><input id="rzN" name="sb4l-rz-${Date.now()}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore required>
     <label for="rzW">Votre mot de passe</label><input id="rzW" type="password" autocomplete="current-password" required><div class="err" id="rzE"></div>
     <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p" style="background:var(--red);border-color:var(--red)">Réinitialiser</button></div></form>`);
-  $('#rzB').onclick=()=>exportBackup().then(()=>toast('Sauvegarde téléchargée.')).catch(x=>toast(errMsg(x)));
+  $('#rzB').onclick=()=>exportBackup().then(()=>{$('#fReset').dataset.saved='1';$('#rzB').textContent='✓ Sauvegarde téléchargée';toast('Sauvegarde téléchargée.')}).catch(x=>toast(errMsg(x)));
   $('#fReset').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const er=$('#rzE');er.textContent='';
     const o={a:$('#rzA').checked,s:!!$('#rzS')?.checked,c:$('#rzC').checked,p:!!$('#rzP')?.checked};if(!o.a&&!o.s&&!o.c&&!o.p){er.textContent='Cochez au moins une catégorie.';return}
     const nz=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
     if(nz($('#rzN').value)!==nz(B.nom)){er.textContent=`Le nom saisi (« ${$('#rzN').value.trim()} ») ne correspond pas à « ${B.nom} ».`;$('#rzN').select();return}
     try{if(!await idUnlock(S.u,$('#rzW').value))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
-    const btn=e.submitter||$('#fReset button.p');btn.disabled=true;btn.textContent='Réinitialisation…';
+    if(!await bkGate($('#fReset'),S.eid,'réinitialiser'))return;
+    const btn=$('#fReset button.p');btn.disabled=true;btn.textContent='Réinitialisation…';
     try{await mutate(X=>{const N=isOff()?newDBOff(X.nom):newDB(X.nom);
         if(o.a){X.patients={};X.dossiers={};X.seq=Object.fromEntries(Object.keys({...N.seq,...(X.seq||{})}).map(k=>[k,0]))}
         if(o.s){for(const k of Object.keys(X.stock||{}))X.stock[k]={...X.stock[k],lots:[]};if(X.mouv)X.mouv=[]}
@@ -904,12 +913,13 @@ function closeEstabDlg(eid){const m=db.peek(mP(eid));if(!m||!m.members?.[S.u]?.a
     <label for="ceN">Pour confirmer, recopiez le nom : <b>${esc(m.nom)}</b></label><input id="ceN" name="sb4l-confirm-${Date.now()}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="${esc(m.nom)}" required>
     <label for="ceP">Votre mot de passe</label><input id="ceP" type="password" autocomplete="current-password" required><div class="err" id="ceE"></div>
     <div class="act"><button type="button" class="btn" id="ceX">Annuler</button><button class="btn p" style="background:var(--red);border-color:var(--red)">Fermer définitivement</button></div></form>`);
-  $('#ceX').onclick=closeD;$('#ceB').onclick=()=>exportBackup(eid).catch(e=>toast(errMsg(e)));
+  $('#ceX').onclick=closeD;$('#ceB').onclick=()=>exportBackup(eid).then(()=>{$('#fClose').dataset.saved='1';$('#ceB').textContent='✓ Sauvegarde téléchargée';toast('Sauvegarde téléchargée.')}).catch(e=>toast(errMsg(e)));
   $('#fClose').onsubmit=async e=>{e.preventDefault();const er=$('#ceE');er.textContent='';
     const nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
     if(nz($('#ceN').value)!==nz(m.nom)){er.textContent=`Le nom saisi (« ${$('#ceN').value.trim()} ») ne correspond pas à « ${m.nom} ». Votre navigateur l’a peut-être rempli automatiquement : effacez-le et recopiez le nom.`;$('#ceN').select();return}
     try{if(!await idUnlock(S.u,$('#ceP').value))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
-    const b=e.submitter||$('#fClose button.p');b.disabled=true;b.textContent='Fermeture…';
+    if(!await bkGate($('#fClose'),eid,'fermer'))return;
+    const b=$('#fClose button.p');b.disabled=true;b.textContent='Fermeture…';
     try{if(S.eid===eid){(S.unsub||[]).forEach(f=>f());S.unsub=[]}await closeEstab(eid);closeD();toast(`« ${m.nom} » est fermé.`);if(S.eid===eid){S.eid=null;S.B=null}showHub()}catch(x){er.textContent=errMsg(x);b.disabled=false;b.textContent='Fermer définitivement'}}}
 async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un autre administrateur.';const u=S.u;
   if(S.B?.staff?.[u]&&!S.inHub&&!P.wipe.some(x=>x.eid===S.eid))try{await mutate(B=>{delete B.staff[u]})}catch(e){}

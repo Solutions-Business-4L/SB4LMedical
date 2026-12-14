@@ -398,8 +398,10 @@ const te=new TextEncoder(),td=new TextDecoder();
 const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function enc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
-async function dec(key,box){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.iv)},key,ub64(box.ct));return JSON.parse(td.decode(pt))}
+const zip=async(d,m)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(m?new CompressionStream('gzip'):new DecompressionStream('gzip'))).arrayBuffer());
+async function enc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));let d=te.encode(JSON.stringify(obj)),z=0;if(d.length>2048&&self.CompressionStream)try{d=await zip(d,1);z=1}catch(e){}
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,d);return z?{iv:b64(iv),ct:b64(ct),z:1}:{iv:b64(iv),ct:b64(ct)}}
+async function dec(key,box){let pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(box.iv)},key,ub64(box.ct));if(box.z)pt=await zip(pt,0);return JSON.parse(td.decode(pt))}
 function makeDb(){const P='sb4l:';let ok=true;try{localStorage.setItem(P+'_t','1');localStorage.removeItem(P+'_t')}catch(e){ok=false}const mem=new Map();
   const rd=k=>ok?localStorage.getItem(P+k):(mem.get(k)??null);
   const wr=(k,v)=>{if(!ok){mem.set(k,v);return}try{localStorage.setItem(P+k,v)}catch(e){throw{code:'quota_exceeded'}}};
@@ -470,7 +472,7 @@ function syMarkMine(){const s=SY.st,u=SY.u,my=new Set(metas().filter(x=>x.m.memb
     if(ok)s.dirty[k]=1}sySave()}
 /* toute écriture locale d'une clé synchronisée est marquée « à envoyer » */
 function syWrap(d){const doc0=d.doc;d.doc=path=>{const o=doc0(path);if(!syOk(path))return o;
-  const mk=()=>{if(SY.apply||!SY.st)return;const v=db.peek(path);if(path.startsWith('annu/')&&v?.demo)return;SY.st.dirty[path]=1;sySave();syDot();syKick(1500)};
+  const mk=()=>{if(SY.apply||!SY.st)return;const v=db.peek(path);if(path.startsWith('annu/')&&v?.demo)return;SY.st.dirty[path]=1;sySave();syDot();syKick(800)};
   return{...o,set:async x=>{await o.set(x);mk()},update:async x=>{await o.update(x);mk()},delete:async()=>{await o.delete();mk()}}};return d}
 async function syWriteLocal(k,v){SY.apply=true;try{if(v===undefined)await db.doc(k).delete();else await db.doc(k).set(v)}finally{SY.apply=false}}
 /* fusion à trois voies : base commune, version locale, version du serveur */
@@ -505,9 +507,11 @@ async function syApply(r){const s=SY.st,k=r.k;if(!syOk(k)||(s.rev[k]||0)>=r.rev)
   else if(!jeq(db.peek(k),rem))await syWriteLocal(k,rem);
   s.rev[k]=r.rev;if(rem===undefined)syIdb.del(syBK(k));else await syIdb.put(syBK(k),rem);return true}
 const SY_SEL='select=k,v,rev,deleted,seq';
-async function syPull(){const s=SY.st;let any=false,from=Math.max(0,(s.seq||0)-100);
-  for(let i=0;i<100;i++){const rows=await syFetch(`/rest/v1/kv?${SY_SEL}&seq=gt.${from}&order=seq.asc&limit=200`);
-    for(const r of rows){if(await syApply(r))any=true;s.seq=Math.max(s.seq||0,r.seq)}from=s.seq;sySave();if(rows.length<200)break}
+async function syPull(){const s=SY.st;let any=false,from=Math.max(0,(s.seq||0)-((SY.n=(SY.n||0)+1)%15===1?50:0));
+  for(let i=0;i<100;i++){const L=await syFetch(`/rest/v1/kv?select=k,rev,deleted,seq&seq=gt.${from}&order=seq.asc&limit=500`);
+    const need=L.filter(r=>!r.deleted&&syOk(r.k)&&(s.rev[r.k]||0)<r.rev).map(r=>r.k),full={};
+    for(let j=0;j<need.length;j+=25){for(const r of await syFetch(`/rest/v1/kv?${SY_SEL}&k=in.(${need.slice(j,j+25).map(k=>encodeURIComponent('"'+k+'"')).join(',')})`))full[r.k]=r}
+    for(const r of L){const x=r.deleted?{...r,v:null}:full[r.k];if(x&&await syApply(x))any=true;s.seq=Math.max(s.seq||0,r.seq)}from=s.seq;sySave();if(L.length<500)break}
   for(const x of metas())if(x.m.members?.[SY.u]&&!db.peek(bP(x.eid))&&await syGet(bP(x.eid)))any=true;
   if(any)syUI();return any}
 async function syGet(k){const rows=await syFetch(`/rest/v1/kv?${SY_SEL}&k=eq.${encodeURIComponent(k)}`);let any=false;for(const r of rows)if(await syApply(r))any=true;return any}
@@ -528,9 +532,26 @@ async function syPw(){const s=SY.st;if(!s.newSec)return;await syFetch('/auth/v1/
 function syKick(ms){if(!SY.on)return;clearTimeout(SY.timer);SY.timer=setTimeout(syRun,ms)}
 function syRun(){clearTimeout(SY.timer);if(!SY.on||!SY.st)return Promise.resolve();if(SY.busy){SY.again=true;return SY.busy}
   SY.busy=(async()=>{await null;try{if(navigator.onLine===false)throw Object.assign(new Error('net'),{net:1});
-      await syLink();await syPw();await syPull();await syPush();if(Object.keys(SY.st.dirty).length)await syPush();SY.err='';SY.last=Date.now()}
+      await syLink();rtStart();await syPw();await syPull();await syPush();if(Object.keys(SY.st.dirty).length)await syPush();SY.err='';SY.last=Date.now()}
     catch(e){SY.err=e.net?'off':e.message==='taken'?'taken':e.message==='confirm'?'confirm':e.message==='nopw'?'nopw':(e.message||'err')}
-    finally{SY.busy=null;syDot();const a=SY.again;SY.again=false;if(SY.on)SY.timer=setTimeout(syRun,a?400:SY.err&&SY.err!=='off'?60e3:document.hidden?120e3:20e3)}})();return SY.busy}
+    finally{SY.busy=null;syDot();const a=SY.again;SY.again=false;if(SY.on)SY.timer=setTimeout(syRun,a?300:SY.err&&SY.err!=='off'?30e3:RT.ok?45e3:document.hidden?60e3:6e3)}})();return SY.busy}
+/* temps réel : le serveur prévient dès qu'une clé lisible change (table kv_ping) ; la vérification périodique reste en secours */
+const RT={ws:null,ok:false,ref:0,hb:0,t:0,retry:0,tok:null};
+function rtStart(){if(RT.ws||!SY.on||!SY.st?.at||typeof WebSocket==='undefined'||navigator.onLine===false)return;let ws;
+  try{ws=new WebSocket(SY_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SY_KEY)+'&vsn=1.0.0')}catch(e){return}
+  RT.ws=ws;const T='realtime:sb4l',send=(topic,event,payload)=>{try{if(ws.readyState===1)ws.send(JSON.stringify({topic,event,payload,ref:String(++RT.ref),...(topic===T?{join_ref:'1'}:{})}))}catch(e){}};
+  ws.onopen=()=>{RT.tok=SY.st.at;send(T,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'kv_ping'}],private:false},access_token:RT.tok});
+    RT.hb=setInterval(()=>{send('phoenix','heartbeat',{});if(SY.st?.at&&SY.st.at!==RT.tok){RT.tok=SY.st.at;send(T,'access_token',{access_token:RT.tok})}},25e3)};
+  ws.onmessage=e=>{if(RT.ws!==ws)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.event==='postgres_changes')return syKick(80);
+    if(m.topic!==T)return;
+    if(m.event==='phx_reply'&&m.payload?.status&&m.payload.status!=='ok')return rtStop(true);
+    if(m.event==='system'){if(m.payload?.status==='ok'){RT.ok=true;RT.retry=0;syDot();syKick(50)}else if(m.payload?.status==='error')rtStop(true);return}
+    if(m.event==='phx_error'||m.event==='phx_close')rtStop(true)};
+  ws.onclose=()=>{if(RT.ws===ws)rtStop(true)};ws.onerror=()=>{}}
+function rtStop(again){clearInterval(RT.hb);clearTimeout(RT.t);const w=RT.ws;RT.ws=null;const was=RT.ok;RT.ok=false;try{if(w&&w.readyState<2)w.close()}catch(e){}
+  if(was)syDot();if(again&&SY.on)RT.t=setTimeout(rtStart,Math.min(60e3,2e3*2**Math.min(RT.retry++,5)))}
+addEventListener('offline',()=>rtStop(false));
 function syFlush(ms=4000){return Promise.race([syRun(),new Promise(r=>setTimeout(r,ms))]).catch(()=>{})}
 async function syBegin(u,pw){SY.u=u;SY.st=syLoad(u);if(pw){const sec=await sySecret(u,pw);if(SY.st.sec&&SY.st.sec!==sec&&SY.st.linked)SY.st.newSec=sec;else if(!SY.st.linked||!SY.st.sec)SY.st.sec=sec}
   sySave();SY.on=true;if(SY.st.linked)syMarkMine();syKick(300)}
@@ -546,7 +567,7 @@ async function syDeleteMe(){if(!SY.st?.linked)return;try{await syFlush(5000);awa
 /* rafraîchir l'écran après réception de données, sans perturber une saisie en cours */
 function syUI(){if(!S.u)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){SY.uiPend=true;return}SY.uiPend=false;try{if(S.inHub)renderHub()}catch(e){}}
 addEventListener('focusout',()=>{if(SY.uiPend)setTimeout(syUI,300)});
-addEventListener('online',()=>syKick(200));document.addEventListener('visibilitychange',()=>{if(!document.hidden)syKick(200)});
+addEventListener('online',()=>syKick(200));addEventListener('focus',()=>syKick(150));document.addEventListener('visibilitychange',()=>{if(!document.hidden)syKick(200)});
 function syState(){const n=SY.st?Object.keys(SY.st.dirty).length:0;if(!SY.st)return['off','Synchronisation inactive.'];
   const e=SY.err;if(e==='taken')return['err','Ce nom d’utilisateur est déjà utilisé sur le serveur SB4L par un autre compte (ou avec un autre mot de passe). Vos données restent sur cet appareil.'];
   if(e==='confirm')return['err','Le serveur demande une confirmation par e-mail : désactivez « Confirm email » dans Supabase (Authentication › Sign In / Providers › Email).'];
@@ -554,7 +575,7 @@ function syState(){const n=SY.st?Object.keys(SY.st.dirty).length:0;if(!SY.st)ret
   if(e==='off')return['off',`Hors ligne : ${n?n+' modification'+(n>1?'s':'')+' en attente, envoi automatique au retour du réseau.':'les données sont enregistrées sur cet appareil.'}`];
   if(e)return['err','Synchronisation interrompue ('+e+'). Nouvel essai automatique dans une minute.'];
   if(SY.busy||n)return['wait',n?n+' modification'+(n>1?'s':'')+' en cours d’envoi…':'Synchronisation…'];
-  return['ok',SY.last?'Synchronisé à '+new Date(SY.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Vos données sont à jour sur tous vos appareils.':'Connexion au serveur…']}
+  return['ok',SY.last?(RT.ok?'Synchronisé en temps réel (dernière mise à jour à ':'Synchronisé à ')+new Date(SY.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(RT.ok?'). ':'. ')+'Vos données sont à jour sur tous vos appareils.':'Connexion au serveur…']}
 function syDot(){const[c,t]=syState();document.body.dataset.sy=c;const x=document.getElementById('syTxt');if(x)x.textContent=t;document.querySelectorAll('.pill.rf').forEach(b=>b.title='Actualiser l’application · '+t)}
 const syCard=()=>`<section class="card" style="margin-top:16px"><h2>Synchronisation en ligne</h2><p class="muted" id="syTxt" style="margin:0 0 10px">${esc(syState()[1])}</p><p class="muted" style="margin:0 0 10px;font-size:.85em">Connectez-vous avec le même nom d’utilisateur et le même mot de passe sur un autre appareil pour y retrouver vos établissements. Les dossiers sont chiffrés avant l’envoi.</p><div class="bgrp"><button class="btn" data-a="syNow">Synchroniser maintenant</button></div></section>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="syNow"]');if(!b)return;e.preventDefault();e.stopPropagation();if(!SY.on&&SY.st){SY.on=true;SY.err=''}SY.err=SY.err==='off'?'':SY.err;syDot();syRun().then(()=>toast(syState()[1]))},true);
@@ -750,12 +771,14 @@ function closeEstabDlg(eid){const m=db.peek(mP(eid));if(!m||!m.members?.[S.u]?.a
    <p style="margin:6px 0"><b>${esc(m.nom)}</b> sera fermé définitivement :</p>
    <ul class="muted" style="margin:4px 0 10px;padding-left:20px"><li>tous les dossiers, stocks, factures et paiements seront effacés, sur cet appareil et sur tous les appareils synchronisés ;</li>${n>1?`<li>les ${n-1} autre(s) membre(s) du personnel perdront l’accès ;</li>`:''}${pub?'<li>la vitrine sera retirée de l’annuaire, avec ses offres d’emploi ;</li>':''}<li>cette action est irréversible.</li></ul>
    <p style="margin:0 0 12px"><button type="button" class="btn s" id="ceB">Télécharger d’abord une sauvegarde</button></p>
-   <form id="fClose"><label for="ceN">Pour confirmer, saisissez le nom de l’établissement</label><input id="ceN" autocomplete="off" placeholder="${esc(m.nom)}" required>
+   <form id="fClose" autocomplete="off"><input type="text" name="username" autocomplete="username" value="${esc(S.u)}" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <label for="ceN">Pour confirmer, recopiez le nom : <b>${esc(m.nom)}</b></label><input id="ceN" name="sb4l-confirm-${Date.now()}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="${esc(m.nom)}" required>
     <label for="ceP">Votre mot de passe</label><input id="ceP" type="password" autocomplete="current-password" required><div class="err" id="ceE"></div>
     <div class="act"><button type="button" class="btn" id="ceX">Annuler</button><button class="btn p" style="background:var(--red);border-color:var(--red)">Fermer définitivement</button></div></form>`);
   $('#ceX').onclick=closeD;$('#ceB').onclick=()=>exportBackup(eid).catch(e=>toast(errMsg(e)));
   $('#fClose').onsubmit=async e=>{e.preventDefault();const er=$('#ceE');er.textContent='';
-    if($('#ceN').value.trim().toLowerCase()!==String(m.nom).trim().toLowerCase()){er.textContent='Le nom saisi ne correspond pas.';return}
+    const nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+    if(nz($('#ceN').value)!==nz(m.nom)){er.textContent=`Le nom saisi (« ${$('#ceN').value.trim()} ») ne correspond pas à « ${m.nom} ». Votre navigateur l’a peut-être rempli automatiquement : effacez-le et recopiez le nom.`;$('#ceN').select();return}
     try{if(!await idUnlock(S.u,$('#ceP').value))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
     const b=e.submitter||$('#fClose button.p');b.disabled=true;b.textContent='Fermeture…';
     try{if(S.eid===eid){(S.unsub||[]).forEach(f=>f());S.unsub=[]}await closeEstab(eid);closeD();toast(`« ${m.nom} » est fermé.`);if(S.eid===eid){S.eid=null;S.B=null}showHub()}catch(x){er.textContent=errMsg(x);b.disabled=false;b.textContent='Fermer définitivement'}}}

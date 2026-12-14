@@ -6,6 +6,7 @@
 <title>SB4LMedical</title>
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#05303f">
+<script>(()=>{try{const t=localStorage.getItem("sb4lui:theme")||"light",d=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.dataset.tpref=t}catch(e){}})()</script>
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +18,7 @@
    PICTURE: la carte patient bleu-vert avec son identifiant, et le parcours du patient de service en service
    COLOUR and TYPE: famille SB4L (Outfit + Inter, badge rouge « 4L », cartes arrondies) ; ici blanc clinique, vert d'eau et bleu nuit
    LAYOUT: bandeau bleu nuit à filet vert d'eau, onglets du service, listes et fiches en cartes, empilées sous 700px */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#f2f6f7;--card:#fff;--card2:#f6fafa;--ink:#0f2a33;--mute:#5a6f77;--line:#dce7ea;--deep:#0b2f3a;--pri:#0b7a75;--pri2:#13a89e;--priS:#e3f4f2;--med:linear-gradient(135deg,#19b3a6 0%,#0b7a75 45%,#0b4f6c 100%);--red:#c62828;--org:#d97706;--grn:#15803d;--blu:#1d4ed8;--sh:0 6px 24px rgb(11 47 58/.08)}
+:root,:root[data-theme=light]{color-scheme:light;--bg:#f2f6f7;--card:#fff;--card2:#f6fafa;--ink:#0f2a33;--mute:#5a6f77;--line:#dce7ea;--deep:#0b2f3a;--pri:#0b7a75;--pri2:#13a89e;--priS:#e3f4f2;--med:linear-gradient(135deg,#19b3a6 0%,#0b7a75 45%,#0b4f6c 100%);--red:#c62828;--org:#d97706;--grn:#15803d;--blu:#1d4ed8;--sh:0 6px 24px rgb(11 47 58/.08)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{overflow-anchor:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -335,6 +336,45 @@ main>.grid2+.grid2,main>.grid2+section,main>section+.grid2,main>section.card+sec
 @media(min-width:601px){.scroll>table.stack{min-width:720px}.scroll>table.stack td>b:first-child{display:inline-block;min-width:200px}}
 .sec h3 .tag,h3 .tag{white-space:nowrap;flex:none}
 .nw{white-space:nowrap}
+
+/* ===== thème sombre (écran uniquement ; documents et impressions restent clairs) ===== */
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a171c;--card:#11242b;--card2:#0e1f25;--ink:#e2edef;--mute:#93abb2;--line:#23404a;--deep:#04202a;--pri:#34c6b8;--pri2:#13a89e;--priS:#113a39;--red:#f0625f;--org:#f5a524;--grn:#34c76f;--blu:#6aa8ff;--sh:0 6px 24px rgb(0 0 0/.4)}
+@media screen{
+:root[data-theme=dark] :is(input,select,textarea,.btn,.seg,nav.tabs,.it,.dtabs button,.sec,.dlg,.pfbox,.tile,.rcard,.msg,.sqb,.iact,.etc>span,.ocard,.pdrop,.card){background-color:var(--card);color:var(--ink)}
+:root[data-theme=dark] .pcb .ps{background-color:var(--card)}
+:root[data-theme=dark] :is(input,select,textarea){border-color:#2d5360}
+:root[data-theme=dark] :is(input,textarea)::placeholder{color:#6f8990}
+:root[data-theme=dark] .btn:hover,:root[data-theme=dark] .it:hover{border-color:#3f7a80}
+:root[data-theme=dark] .btn.p{color:#fff}
+:root[data-theme=dark] .pcard .btn.p{background:#fff;color:#0b7a75}
+:root[data-theme=dark] :is(.seg button[aria-selected=true],.seg button[aria-pressed=true],.dtabs button[aria-pressed=true]){background:#0b7a75;border-color:#0b7a75;color:#fff}
+:root[data-theme=dark] .note{background:#10302f;border-color:#1f5653;color:var(--ink)}
+:root[data-theme=dark] .note.w{background:#33240c;border-color:#6b4a12}
+:root[data-theme=dark] :is(.hbt,.s1b,.ib){background:#1b343c}
+:root[data-theme=dark] :is(.rkb td,.btab td){border-bottom-color:#1d3840}
+:root[data-theme=dark] :is(.ifiche .isec th,.po.on,.po:hover){background:#14403e}
+:root[data-theme=dark] :is(.pfests .it.on,.etc input:checked+span){background:#123532}
+:root[data-theme=dark] .cpill button:hover,:root[data-theme=dark] .tag.rd{background:#4a1d1d}
+:root[data-theme=dark] h4{border-bottom-color:#1d4a47}
+:root[data-theme=dark] .toast{background:#e2edef;color:#0a171c}
+:root[data-theme=dark] nav.tabs{border-color:var(--line)}
+:root[data-theme=dark] [style*="border-color:#fecaca"]{border-color:#5c2626!important}
+:root[data-theme=dark] [style*="background:#fff"]:not(img),:root[data-theme=dark] [style*="background:#ffffff"]{background:var(--card)!important}
+:root[data-theme=dark] [style*="color:#0f2a33"],:root[data-theme=dark] [style*="color:#0b2f3a"]{color:var(--ink)!important}
+:root[data-theme=dark] :is(img.elogo,.lgbox,.avimg){background:#fff}
+:root[data-theme=dark] svg text{fill:currentColor}
+}
+/* ===== en-têtes harmonisés ===== */
+.hph{width:36px;height:36px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #ffffff55}
+.top .r>.hme,.hhead .r>.hme{flex:none}
+.pill.ic{padding:0;width:40px;height:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pill .lg2{display:inline}@media(max-width:440px){.pill .lg2{display:none}}.pill .sm3{display:none}@media(max-width:400px){.pill .lg3{display:none}.pill .sm3{display:inline}}
+.pset h3{font-family:Outfit,Inter,system-ui,sans-serif;margin:18px 0 8px;font-size:17px}.pset h3:first-child{margin-top:4px}
+.pset .card{box-shadow:none;margin:0!important;padding:0;border:0;background:transparent!important}.pset .card h2{display:none}
+.thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thm button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.thm button[aria-pressed=true]{border-color:var(--pri2);box-shadow:0 0 0 3px rgb(19 168 158/.2)}.thm i{width:46px;height:30px;border-radius:8px;border:1px solid #8aa}
+.thm .l i{background:linear-gradient(180deg,#0b2f3a 35%,#f2f6f7 35%)}.thm .d i{background:linear-gradient(180deg,#04202a 35%,#11242b 35%)}.thm .a i{background:linear-gradient(90deg,#f2f6f7 50%,#11242b 50%)}
+.pset hr{border:0;border-top:1px solid var(--line);margin:18px 0 4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -760,6 +800,95 @@ function delAcctDlg(){const inE=!!(S.B&&S.eid&&!S.inHub);const draw=full=>{if(!i
     try{if(!await idUnlock(S.u,pw))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
     try{await deleteAccount(full,acctPlan(full))}catch(x){er.textContent=errMsg(x)}}};
   draw(false)}
+/* ================= apparence, retour haptique, paramètres ================= */
+const UIK=k=>'sb4lui:'+k,uiGet=(k,d)=>{try{return localStorage.getItem(UIK(k))??d}catch(e){return d}},uiSet=(k,v)=>{try{localStorage.setItem(UIK(k),v)}catch(e){}};
+const mqDark=matchMedia('(prefers-color-scheme: dark)');
+function themeApply(){const t=uiGet('theme','light'),d=t==='dark'||(t==='auto'&&mqDark.matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.tpref=t}
+mqDark.addEventListener?.('change',()=>{if(uiGet('theme','light')==='auto')themeApply()});
+document.addEventListener('click',e=>{if(uiGet('hap','1')!=='1'||!navigator.vibrate)return;if(e.target.closest('button,[data-a],a[href],.chk,[role=tab]'))try{navigator.vibrate(8)}catch(x){}},true);
+const GEAR_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+const SET_BTN='<button class="pill ic" data-a="settings" title="Paramètres" aria-label="Paramètres">'+GEAR_SVG+'</button>';
+const BACK_BTN='<button class="pill ic" data-a="navBack" title="Retour" aria-label="Retour"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>';
+const HOME_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
+const canBack=()=>!(S.inHub&&(S.hub?.t||'home')==='home');
+function settingsDlg(){const t=uiGet('theme','light'),inE=!!(S.B&&S.eid&&!S.inHub),adm=inE&&isAdmin();
+  openD(`<h2>Paramètres</h2><div class="pset">
+   <h3>Apparence</h3><div class="thm" role="group" aria-label="Apparence">${[['light','l','Clair'],['dark','d','Sombre'],['auto','a','Automatique']].map(([k,c,l])=>`<button type="button" class="${c}" data-a="setTheme" data-t="${k}" aria-pressed="${t===k}"><i></i>${l}</button>`).join('')}</div>
+   <p class="muted" style="margin:8px 0 0;font-size:14px">Automatique : l’application suit le mode clair ou sombre réglé sur l’appareil. Les documents imprimés restent toujours clairs.</p>
+   <h3>Retour haptique</h3><label class="chk"><input type="checkbox" id="stHap" ${uiGet('hap','1')==='1'?'checked':''}> Légère vibration au toucher des boutons ${navigator.vibrate?'':'<span class="muted">(non prise en charge par cet appareil)</span>'}</label>
+   <h3>Synchronisation en ligne</h3>${syCard()}
+   <h3>Impression des reçus sur cet appareil</h3>${posCard()}
+   <h3>Mot de passe SB4L</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Il vaut pour toutes les applications SB4L (Medical, Money, Family).</p>
+   <form id="fPwS" autocomplete="off"><input type="text" name="username" autocomplete="username" value="${esc(S.u)}" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password" required><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="6" required><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password" required><div class="bgrp" style="margin-top:12px"><button class="btn">Changer le mot de passe</button></div></form>
+   ${adm?`<h3>Établissement : ${esc(S.B.nom)}</h3><p class="muted" style="margin:0 0 8px;font-size:14px">Réservé aux administrateurs.</p><div class="bgrp"><button type="button" class="btn" data-a="backupE">Télécharger une sauvegarde</button><button type="button" class="btn dz" data-a="resetEstab">Réinitialiser les données…</button><button type="button" class="btn dz" data-a="closeEstab">Fermer l’établissement…</button></div>`:''}
+   <h3>Session</h3><div class="bgrp"><button type="button" class="btn" data-a="logout">Se déconnecter</button><button type="button" class="btn dz" data-a="delacct">Supprimer mon compte…</button></div>
+   <div class="act"><button type="button" class="btn p" data-a="close">Fermer</button></div></div>`,true);
+  $('#stHap').onchange=e=>{uiSet('hap',e.target.checked?'1':'0');toast(e.target.checked?'Retour haptique activé.':'Retour haptique désactivé.')};
+  $('#fPwS').onsubmit=e=>{e.preventDefault();e.stopPropagation();pwChange()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="settings"],[data-a="setTheme"],[data-a="navBack"],[data-a="resetEstab"],[data-a="closeEstab"],[data-a="backupE"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.a;
+  if(a==='settings')return settingsDlg();
+  if(a==='setTheme'){uiSet('theme',b.dataset.t);themeApply();document.querySelectorAll('[data-a="setTheme"]').forEach(x=>x.setAttribute('aria-pressed',x===b));return toast({light:'Thème clair.',dark:'Thème sombre.',auto:'Le thème suit maintenant celui de l’appareil.'}[b.dataset.t])}
+  if(a==='navBack')return navBack();
+  if(a==='backupE')return exportBackup().then(()=>toast('Sauvegarde téléchargée.')).catch(x=>toast(errMsg(x)));
+  if(a==='resetEstab')return resetEstabDlg();
+  if(a==='closeEstab')return closeEstabDlg(S.eid)},true);
+
+/* ================= navigation : touche Retour du téléphone et bouton Retour ================= */
+const NAV={ready:false,skip:0,quit:0,applying:false,i:0,pendDlg:false};
+const navSnap=()=>S.inHub?{h:S.hub?.t||'home'}:(S.B&&S.eid)?{e:S.eid,d:S.dept,t:S.tab,v:S.view?.n==='dos'?{n:'dos',did:S.view.did,...(S.view.t?{t:S.view.t}:{})}:{n:'home'}}:null;
+function navTrack(){const n=navSnap();if(!n||NAV.applying)return;
+  if(!NAV.ready){NAV.ready=true;if(!history.state?.sb){history.replaceState({sb:1,root:1},'');history.pushState({sb:1,nav:n,i:++NAV.i},'')}else history.replaceState({...history.state,nav:n,dlg:0},'');return}
+  if(history.state?.dlg||NAV.skip)return;if(history.state?.nav&&jeq(history.state.nav,n))return;
+  history.pushState({sb:1,nav:n,i:++NAV.i},'')}
+function navDlgOpen(){if(!NAV.ready)return;if(NAV.skip){NAV.pendDlg=true;return}if(!history.state?.dlg)history.pushState({sb:1,dlg:1,nav:navSnap(),i:++NAV.i},'')}
+function navDlgClosed(){if(NAV.ready&&history.state?.dlg){NAV.skip++;history.back()}}
+async function navApply(n){if(!n)return;NAV.applying=true;try{
+  if(n.h){S.hub=S.hub||{t:'home',an:'etab',f:{},rq:'recv'};showHub(n.h)}
+  else if(n.e){if(S.inHub||n.e!==S.eid){if(!db.peek(mP(n.e))||db.peek(mP(n.e)).closed)return showHub('home');await openEstab(n.e)}
+    S.dept=n.d;S.tab=n.t;S.view=n.v?.n==='dos'&&S.B?.dossiers?.[n.v.did]?{...n.v}:{n:'home'};render();scrollTo(0,0)}}
+  finally{NAV.applying=false}}
+function navHome(){if(S.inHub){if((S.hub?.t||'home')!=='home')showHub('home')}else showHub('home')}
+function navBack(){if(ov.classList.contains('on'))return closeD();if(NAV.ready&&history.state?.sb&&!history.state.root&&(history.state.i||0)>1)return history.back();
+  if(!S.inHub)return showHub('home');if((S.hub?.t||'home')!=='home')return showHub('home')}
+addEventListener('popstate',async e=>{const st=e.state;
+  if(NAV.skip){NAV.skip--;if(NAV.pendDlg&&ov.classList.contains('on')){NAV.pendDlg=false;history.pushState({sb:1,dlg:1,nav:navSnap(),i:++NAV.i},'')}return}
+  if(!S.u||!NAV.ready)return;
+  if(ov.classList.contains('on')){closeD(true);if(st?.dlg)history.back();return}
+  if(!st?.sb)return;
+  if(st.root){if(!S.inHub||(S.hub?.t||'home')!=='home'){NAV.applying=true;try{showHub('home')}finally{NAV.applying=false}history.pushState({sb:1,nav:navSnap(),i:++NAV.i},'');return}
+    if(Date.now()-NAV.quit<2500)return history.back();
+    NAV.quit=Date.now();history.pushState({sb:1,nav:navSnap(),i:++NAV.i},'');return toast('Appuyez encore sur Retour pour quitter SB4LMedical.')}
+  if(st.dlg)return history.back();
+  await navApply(st.nav)});
+
+/* ================= réinitialisation des données d'un établissement ================= */
+function resetEstabDlg(){if(!S.B||!isAdmin())return toast('Seul un administrateur peut réinitialiser les données.');const B=S.B,off=isOff();
+  const np=Object.keys(B.patients||{}).length,nd=Object.keys(B.dossiers||{}).length,ns=Object.values(B.stock||{}).reduce((a,x)=>a+(x.lots?.length||0),0),nm=(B.mouv||[]).length,nst=Object.keys(B.staff||{}).length;
+  openD(`<h2>Réinitialiser les données</h2><p style="margin:6px 0 10px">Choisissez ce qui sera remis à zéro dans <b>${esc(B.nom)}</b>. L’établissement, ses membres, sa vitrine, son logo et le taux de change sont conservés.</p>
+   <label class="chk"><input type="checkbox" id="rzA" checked> <span>${off?'Clients, ordonnances, ventes, factures et paiements':'Patients, dossiers, factures et paiements'} <span class="muted" style="font-size:.88em">(${np} ${off?'client(s)':'patient(s)'}, ${nd} dossier(s) ; la numérotation repart à 1)</span></span></label>
+   ${B.stock||B.mouv?`<label class="chk"><input type="checkbox" id="rzS" checked> <span>Stock et mouvements <span class="muted" style="font-size:.88em">(${ns} lot(s), ${nm} mouvement(s) ; les seuils d’alerte sont conservés)</span></span></label>`:''}
+   <label class="chk"><input type="checkbox" id="rzC"> <span>Catalogue et tarifs <span class="muted" style="font-size:.88em">(retour aux ${off?'produits':'actes et prix'} par défaut)</span></span></label>
+   ${nst?`<label class="chk"><input type="checkbox" id="rzP"> <span>Fiches du personnel <span class="muted" style="font-size:.88em">(${nst} fiche(s))</span></span></label>`:''}
+   <p class="muted" style="margin:10px 0">Les données effacées le seront sur tous les appareils synchronisés. Cette action est irréversible.</p>
+   <p style="margin:0 0 12px"><button type="button" class="btn s" id="rzB">Télécharger d’abord une sauvegarde complète</button></p>
+   <form id="fReset" autocomplete="off"><input type="text" name="username" autocomplete="username" value="${esc(S.u)}" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <label for="rzN">Pour confirmer, recopiez le nom : <b>${esc(B.nom)}</b></label><input id="rzN" name="sb4l-rz-${Date.now()}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore required>
+    <label for="rzW">Votre mot de passe</label><input id="rzW" type="password" autocomplete="current-password" required><div class="err" id="rzE"></div>
+    <div class="act"><button type="button" class="btn" data-a="close">Annuler</button><button class="btn p" style="background:var(--red);border-color:var(--red)">Réinitialiser</button></div></form>`);
+  $('#rzB').onclick=()=>exportBackup().then(()=>toast('Sauvegarde téléchargée.')).catch(x=>toast(errMsg(x)));
+  $('#fReset').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const er=$('#rzE');er.textContent='';
+    const o={a:$('#rzA').checked,s:!!$('#rzS')?.checked,c:$('#rzC').checked,p:!!$('#rzP')?.checked};if(!o.a&&!o.s&&!o.c&&!o.p){er.textContent='Cochez au moins une catégorie.';return}
+    const nz=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'`]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+    if(nz($('#rzN').value)!==nz(B.nom)){er.textContent=`Le nom saisi (« ${$('#rzN').value.trim()} ») ne correspond pas à « ${B.nom} ».`;$('#rzN').select();return}
+    try{if(!await idUnlock(S.u,$('#rzW').value))throw 0}catch(x){er.textContent='Mot de passe incorrect.';return}
+    const btn=e.submitter||$('#fReset button.p');btn.disabled=true;btn.textContent='Réinitialisation…';
+    try{await mutate(X=>{const N=isOff()?newDBOff(X.nom):newDB(X.nom);
+        if(o.a){X.patients={};X.dossiers={};X.seq=Object.fromEntries(Object.keys({...N.seq,...(X.seq||{})}).map(k=>[k,0]))}
+        if(o.s){for(const k of Object.keys(X.stock||{}))X.stock[k]={...X.stock[k],lots:[]};if(X.mouv)X.mouv=[]}
+        if(o.c){X.cat=N.cat;if(N.catV)X.catV=N.catV;if(N.stock)for(const c of X.cat)(X.stock??={})[c.code]??={seuil:c.prix>=5?3:10,lots:[]}}
+        if(o.p)X.staff={};X.resetAt=now();X.resetBy=S.u});
+      S.view={n:'home'};S.sq={};S.q='';closeD();render();toast('Données réinitialisées.')}
+    catch(x){er.textContent=errMsg(x);btn.disabled=false;btn.textContent='Réinitialiser'}}}
 /* fermeture d'un établissement : dossiers, vitrine et offres effacés sur tous les appareils ; la fiche réduite « fermé » prévient les autres membres */
 async function closeEstab(eid,quiet){const m=db.peek(mP(eid));if(!m)return;
   for(const k of db.keys())if(k.startsWith(mP(eid)+'/')||k===anP.etab(eid)||(k.startsWith('annu/job/')&&db.peek(k)?.eid===eid))await db.doc(k).delete();
@@ -822,8 +951,8 @@ $('#lFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&db)im
 
 /* ================= boîtes de dialogue ================= */
 const ov=$('#ov'),dlg=$('#dlg');
-function openD(html,wide){dlg.innerHTML=html;dlg.classList.toggle('wide',!!wide);ov.classList.add('on');eyes(dlg);setTimeout(()=>dlg.querySelector('input,select,textarea,button')?.focus(),30)}
-function closeD(){ov.classList.remove('on');dlg.innerHTML='';if(S.dlgPat){S.dlgPat=null;if(S.B&&!S.inHub)uiSave()}if(S.pending)render()}
+function openD(html,wide){if(!ov.classList.contains('on'))navDlgOpen();dlg.innerHTML=html;dlg.classList.toggle('wide',!!wide);ov.classList.add('on');eyes(dlg);setTimeout(()=>dlg.querySelector('input,select,textarea,button')?.focus(),30)}
+function closeD(fromNav){const was=ov.classList.contains('on');ov.classList.remove('on');dlg.innerHTML='';if(was&&fromNav!==true)navDlgClosed();if(S.dlgPat){S.dlgPat=null;if(S.B&&!S.inHub)uiSave()}if(S.pending)render()}
 ov.addEventListener('click',e=>{if(e.target===ov)closeD()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))closeD()});
 function ask(title,text){return new Promise(res=>{openD(`<h2>${esc(title)}</h2><p class="muted">${esc(text)}</p><div class="act"><button class="btn" id="aN">Annuler</button><button class="btn p" id="aY">Confirmer</button></div>`);$('#aN').onclick=()=>{closeD();res(false)};$('#aY').onclick=()=>{closeD();res(true)}})}
@@ -835,14 +964,14 @@ function tabsFor(dep){const t=[];if(isOff()&&dep!=='ADM')return tabsOff(dep);
   else if(TECH.includes(dep))t.push(['demandes','Demandes'],['archives','Traitées']);
   else t.push(['file',dep==='URG'?'Urgences en cours':QUEUE.includes(dep)?"File d'attente":dep==='MAT'?'Patientes présentes':'Patients présents'],['archives','Dossiers clôturés']);
   if(dep==='REC')t.push(['rens','Administration']);return t}
-function render(){if(S.inHub)return renderHub();if(!S.B)return;uiSave();
+function render(){if(S.inHub)return renderHub();if(!S.B)return;uiSave();queueMicrotask(navTrack);
   const ae=document.activeElement;if(ae&&ae.closest?.('#vApp main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&!ae.dataset.live&&$('#vApp').innerHTML){S.pending=true;return}S.pending=false;
   if(!S.dept||(S.dept!=='ADM'&&!myDepts().includes(S.dept)))S.dept=myDepts()[0]||'ADM';
   const ds=[...myDepts(),'ADM'],tabs=tabsFor(S.dept);
   if(!tabs.find(t=>t[0]===S.tab))S.tab=tabs[0]?.[0];
   $('#vApp').innerHTML=`<div class="hsp" aria-hidden="true"></div><header class="top${S.mini?' mini':''}"><b class="brand ebrand"><span class="bmk">SB<span class="b4l">4L</span><span class="gt">Medical</span></span><span class="vcl ehd" ${vcAttr('E:'+S.eid)}>${eLogo()?`<img class="elogo" src="${eLogo()}" alt="Logo de ${esc(S.B.nom)}">`:''}<span class="u enm">${eLogo()?'':'· '}${esc(S.B.nom)}</span></span>${isOff()?' <span class="etyp">Officine</span>':''}</b>
-   <div class="r"><label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(deptN(k))}</option>`).join('')}</select>
-   <span class="vcl hme" ${vcAttr('U:'+S.u)}>${myPhoto()?`<img class="hph" src="${myPhoto()}" alt="">`:''}<span class="u hm">${esc(nameOf(S.u))}${isMed()?(isOff()?' · pharmacien':' · médecin'):''}</span></span>${REFRESH_BTN}<button class="pill" data-a="hub" title="Annuaire, emplois, rendez-vous">Espace${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button><button class="pill" data-a="logout">Déconnexion</button></div></header>
+   <div class="r">${BACK_BTN}<label class="u hm" for="hDep" style="margin:0;color:#a9c9cc">Service</label><select id="hDep">${ds.map(k=>`<option value="${k}" ${k===S.dept?'selected':''}>${esc(deptN(k))}</option>`).join('')}</select>
+   <span class="vcl hme" ${vcAttr('U:'+S.u)}>${myPhoto()?`<img class="hph" src="${myPhoto()}" alt="">`:''}<span class="u hm">${esc(nameOf(S.u))}${isMed()?(isOff()?' · pharmacien':' · médecin'):''}</span></span>${REFRESH_BTN}${SET_BTN}<button class="pill" data-a="hub" title="Accueil de l’Espace : annuaire, emplois, rendez-vous" aria-label="Accueil">${HOME_SVG}<span class="lg2"> Espace</span>${(()=>{const n=reqBadge();return n?` <span class="cnt">${n}</span>`:''})()}</button></div></header>
    ${S.view.n==='dos'?'':`<nav class="tabs${scrollY>2?' stuck':''}">${tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${S.tab===k}">${esc(l)}</button>`).join('')}</nav>`}
    <main>${S.view.n==='dos'?(isOff()?vDosOff():vDos()):({accueil:isOff()?vAccueilOff:vAccueil,guichet:vGuichet,archives:vArchives,demandes:vDemandes,file:isOff()?vFileOff:vFile,stock:vStock,mouv:vMouv,alertes:vAlertes,tarifs:vTarifs,analyses:vAnalyses,autor:vAutor,rens:vRens,compte:vCompte}[S.tab]||(()=>''))()}${!myDepts().length&&S.tab==='compte'&&!isAdmin()?'<p class="muted" style="margin-top:14px">Aucun département ne vous est encore attribué : demandez à l’administrateur de vous en attribuer un.</p>':''}</main>`;
   $('#hDep')&&($('#hDep').onchange=e=>{S.dept=e.target.value;S.tab=null;S.view={n:'home'};render();scrollTo(0,0)});
@@ -1134,11 +1263,11 @@ async function reqSeen(r){r.vu={...(r.vu||{}),[S.u]:r.maj};await db.doc(anP.req(
 function showHub(t){S.inHub=true;S.hub=S.hub||{t:'home',an:'etab',f:{},rq:'recv'};if(t)S.hub.t=t;try{ss?.setItem(SESS+':med-hub',S.hub.t)}catch(e){}
   $('#vLogin').hidden=true;$('#vApp').hidden=true;$('#vApp').innerHTML='';$('#vSetup').hidden=false;if(!S.pf){pfLoad();}renderHub();scrollTo(0,0);
   if(!S.hubSub){let sig='';S.hubSub=true;setInterval(()=>{if(!S.inHub)return;const n=db.keys().filter(k=>k.startsWith('annu/')).map(k=>k+(db.peek(k)?.maj||'')).join();if(sig&&n!==sig&&!document.activeElement?.closest?.('#vSetup main input,#vSetup main textarea,#vSetup main select')&&!ov.classList.contains('on'))renderHub();sig=n},1500)}}
-function renderHub(){if(!S.inHub)return;try{const{t,an,f,rq,open}=S.hub;ss?.setItem(SESS+':med-hubx',JSON.stringify({t,an,f,rq,open}))}catch(e){}const v=$('#vSetup'),H=S.hub,ests=myEstabs(),n=reqBadge(),y=scrollY;
+function renderHub(){if(!S.inHub)return;queueMicrotask(navTrack);try{const{t,an,f,rq,open}=S.hub;ss?.setItem(SESS+':med-hubx',JSON.stringify({t,an,f,rq,open}))}catch(e){}const v=$('#vSetup'),H=S.hub,ests=myEstabs(),n=reqBadge(),y=scrollY;
   const T=[['home','Accueil'],['annu','Annuaire'],['jobs','Emplois'],['req','Demandes'+(n?` <span class="cnt">${n}</span>`:'')],['prof','Mon profil'],['etab','Établissements'],...(ownsEtab()?[]:[['compte','Mon compte']])];
   if(H.t==='compte'&&ownsEtab())H.t='home';
   v.innerHTML=`<div class="hstick"><header class="hhead"><b class="brand">SB<span class="b4l">4L</span><span class="gt">Medical</span> <span class="u">· Espace</span></b>
-    <div class="r"><span class="vcl hme" ${vcAttr('U:'+S.u)}>${myPhoto()?`<img class="hph" src="${myPhoto()}" alt="">`:''}<span class="u hm">${esc(myName())}</span></span>${REFRESH_BTN}${ests.length?`<button class="pill" data-a="hubOpen" data-e="${ests[0].eid}" title="Ouvrir l’établissement">${esc(ests.length>1?'Mes établissements':ests[0].m.nom)} ›</button>`:''}<button class="pill" data-a="logout">Déconnexion</button></div></header>
+    <div class="r">${canBack()?BACK_BTN:''}<span class="vcl hme" ${vcAttr('U:'+S.u)}>${myPhoto()?`<img class="hph" src="${myPhoto()}" alt="">`:''}<span class="u hm">${esc(myName())}</span></span>${REFRESH_BTN}${SET_BTN}${ests.length?`<button class="pill" data-a="hubOpen" data-e="${ests[0].eid}" title="Ouvrir l’établissement">${ests.length>1?'<span class="lg3">Mes établissements</span><span class="sm3">Établissements</span>':esc(ests[0].m.nom)} ›</button>`:''}</div></header>
    <nav class="tabs" aria-label="Espace">${T.map(([k,l])=>`<button data-a="hubTab" data-t="${k}" aria-current="${H.t===k}">${l}</button>`).join('')}</nav></div>
    <main class="hub">${S.pf?({home:hHome,annu:hAnnu,jobs:hJobs,req:hReq,prof:hProf,etab:hEtab,compte:hCompte}[H.t]||hHome)():'<p class="empty">Chargement…</p>'}</main>`;
   if(H.keepY)scrollTo(0,y);H.keepY=false;const f=H.focus&&document.getElementById(H.focus);if(f){f.focus();if(f.setSelectionRange&&f.value)f.setSelectionRange(f.value.length,f.value.length)}H.focus=null;if(S.pf)setTimeout(reqMarkSeen,0)}
@@ -1294,14 +1423,7 @@ function hCompte(){const P=S.pfSaved||S.pf||{},R=P.roles||{},nm=idName(P.pre)||i
     <p class="muted" style="margin:0 0 6px">Profils : ${roles.length?esc(roles.join(' · ')):'aucun profil renseigné'}</p>
     <p class="muted" style="margin:0 0 12px">${ests.length?'Membre de : '+ests.map(x=>esc(x.m.nom)).join(', '):'Membre d’aucun établissement pour le moment.'}${inv.length?' · invitation en attente : '+inv.map(x=>esc(x.m.nom)).join(', '):''}</p>
     <div class="bgrp"><button class="btn" data-a="hubTab" data-t="prof">${ico('user',16)} Mettre à jour mes informations</button><button class="btn" data-a="hubTab" data-t="etab">${ico('plus',16)} Créer ou rejoindre un établissement</button></div></section>
-   <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L (Medical, Money, Family).</p>
-    <form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password" required><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="6" required><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password" required><div class="bgrp" style="margin-top:12px"><button class="btn p">Changer le mot de passe</button></div></form></section></div>
-   ${posCard().replace('margin-top:14px','margin-top:16px')}
-   ${syCard()}
-   <section class="card" style="margin-top:16px"><h2>Session</h2><p class="muted">Sur un appareil partagé, déconnectez-vous après usage. Vos données restent enregistrées sur cet appareil.</p><div class="bgrp"><button class="btn" data-a="logout">Se déconnecter</button></div></section>
-   <section class="card" style="margin-top:16px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
-    <p class="muted">Votre identifiant, votre mot de passe, vos profils, votre vitrine dans l’annuaire et vos données SB4LMoney et SB4LFamily seront effacés de ce navigateur${ests.length?', et vous quitterez vos établissements':''}. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité. Cette action est irréversible.</p>
-    <div class="bgrp"><button class="btn d" data-a="delacct">Supprimer mon compte…</button></div></section>`}
+   <section class="card"><h2>Paramètres</h2><p class="muted" style="margin:0 0 10px">Apparence (clair, sombre ou automatique), retour haptique, synchronisation, impression des reçus, mot de passe, déconnexion et suppression du compte.</p><div class="bgrp"><button class="btn" data-a="settings">Ouvrir les paramètres</button></div></section></div>`}
 async function pwChange(){const a=$('#pw0').value,b=$('#pw1').value;if(b.length<6)return toast('Nouveau mot de passe : 6 caractères minimum.');if(b!==$('#pw2').value)return toast('La confirmation ne correspond pas.');
   if(!await ask('Changer le mot de passe ?','Le nouveau mot de passe servira pour toutes les applications SB4L.'))return;
   try{try{await idUnlock(S.u,a)}catch(x){return toast('Mot de passe actuel incorrect.')}await idRewrap(S.u,S.raw,b);syPwChanged(b).catch(()=>{});['#pw0','#pw1','#pw2'].forEach(i=>$(i)&&($(i).value=''));toast('Mot de passe changé pour toutes les applications SB4L.')}catch(x){toast(errMsg(x))}}
@@ -2221,13 +2343,9 @@ function vCompte(){const mm=S.meta.members[S.u]||{},ests=metas().filter(x=>x.m.m
    <p class="muted" style="margin:0">${esc(S.B.nom)} · ${mm.admin?'administrateur':'membre du personnel'}${mm.med?' · médecin':''}</p>
    <p class="muted">Départements : ${(mm.depts||[]).map(k=>esc(DEPTS[k]?.s||k)).join(', ')||'aucun'}</p>
    ${ests.length>1?`<p class="muted">Établissements sur ce navigateur : ${ests.map(x=>esc(x.m.nom)).join(', ')}</p>`:''}</section>
-   <section class="card"><h2>Mon mot de passe SB4L</h2><p class="muted" style="margin:0">Il vaut pour toutes les applications SB4L.</p><form id="fPw"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password"><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password"><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" style="margin-top:12px">Changer le mot de passe</button></form></section></div>
-  ${posCard()}
-  ${syCard().replace('margin-top:16px','margin-top:14px')}
+   <section class="card"><h2>Paramètres</h2><p class="muted" style="margin:0 0 10px">Apparence, retour haptique, synchronisation, impression des reçus, mot de passe${isAdmin()?', sauvegarde, réinitialisation ou fermeture de l’établissement':''}, déconnexion.</p><button class="btn" data-a="settings">Ouvrir les paramètres</button></section></div>
   <section class="card" id="pfCard" style="margin-top:14px">${S.pf?pfCard():(pfLoad(),'<p class="muted">Chargement des profils…</p>')}</section>
-  <section class="card" style="margin-top:14px;border-color:#fecaca"><h2>Supprimer mon compte</h2>
-   <p class="muted">Vous pouvez quitter seulement cet établissement, ou supprimer définitivement votre compte SB4L de ce navigateur, avec ses données SB4LMoney et SB4LFamily. Les actes que vous avez enregistrés restent dans les dossiers des patients, à votre nom, pour la traçabilité.</p>
-   <button class="btn d" data-a="delacct">Supprimer mon compte…</button></section>`}
+`}
 /* ---------- dossier ---------- */
 function vDos(){const d=S.B.dossiers[S.view.did];if(!d)return'<p class="empty">Dossier introuvable.</p>';const p=pat(d.pid),dep=S.dept,acc=access(dep).filter(t=>t!=='rap'||d.clotMed);
   if(!acc.includes(S.view.t))S.view.t=acc.includes('clin')?'clin':acc.includes('dem')&&TECH.includes(dep)?'dem':'resume';

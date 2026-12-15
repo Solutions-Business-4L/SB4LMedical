@@ -820,7 +820,7 @@ function settingsDlg(){const t=uiGet('theme','light'),inE=!!(S.B&&S.eid&&!S.inHu
    <h3>Impression des reçus sur cet appareil</h3>${posCard()}
    <h3>Mot de passe SB4L</h3><p class="muted" style="margin:0 0 6px;font-size:14px">Il vaut pour toutes les applications SB4L (Medical, Money, Family).</p>
    <form id="fPwS" autocomplete="off"><input type="text" name="username" autocomplete="username" value="${esc(S.u)}" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label for="pw0">Mot de passe actuel</label><input id="pw0" type="password" autocomplete="current-password" required><label for="pw1">Nouveau mot de passe</label><input id="pw1" type="password" autocomplete="new-password" minlength="6" required><label for="pw2">Confirmer</label><input id="pw2" type="password" autocomplete="new-password" required><div class="bgrp" style="margin-top:12px"><button class="btn">Changer le mot de passe</button></div></form>
-   ${adm?`<h3>Établissement : ${esc(S.B.nom)}</h3><p class="muted" style="margin:0 0 8px;font-size:14px">Réservé aux administrateurs.</p><div class="bgrp"><button type="button" class="btn" data-a="backupE">Télécharger une sauvegarde</button><button type="button" class="btn dz" data-a="resetEstab">Réinitialiser les données…</button><button type="button" class="btn dz" data-a="closeEstab">Fermer l’établissement…</button></div>`:''}
+   ${adm?`<h3>Établissement : ${esc(S.B.nom)}</h3><p class="muted" style="margin:0 0 8px;font-size:14px">Réservé aux administrateurs.</p><div class="bgrp"><button type="button" class="btn" data-a="backupE">Télécharger une sauvegarde</button>${demoInfo(S.B).p||demoInfo(S.B).l?'<button type="button" class="btn" data-a="anDemoDel">Supprimer les données de simulation</button>':''}<button type="button" class="btn dz" data-a="resetEstab">Réinitialiser les données…</button><button type="button" class="btn dz" data-a="closeEstab">Fermer l’établissement…</button></div>`:''}
    <h3>Session</h3><div class="bgrp"><button type="button" class="btn" data-a="logout">Se déconnecter</button><button type="button" class="btn dz" data-a="delacct">Supprimer mon compte…</button></div>
    <div class="act"><button type="button" class="btn p" data-a="close">Fermer</button></div></div>`,true);
   $('#stHap').onchange=e=>{uiSet('hap',e.target.checked?'1':'0');toast(e.target.checked?'Retour haptique activé.':'Retour haptique désactivé.')};
@@ -870,6 +870,18 @@ function bkGate(form,eid,label){return new Promise(res=>{if(form.dataset.saved==
     if(k==='no'){box.remove();act.hidden=false;return res(false)}
     if(k==='save'){try{await exportBackup(eid);form.dataset.saved='1';toast('Sauvegarde téléchargée.')}catch(x){toast('La sauvegarde a échoué : '+errMsg(x));return}}
     box.remove();act.hidden=false;res(true)}})}
+/* données de simulation : patients/clients marqués « démo », leurs dossiers, et le stock créé par la simulation */
+function demoInfo(B){const P=new Set(Object.values(B?.patients||{}).filter(x=>x.demo).map(x=>x.id)),D=Object.values(B?.dossiers||{}).filter(d=>d.demo||P.has(d.pid));
+  return{p:P.size,d:D.length,l:Object.values(B?.stock||{}).reduce((a,x)=>a+(x.lots||[]).filter(l=>l.demo).length,0)}}
+async function anDemoDel(){const i=demoInfo(S.B);if(!isAdmin())return toast('Réservé aux administrateurs.');if(!i.p&&!i.l)return toast('Aucune donnée de simulation dans cet établissement.');
+  if(!await ask('Supprimer les données de simulation ?',`${i.p} ${isOff()?'client':'patient'}${i.p>1?'s':''} « démo », ${i.d} dossier${i.d>1?'s':''} avec leurs factures et paiements${i.l?`, et ${i.l} lot${i.l>1?'s':''} de stock de démonstration`:''} seront supprimés. Vos vraies données ne sont pas touchées.`,'Supprimer'))return;
+  let n=0;await mutate(B=>{const P=new Set(Object.values(B.patients||{}).filter(x=>x.demo).map(x=>x.id)),gone=new Set();
+    for(const d of Object.values(B.dossiers||{}))if(d.demo||P.has(d.pid)){gone.add(d.id);delete B.dossiers[d.id]}for(const id of P)delete B.patients[id];n=P.size;
+    if(B.mouv){for(const m of B.mouv)if(!m.demo&&gone.has(m.ref)&&m.qte<0){const l=B.stock?.[m.code]?.lots.find(z=>!z.demo&&z.lot===m.lot&&(z.per||'')===(m.per||''));if(l)l.qte-=m.qte}
+      B.mouv=B.mouv.filter(m=>!m.demo&&!gone.has(m.ref))}
+    for(const x of Object.values(B.stock||{}))if(x.lots)x.lots=x.lots.filter(l=>!l.demo);
+    if(!Object.keys(B.patients||{}).length&&!Object.keys(B.dossiers||{}).length&&B.seq)for(const k of['pat','dos','rec','rmb'])if(k in B.seq)B.seq[k]=0});
+  S.view={n:'home'};render();toast(`Données de simulation supprimées (${n} ${isOff()?'client':'patient'}${n>1?'s':''}).`)}
 function resetEstabDlg(){if(!S.B||!isAdmin())return toast('Seul un administrateur peut réinitialiser les données.');const B=S.B,off=isOff();
   const np=Object.keys(B.patients||{}).length,nd=Object.keys(B.dossiers||{}).length,ns=Object.values(B.stock||{}).reduce((a,x)=>a+(x.lots?.length||0),0),nm=(B.mouv||[]).length,nst=Object.keys(B.staff||{}).length;
   openD(`<h2>Réinitialiser les données</h2><p style="margin:6px 0 10px">Choisissez ce qui sera remis à zéro dans <b>${esc(B.nom)}</b>. L’établissement, ses membres, sa vitrine, son logo et le taux de change sont conservés.</p>
@@ -1261,7 +1273,9 @@ async function withB(eid,fn){if(eid===S.eid&&S.B&&!S.inHub)return mutate(fn);con
   const K=await dek(await unwrapK(S.key,me_.wk)),d=db.peek(bP(eid));if(!d?.box)return;const B=await dec(K,d.box),r=fn(B);await db.doc(bP(eid)).set({v:1,box:await enc(K,B)});if(eid===S.eid){S.B=B;S.bct=null}return r}
 /* ---------- Espace SB4LMedical : rencontre entre clients, prestataires et propriétaires ---------- */
 const anP={pre:u=>'annu/pre/'+u,etab:e=>'annu/etab/'+e,job:i=>'annu/job/'+i,req:i=>'annu/req/'+i};
-const anList=pre=>db.keys().filter(k=>k.startsWith(pre)).map(k=>db.peek(k)).filter(Boolean);
+const anList=pre=>db.keys().filter(k=>k.startsWith(pre)).map(k=>db.peek(k)).filter(x=>x&&!(x.eid&&db.peek(mP(x.eid))?.closed));
+/* vitrines et offres d'un établissement fermé restées dans l'annuaire : on les retire (une fois par session) */
+let anCleaned=false;async function anClean(){if(anCleaned)return;anCleaned=true;for(const k of db.keys())if(/^annu\/(etab|job)\//.test(k)){const x=db.peek(k);if(x?.eid&&db.peek(mP(x.eid))?.closed)try{await db.doc(k).delete()}catch(e){}}}
 const myEstabs=()=>metas().filter(x=>x.m.members?.[S.u]);
 const myAdminEstabs=()=>myEstabs().filter(x=>x.m.members[S.u].admin);
 const canEtabReq=eid=>{const m=db.peek(mP(eid))?.members?.[S.u];return!!m&&(m.admin||m.depts?.includes('REC'))};
@@ -1304,11 +1318,11 @@ function renderHub(){if(!S.inHub)return;queueMicrotask(navTrack);try{const{t,an,
    <main class="hub">${S.pf?({home:hHome,annu:hAnnu,jobs:hJobs,req:hReq,prof:hProf,etab:hEtab,compte:hCompte}[H.t]||hHome)():'<p class="empty">Chargement…</p>'}</main>`;
   if(H.keepY)scrollTo(0,y);H.keepY=false;const f=H.focus&&document.getElementById(H.focus);if(f){f.focus();if(f.setSelectionRange&&f.value)f.setSelectionRange(f.value.length,f.value.length)}H.focus=null;if(S.pf)setTimeout(reqMarkSeen,0)}
 const tile=(i,t,s,a,attrs='')=>`<button class="tile" data-a="${a}" ${attrs}><span class="ti">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></button>`;
-function hHome(){const R=S.pf.roles,inv=metas().filter(x=>x.m.invites?.[S.u]),ests=myEstabs(),any=R.cli||R.pre||R.pro,vit=db.peek(anP.pre(S.u));
+function hHome(){anClean();const R=S.pf.roles,inv=metas().filter(x=>x.m.invites?.[S.u]),ests=myEstabs(),any=R.cli||R.pre||R.pro,vit=db.peek(anP.pre(S.u));
   const nE=anList('annu/etab/').length,nP=anList('annu/pre/').length,jobs=anList('annu/job/').filter(j=>j.statut!=='fermée'),nR=reqRecv().filter(r=>r.statut==='envoyée').length;
   const prenom=S.pf.cli?.prenom||S.pf.pre?.prenom||S.pf.cli?.nom||S.pf.pre?.nom||nameOf(S.u);
   return`<section class="hhero"><h1>Bonjour ${esc(prenom)}</h1><p>Trouvez des soins, faites connaître votre métier et gérez vos établissements, au même endroit.</p>
-    <div class="hstats"><span><b>${nE}</b> établissement${nE>1?'s':''}</span><span><b>${nP}</b> professionnel${nP>1?'s':''}</span><span><b>${jobs.length}</b> offre${jobs.length>1?'s':''} d’emploi</span></div></section>
+    <div class="hstats">${ests.length?`<span title="Établissements dont vous êtes membre"><b>${ests.length}</b> établissement${ests.length>1?'s':''} à vous</span>`:''}<span title="Fiches publiées dans l’annuaire SB4L (les vôtres, celles des autres et les exemples)">Annuaire : <b>${nE}</b> établissement${nE>1?'s':''} · <b>${nP}</b> professionnel${nP>1?'s':''}</span><span><b>${jobs.length}</b> offre${jobs.length>1?'s':''} d’emploi</span></div></section>
   ${inv.map(x=>`<section class="card invc"><h2>Invitation : ${esc(x.m.nom)}</h2><p class="muted" style="margin-top:0">Vous êtes invité(e) à rejoindre le personnel de cet établissement. Saisissez le code remis par l’administrateur.</p>
     <form class="fJoin" data-e="${x.eid}"><div class="row"><div><label for="jc_${x.eid}">Code d’invitation</label><input id="jc_${x.eid}" inputmode="numeric" autocomplete="one-time-code" required></div><div style="flex:0 0 auto;align-self:end"><button class="btn p">Rejoindre</button></div></div><div class="err" id="jerr_${x.eid}"></div></form></section>`).join('')}
   ${!any?`<section class="card"><h2>Pour commencer, qui êtes-vous ?</h2><p class="muted" style="margin-top:0">Choisissez un ou plusieurs profils : l’Espace s’adapte à vos besoins. Vous pourrez les modifier à tout moment.</p>
@@ -1703,7 +1717,8 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
   const head=`<div class="anbar"><div class="seg">${anTabs().map(([k,l])=>`<button data-a="anS" data-k="${k}" aria-selected="${s===k}">${l}</button>`).join('')}</div>
     <div class="anp"><label for="anP" class="muted" style="margin:0">Période</label><select id="anP" data-live="1">${AN_P.map(([k,l])=>`<option value="${k}"${k===S.an.p?' selected':''}>${l}</option>`).join('')}</select><button class="btn p s anrep" data-a="anRep"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Télécharger le rapport</button></div></div>
     <p class="muted" style="margin:0 0 10px;font-size:13.5px">Période ${per} (${R.days} jour${R.days>1?'s':''}) · montants en dollars (1 $ = ${nf0.format(S.B.taux)} FC).</p>${anFiltBar()}`;
-  const demo=few&&isAdmin()?`<section class="card note" style="margin-bottom:16px"><b>Peu de données pour l’instant.</b> <span class="muted">Le tableau de bord se remplit au fil des dossiers. Pour le découvrir dès maintenant, vous pouvez</span> <button class="lnk" data-a="anDemo">simuler 3 mois d’activité (démonstration)</button>.</section>`:'';
+  const dmo=demoInfo(S.B);
+  const demo=isAdmin()&&dmo.p?`<section class="card note" style="margin-bottom:16px"><b>Données de simulation présentes :</b> <span class="muted">${dmo.p} ${isOff()?'client':'patient'}${dmo.p>1?'s':''} « démo » et ${dmo.d} dossier${dmo.d>1?'s':''} remplissent ce tableau de bord.</span> <button class="lnk" data-a="anDemoDel">Supprimer les données de simulation</button></section>`:few&&isAdmin()?`<section class="card note" style="margin-bottom:16px"><b>Peu de données pour l’instant.</b> <span class="muted">Le tableau de bord se remplit au fil des dossiers. Pour le découvrir dès maintenant, vous pouvez</span> <button class="lnk" data-a="anDemo">simuler 3 mois d’activité (démonstration)</button>.</section>`:'';
   const card=(t,body,sub)=>`<section class="card"><h2>${t}</h2>${sub?`<p class="muted" style="margin-top:-4px;font-size:13px">${sub}</p>`:''}${body}</section>`;
   let body='';
   if(isOff()&&['syn','fre','prod','presc'].includes(s))body=anOff(s,X,R,card,hm);
@@ -1872,7 +1887,7 @@ async function anDemo(){if(!await ask('Simuler 3 mois d’activité','Des patien
   const MOT={CON:['Fièvre et céphalées','Toux persistante','Douleurs abdominales','Contrôle de tension','Brûlures mictionnelles','Fatigue'],URG:['Fièvre élevée et convulsions','Accident de la route','Douleur thoracique','Diarrhée et vomissements','Difficultés respiratoires'],MAT:['Consultation prénatale','Travail d’accouchement','Contractions précoces'],DEN:['Douleur dentaire','Gonflement de la joue'],OPH:['Yeux rouges','Baisse de la vision'],ORL:['Douleur d’oreille','Mal de gorge']};
   const W=[['CON',38],['URG',14],['MAT',20],['DEN',8],['OPH',8],['ORL',7],['HOS',5]],pick=a=>a[Math.floor(Math.random()*a.length)],wpick=()=>{let r=Math.random()*100;for(const[k,w]of W){if((r-=w)<0)return k}return'CON'};
   const COM=['Accueil chaleureux, merci à l’équipe.','Attente un peu longue à la caisse.','Très bons soins, je recommande.','Les toilettes pourraient être plus propres.','Personnel attentif et rassurant.','Médecin à l’écoute.','Prix corrects, service rapide.'];
-  await mutate(B=>{const sv=S.B;S.B=B;const T0=Date.parse(today()+'T12:00');
+  await mutate(B=>{const sv=S.B;S.B=B;const L0=new Set(Object.values(B.stock||{}).flatMap(x=>(x.lots||[]).map(l=>l.id))),M0=(B.mouv||[]).length;const T0=Date.parse(today()+'T12:00');
     for(let i=0;i<190;i++){const dAgo=Math.floor(Math.random()*90),t0=T0-dAgo*dayMs+(Math.random()*9-4)*36e5,at=k=>new Date(t0+k*36e5).toISOString(),day=dIso(t0);
       const dept=wpick(),sexe=dept==='MAT'?'F':Math.random()<.52?'F':'M',ay=dept==='MAT'?18+Math.floor(Math.random()*20):Math.random()<.22?Math.floor(Math.random()*5):Math.floor(Math.random()*75);
       const pid=newPatientId(B);B.patients[pid]={id:pid,cree:at(0),par:S.u,nom:pick(NOM),postnom:pick(NOM),prenom:pick(PRE)+' (démo)',sexe,naissance:dIso(T0-(ay*365.25+Math.random()*300)*dayMs),tel:'+243 8'+Math.floor(1e7+Math.random()*9e7),demo:true};
@@ -1891,7 +1906,7 @@ async function anDemo(){if(!await ask('Simuler 3 mois d’activité','Des patien
       if(fin&&dAgo>2&&Math.random()<.9){const ca=new Date(Date.parse((fin||day)+'T16:00')).toISOString();d.clotMed={at:ca,par:S.u,dept:d.depts.includes('HOS')?'HOS':main,issue:Math.random()<.9?'Guéri':Math.random()<.7?'Amélioré':Math.random()<.6?'Transféré':'Décédé',conclusion:dx,reco:''};
         d.statut='clos';d.clotAdm={at:ca,par:S.u,impaye:Math.max(0,r2(tot-paid))};
         if(Math.random()<.65){const n=Math.random()<.55?5:Math.random()<.6?4:Math.random()<.6?3:Math.random()<.5?2:1;d.satis={note:n,reco:n>=4?'Oui':n===3?'Peut-être':'Non',com:Math.random()<.4?pick(COM):'',at:ca,par:S.u}}}}
-    S.B=sv});
+    for(const x of Object.values(B.stock||{}))for(const l of x.lots||[])if(!L0.has(l.id))l.demo=true;for(const m of(B.mouv||[]).slice(M0))m.demo=true;S.B=sv});
   toast('3 mois d’activité simulés : explorez les différents onglets.')}
 /* ---------- Soins infirmiers : passages, fiche de surveillance, actes facturés ---------- */
 const INF_V=[['t','Température','°C','0.1',35,42],['pas','PA systolique','mmHg','1',50,260],['pad','PA diastolique','mmHg','1',30,160],['fc','Fréquence cardiaque','bpm','1',20,250],['fr','Fréquence respiratoire','/min','1',4,80],['spo2','SpO₂ / SaO₂','%','1',40,100],
@@ -4146,7 +4161,7 @@ function seedDemoOff(B){seedStockOff(B,false);const mk=o=>{const id=newPatientId
   const id2=newOrdId(B);B.dossiers[id2]={id:id2,pid:b,ouvert:now(),par:S.u,statut:'ouvert',kind:'ord',orient:[{dept:'DIS',at:now(),par:S.u,motif:'Vente sans ordonnance',prio:null}],depts:['DIS'],clin:{},demandes:[],lignes:[],pay:[],disp:[],ord:{type:'libre',obs:'Maux de tête et fièvre légère depuis hier.',lignes:[],at:now(),par:S.u}}}
 async function anDemoOff(){if(!await ask('Simuler 3 mois d’activité','Des clients, ordonnances, ventes et mouvements de stock fictifs (marqués « démo ») seront ajoutés à cette officine pour remplir le tableau de bord. À n’utiliser que pour une officine d’essai. Continuer ?'))return;
   const pick=a=>a[Math.floor(Math.random()*a.length)],COM=['Accueil chaleureux, merci.','Conseils très clairs du pharmacien.','Attente un peu longue.','Prix corrects.','Produit manquant, j’ai dû revenir.','Personnel attentif.'];
-  await mutate(B=>{const sv=S.B;S.B=B;const T0=Date.parse(today()+'T12:00'),P=B.cat.filter(c=>c.actif&&tracked(c)&&c.prix>0),PL=P.filter(c=>!c.rx),PR=P.filter(c=>c.dept==='DIS');seedStockOff(B,true);
+  await mutate(B=>{const sv=S.B;S.B=B;const L0=new Set(Object.values(B.stock||{}).flatMap(x=>(x.lots||[]).map(l=>l.id))),M0=(B.mouv||[]).length;const T0=Date.parse(today()+'T12:00'),P=B.cat.filter(c=>c.actif&&tracked(c)&&c.prix>0),PL=P.filter(c=>!c.rx),PR=P.filter(c=>c.dept==='DIS');seedStockOff(B,true);
     for(let i=0;i<170;i++){const dAgo=Math.floor(Math.random()*90),t0=T0-dAgo*dayMs+(Math.random()*10-4)*36e5,at=k=>new Date(t0+k*36e5).toISOString(),libre=Math.random()<.38;
       const sexe=Math.random()<.55?'F':'M',ay=Math.random()<.2?Math.floor(Math.random()*12):18+Math.floor(Math.random()*60);
       const pid=newPatientId(B);B.patients[pid]={id:pid,cree:at(0),par:S.u,nom:pick(DNOM),postnom:pick(DNOM),prenom:pick(DPRE)+' (démo)',sexe,naissance:dIso(T0-(ay*365.25+Math.random()*300)*dayMs),tel:'+243 8'+Math.floor(1e7+Math.random()*9e7),demo:true};
@@ -4163,7 +4178,7 @@ async function anDemoOff(){if(!await ask('Simuler 3 mois d’activité','Des cli
       if(dAgo>0||Math.random()<.7){const full=libre?d.disp.length>0:d.ord.lignes.every(o=>delivQ(d,o.id)>=o.qte);d.clotMed={at:at(.45),par:S.u,dept:'DIS',issue:refused(d)?ISS_OFF[3]:!d.disp.length?ISS_OFF[2]:full?ISS_OFF[0]:ISS_OFF[1],conclusion:''};
         d.statut='clos';d.clotAdm={at:at(.6),par:S.u,impaye:Math.max(0,r2(tot-pd))};
         if(Math.random()<.5){const n=Math.random()<.6?5:Math.random()<.6?4:Math.random()<.6?3:2;d.satis={note:n,reco:n>=4?'Oui':n===3?'Peut-être':'Non',com:Math.random()<.4?pick(COM):'',at:at(.6),par:S.u}}}}
-    S.B=sv});toast('3 mois d’activité simulés.')}
+    for(const x of Object.values(B.stock||{}))for(const l of x.lots||[])if(!L0.has(l.id))l.demo=true;for(const m of(B.mouv||[]).slice(M0))m.demo=true;S.B=sv});toast('3 mois d’activité simulés.')}
 /* ---------- tableau de bord de l'officine ---------- */
 const AN_S_OFF=[['syn','Synthèse'],['fin','Finances'],['fre','Activité'],['prod','Produits et stock'],['presc','Prescriptions'],['rh','Personnel'],['sat','Satisfaction']];
 const AN_FILT_OFF={syn:['otype','sexe','age'],fin:['otype','type','mode'],fre:['otype','sexe','age'],prod:['pcat','otype'],presc:['q2','pq'],rh:['dept','role','cat'],sat:['otype','note','reco','sexe']};
@@ -4221,6 +4236,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='vitESave')return vitESave();
   if(a==='anS'){S.an.s=b.dataset.k;render();return}
   if(a==='anDemo')return isOff()?anDemoOff():anDemo();
+  if(a==='anDemoDel')return anDemoDel();
   if(a==='anRep')return anReport();
   if(a==='anReset'){S.an.f[S.an.s]={};render();return}
   if(a==='satis')return satisDlg(b.dataset.did);

@@ -18,7 +18,7 @@
    PICTURE: la carte patient bleu-vert avec son identifiant, et le parcours du patient de service en service
    COLOUR and TYPE: famille SB4L (Outfit + Inter, badge rouge « 4L », cartes arrondies) ; ici blanc clinique, vert d'eau et bleu nuit
    LAYOUT: bandeau bleu nuit à filet vert d'eau, onglets du service, listes et fiches en cartes, empilées sous 700px */
-:root,:root[data-theme=light]{color-scheme:light;--bg:#f2f6f7;--card:#fff;--card2:#f6fafa;--ink:#0f2a33;--mute:#5a6f77;--line:#dce7ea;--deep:#0b2f3a;--pri:#0b7a75;--pri2:#13a89e;--priS:#e3f4f2;--med:linear-gradient(135deg,#19b3a6 0%,#0b7a75 45%,#0b4f6c 100%);--red:#c62828;--org:#d97706;--grn:#15803d;--blu:#1d4ed8;--sh:0 6px 24px rgb(11 47 58/.08)}
+:root,:root[data-theme=light]{color-scheme:light;--hz:#f6f9f9;--bg:#f2f6f7;--card:#fff;--card2:#f6fafa;--ink:#0f2a33;--mute:#5a6f77;--line:#dce7ea;--deep:#0b2f3a;--pri:#0b7a75;--pri2:#13a89e;--priS:#e3f4f2;--med:linear-gradient(135deg,#19b3a6 0%,#0b7a75 45%,#0b4f6c 100%);--red:#c62828;--org:#d97706;--grn:#15803d;--blu:#1d4ed8;--sh:0 6px 24px rgb(11 47 58/.08)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{overflow-anchor:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -338,7 +338,7 @@ main>.grid2+.grid2,main>.grid2+section,main>section+.grid2,main>section.card+sec
 .nw{white-space:nowrap}
 
 /* ===== thème sombre (écran uniquement ; documents et impressions restent clairs) ===== */
-:root[data-theme=dark]{color-scheme:dark;--bg:#0a171c;--card:#11242b;--card2:#0e1f25;--ink:#e2edef;--mute:#93abb2;--line:#23404a;--deep:#04202a;--pri:#34c6b8;--pri2:#13a89e;--priS:#113a39;--red:#f0625f;--org:#f5a524;--grn:#34c76f;--blu:#6aa8ff;--sh:0 6px 24px rgb(0 0 0/.4)}
+:root[data-theme=dark]{color-scheme:dark;--hz:#16303a;--bg:#0a171c;--card:#11242b;--card2:#0e1f25;--ink:#e2edef;--mute:#93abb2;--line:#23404a;--deep:#04202a;--pri:#34c6b8;--pri2:#13a89e;--priS:#113a39;--red:#f0625f;--org:#f5a524;--grn:#34c76f;--blu:#6aa8ff;--sh:0 6px 24px rgb(0 0 0/.4)}
 @media screen{
 :root[data-theme=dark] :is(input,select,textarea,.btn,.seg,nav.tabs,.it,.dtabs button,.sec,.dlg,.pfbox,.tile,.rcard,.msg,.sqb,.iact,.etc>span,.ocard,.pdrop,.card){background-color:var(--card);color:var(--ink)}
 :root[data-theme=dark] .pcb .ps{background-color:var(--card)}
@@ -803,7 +803,7 @@ function delAcctDlg(){const inE=!!(S.B&&S.eid&&!S.inHub);const draw=full=>{if(!i
 /* ================= apparence, retour haptique, paramètres ================= */
 const UIK=k=>'sb4lui:'+k,uiGet=(k,d)=>{try{return localStorage.getItem(UIK(k))??d}catch(e){return d}},uiSet=(k,v)=>{try{localStorage.setItem(UIK(k),v)}catch(e){}};
 const mqDark=matchMedia('(prefers-color-scheme: dark)');
-function themeApply(){const t=uiGet('theme','light'),d=t==='dark'||(t==='auto'&&mqDark.matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.tpref=t}
+function themeApply(){const t=uiGet('theme','light'),d=t==='dark'||(t==='auto'&&mqDark.matches),was=document.documentElement.dataset.theme;document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.dataset.tpref=t;if(was!==document.documentElement.dataset.theme&&S.u)try{S.inHub?renderHub():S.B&&render()}catch(e){}}
 mqDark.addEventListener?.('change',()=>{if(uiGet('theme','light')==='auto')themeApply()});
 document.addEventListener('click',e=>{if(uiGet('hap','1')!=='1'||!navigator.vibrate)return;if(e.target.closest('button,[data-a],a[href],.chk,[role=tab]'))try{navigator.vibrate(8)}catch(x){}},true);
 const GEAR_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
@@ -912,7 +912,7 @@ function resetEstabDlg(){if(!S.B||!isAdmin())return toast('Seul un administrateu
     catch(x){er.textContent=errMsg(x);btn.disabled=false;btn.textContent='Réinitialiser'}}}
 /* fermeture d'un établissement : dossiers, vitrine et offres effacés sur tous les appareils ; la fiche réduite « fermé » prévient les autres membres */
 async function closeEstab(eid,quiet){const m=db.peek(mP(eid));if(!m)return;
-  for(const k of db.keys())if(k.startsWith(mP(eid)+'/')||k===anP.etab(eid)||(k.startsWith('annu/job/')&&db.peek(k)?.eid===eid))await db.doc(k).delete();
+  for(const k of db.keys())if(k.startsWith(mP(eid)+'/')||k===anP.etab(eid)||(k.startsWith('annu/job/')&&db.peek(k)?.eid===eid)||(k.startsWith('annu/req/')&&db.peek(k)?.a==='E:'+eid))await db.doc(k).delete();
   await db.doc(mP(eid)).set({v:m.v||1,nom:m.nom,type:m.type,closed:now(),closedBy:S.u,members:Object.fromEntries(Object.keys(m.members||{}).map(u=>[u,{}])),invites:{}});
   if(!quiet)await syFlush(6000)}
 function closeEstabDlg(eid){const m=db.peek(mP(eid));if(!m||!m.members?.[S.u]?.admin)return toast('Seul un administrateur peut fermer l’établissement.');
@@ -941,7 +941,7 @@ async function deleteAccount(full,P){if(P.block.length)throw'Nommez d’abord un
   if(full){for(const x of metas())if(x.m.invites?.[u]){delete x.m.invites[u];await db.doc(mP(x.eid)).set(x.m)}
     for(const k of db.keys())if(k===idP(u)||k===prP(u)||k===anP.pre(u)||k==='money/'+u||k.startsWith('money/inbox/'+u+'/')||k==='family/comptes/'+u||k.startsWith('family/comptes/'+u+'/'))await db.doc(k).delete();
     try{for(const k of Object.keys(localStorage))if(k==='sb4lfamily:comptes/'+u||k.startsWith('sb4lfamily:comptes/'+u+'/'))localStorage.removeItem(k)}catch(e){}}
-  if(full)await syDeleteMe();else await syFlush(5000);
+  if(full){for(const k of db.keys())if(k.startsWith('annu/req/')){const x=db.peek(k);if(x&&(x.de===S.u||x.a==='U:'+S.u))try{await db.doc(k).delete()}catch(e){}}await syDeleteMe()}else await syFlush(5000);
   sessEnd();try{ss?.setItem('sb4l:flash',full?'Votre compte SB4L a été supprimé de ce navigateur.':'Vous avez quitté l’établissement.')}catch(e){}
   closeD();location.reload()}
 /* sauvegarde */
@@ -1275,10 +1275,10 @@ async function withB(eid,fn){if(eid===S.eid&&S.B&&!S.inHub)return mutate(fn);con
 const anP={pre:u=>'annu/pre/'+u,etab:e=>'annu/etab/'+e,job:i=>'annu/job/'+i,req:i=>'annu/req/'+i};
 const anList=pre=>db.keys().filter(k=>k.startsWith(pre)).map(k=>db.peek(k)).filter(x=>x&&!(x.eid&&db.peek(mP(x.eid))?.closed));
 /* vitrines et offres d'un établissement fermé restées dans l'annuaire : on les retire (une fois par session) */
-let anCleaned=false;async function anClean(){if(anCleaned)return;anCleaned=true;for(const k of db.keys())if(/^annu\/(etab|job)\//.test(k)){const x=db.peek(k);if(x?.eid&&db.peek(mP(x.eid))?.closed)try{await db.doc(k).delete()}catch(e){}}}
+let anCleaned=false;async function anClean(){if(anCleaned)return;anCleaned=true;for(const k of db.keys())if(/^annu\/(etab|job|req)\//.test(k)){const x=db.peek(k),e=x?.eid||(x?.a?.startsWith('E:')?x.a.slice(2):'');if(e&&db.peek(mP(e))?.closed)try{await db.doc(k).delete()}catch(er){}}}
 const myEstabs=()=>metas().filter(x=>x.m.members?.[S.u]);
 const myAdminEstabs=()=>myEstabs().filter(x=>x.m.members[S.u].admin);
-const canEtabReq=eid=>{const m=db.peek(mP(eid))?.members?.[S.u];return!!m&&(m.admin||m.depts?.includes('REC'))};
+const canEtabReq=eid=>{const M=db.peek(mP(eid));if(!M||M.closed)return false;const m=M.members?.[S.u];return!!m&&(m.admin||m.depts?.includes('REC'))};
 const fullName=d=>[d?.prenom,d?.nom,d?.postnom].filter(Boolean).join(' ');
 const myName=()=>fullName(S.pf?.cli)||fullName(S.pf?.pre)||nameOf(S.u);
 const myTel=()=>S.pf?.cli?.tel||S.pf?.pre?.tel||'';
@@ -1448,7 +1448,7 @@ function reqCard(r){const recv=r.de!==S.u,open=S.hub.open===r.id,nw=(recv?reqNew
      ${r.statut!=='annulée'?`<form class="fRep" data-i="${r.id}"><label for="rep_${r.id}">Répondre</label><div class="reprow"><textarea id="rep_${r.id}" rows="2" style="min-height:44px" placeholder="Votre message…"></textarea><button class="btn p">Envoyer</button></div></form>`:''}
      <div class="act" style="justify-content:flex-start">${recv&&r.statut==='envoyée'?`<button class="btn p s" data-a="hubAcc" data-i="${r.id}">${r.type==='rdv'?'Confirmer le rendez-vous':'Accepter'}</button><button class="btn s d" data-a="hubRef" data-i="${r.id}">Refuser</button>`:''}
       ${recv&&r.type==='candidature'&&forE&&db.peek(mP(r.a.slice(2)))?.members?.[S.u]?.admin&&!db.peek(mP(r.a.slice(2)))?.members?.[r.de]?`<button class="btn s" data-a="hubInvite" data-i="${r.id}">${ico('plus',16)} Inviter dans l’établissement</button>`:''}
-      ${!recv&&r.statut==='envoyée'?`<button class="btn s d" data-a="hubCancel" data-i="${r.id}">Annuler la demande</button>`:''}</div></div>`:''}</article>`}
+      ${!recv&&r.statut==='envoyée'?`<button class="btn s d" data-a="hubCancel" data-i="${r.id}">Annuler la demande</button>`:''}<button class="btn s dz" data-a="hubReqDel" data-i="${r.id}">Supprimer la conversation</button></div></div>`:''}</article>`}
 function accDlg(r){const rdv=r.type==='rdv';
   openD(`<h2>${rdv?'Confirmer le rendez-vous':'Accepter'}</h2><p class="muted" style="margin-top:0">${esc(r.deNom)} · ${esc(r.objet)}</p><form id="fAcc">
    ${rdv?`<div class="row"><div><label for="aD">Date</label><input id="aD" type="date" value="${esc(r.rdv.date)}" min="${today()}" required></div><div><label for="aH">Heure</label><input id="aH" type="time" value="09:00"></div></div>`:''}
@@ -1509,16 +1509,16 @@ function vitEtabCard(){const V=S.B.vitrine||{},e=S.B.etab,pub=db.peek(anP.etab(S
     <fieldset class="rofs" ${edRO('vitE',!!S.B.vitrine)?'disabled':''}><label class="chk sw"><input type="checkbox" id="veP" ${V.pub??!!pub?'checked':''}> <b>Publier l’établissement dans l’annuaire</b></label>
     <label for="veD">Présentation</label><textarea id="veD" rows="3" placeholder="Spécialités, équipements, ce qui vous distingue…">${esc(V.desc||'')}</textarea>
     <div class="row"><div><label for="veH">Horaires</label><input id="veH" value="${esc(V.horaires||'')}" placeholder="ex. : 7 j/7, 24 h/24"></div></div>
-    <label class="chk"><input type="checkbox" id="veU" ${V.urg?'checked':''}> ${isOff()?'Pharmacie de garde 24 h/24':'Urgences 24 h/24'}</label><label class="chk"><input type="checkbox" id="veR" ${V.rdv??true?'checked':''}> ${isOff()?'Accepter les réservations de produits et les ordonnances envoyées':'Accepter les demandes de rendez-vous'}</label><label class="chk"><input type="checkbox" id="veT" ${V.showTel??true?'checked':''}> Afficher le téléphone et l’e-mail de la fiche</label>
+    <label class="chk"><input type="checkbox" id="veU" ${V.urg?'checked':''}> ${isOff()?'Pharmacie de garde 24 h/24':'Urgences 24 h/24'}</label><label class="chk"><input type="checkbox" id="veR" ${V.rdv??true?'checked':''}> ${isOff()?'Accepter les réservations de produits et les ordonnances envoyées':'Accepter les demandes de rendez-vous'}</label><label class="chk"><input type="checkbox" id="veT" ${V.showTel??true?'checked':''}> Afficher le téléphone de la fiche</label><label class="chk"><input type="checkbox" id="veM" ${(V.showMail??V.showTel??true)?'checked':''}> Afficher l’e-mail de la fiche</label>
     </fieldset><div class="act" style="justify-content:flex-start;align-items:center">${edBtns('vitE',!!S.B.vitrine,{save:'Enregistrer la vitrine'})}${pub?'<span class="tag">Visible dans l’annuaire</span>':''}</div>`
    :'<p class="muted" style="margin:0">Complétez et enregistrez d’abord la fiche de l’établissement (Réception et facturation › Administration) : la vitrine publique est construite à partir d’elle.</p>'}</section>`}
 async function vitESave(){const e=S.B.etab;if(!e?.nomE){toast('Enregistrez d’abord la fiche de l’établissement.');return false}
-  const V={pub:$('#veP').checked,desc:$('#veD').value.trim(),horaires:$('#veH').value.trim(),urg:$('#veU').checked,rdv:$('#veR').checked,showTel:$('#veT').checked};
+  const V={pub:$('#veP').checked,desc:$('#veD').value.trim(),horaires:$('#veH').value.trim(),urg:$('#veU').checked,rdv:$('#veR').checked,showTel:$('#veT').checked,showMail:$('#veM').checked};
   if(V.pub&&!e.prov&&e.pays==='CD'){toast('Indiquez la province (et si possible la zone de santé) dans la fiche, pour qu’on vous trouve.');return false}
   await mutate(B=>{B.vitrine=V});await vitEPush();toast(V.pub?'Établissement publié dans l’annuaire.':'Établissement retiré de l’annuaire.')}
 async function vitEPush(){const V=S.B.vitrine,e=S.B.etab;if(!V||!e)return;if(!V.pub){await db.doc(anP.etab(S.eid)).delete();return}
   await db.doc(anP.etab(S.eid)).set({eid:S.eid,...(S.B.logo?{photo:S.B.logo.data}:{}),nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
-    tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:isOff(),maj:now()})}
+    tel:V.showTel?e.tel||'':'',email:(V.showMail??V.showTel)?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:isOff(),maj:now()})}
 /* exemples fictifs pour essayer l'Espace */
 async function hubDemo(){const t=now(),E=[
   {eid:'demo-e1',nomE:'Clinique La Colombe (exemple)',sigle:'CLC',typeE:'Clinique',aut:'Privé',pays:'CD',prov:'Kinshasa',zs:'Gombe',ville:'Kinshasa',adr:'Avenue de l’Équateur 12',lits:'40',services:'Maternité, pédiatrie, laboratoire, échographie',tel:'+243 81 000 0001',desc:'Clinique familiale orientée mère et enfant.',horaires:'7 j/7, 24 h/24',urg:true,rdv:true},
@@ -1551,6 +1551,7 @@ async function hubAct(a,b){const H=S.hub,i=b.dataset.i,R=i&&db.peek(anP.req(i));
   if(a==='hubOpenReq'){H.open=H.open===i?null:i;if(H.open&&R)await reqSeen(R);H.keepY=true;renderHub();return}
   if(a==='hubAcc')return accDlg(R);
   if(a==='hubRef'){if(!await ask('Refuser la demande',`Refuser la demande de ${R.deNom} ?`))return;const x=db.peek(anP.req(i));x.statut='refusée';x.msgs.push({par:S.u,nom:myReplyName(x),at:now(),txt:'Demande refusée.'});await reqWrite(x);await reqSeen(x);H.keepY=true;renderHub();return}
+  if(a==='hubReqDel'){if(!await ask('Supprimer la conversation ?','Cette demande et ses messages seront effacés, pour vous comme pour l’autre personne. Utile notamment si son compte ou l’établissement concerné n’existe plus.'))return;await db.doc(anP.req(i)).delete();if(H.open===i)H.open=null;H.keepY=true;renderHub();return toast('Conversation supprimée.')}
   if(a==='hubCancel'){if(!await ask('Annuler la demande','Annuler cette demande ?'))return;const x=db.peek(anP.req(i));x.statut='annulée';await reqWrite(x);await reqSeen(x);H.keepY=true;renderHub();return}
   if(a==='hubInvite')return hubInvite(R);
   if(a==='hubVit')return hubVit(b.dataset.e);
@@ -1611,7 +1612,7 @@ const dn=k=>k==='ADM'?'Leadership':DEPTS[k]?.s||k;
 function anFin(X){const{revR,pays,annR,D,B,R}=X,fact=revR.reduce((s,x)=>s+x.v,0),enc=pays.filter(p=>p.montant>0).reduce((s,p)=>s+p.montant,0),rmb=-pays.filter(p=>p.montant<0).reduce((s,p)=>s+p.montant,0);
   const due=D.filter(d=>d.statut!=='clos').reduce((s,d)=>s+Math.max(0,reste(d)),0),imp=D.filter(d=>d.clotAdm&&inR(d.clotAdm.at,R)).reduce((s,d)=>s+(d.clotAdm.impaye||0),0),nd=new Set(revR.map(x=>x.dept)).size;
   return{fact,enc,rmb,due,imp,annN:annR.length,annV:annR.reduce((s,l)=>s+l.total,0),
-    byDept:top(groupSum(revR,x=>x.dept),20).map(([k,v])=>[dn(k),v,DEPTS[k]?.c]),
+    byDept:top(groupSum(revR,x=>x.dept),20).map(([k,v])=>[dn(k),v,DC(k)]),
     perDay:groupSum(pays.filter(p=>p.montant>0),p=>p.at.slice(0,10),p=>p.montant),factDay:groupSum(revR,x=>x.at),
     topActs:top(groupSum(revR,x=>x.lib),10),topQty:groupSum(revR,x=>x.lib,x=>x.qty),
     modes:top(groupSum(pays.filter(p=>p.montant>0),p=>p.mode||'Espèces',p=>p.montant),8)}}
@@ -1623,7 +1624,7 @@ function anFre(X){const{inD,B,R,D}=X,pids=new Set(inD.map(d=>d.pid)),P=[...pids]
   const ages=AGES.map(([l,a,b])=>[l,P.filter(p=>{const y=yrs(p.naissance);return y!=null&&y>=a&&y<=b}).length]);
   const iss=groupSum(inD.filter(d=>d.clotMed?.issue),d=>d.clotMed.issue,()=>1),urg=inD.filter(d=>d.orient?.[0]?.dept==='URG').length;
   return{n:inD.length,pat:pids.size,newP,open:D.filter(d=>d.statut!=='clos').length,perDay:groupSum(inD,d=>d.ouvert.slice(0,10),()=>1),
-    byDept:DK.filter(k=>k!=='REC').map(k=>[dn(k),inD.filter(d=>d.depts.includes(k)).length,DEPTS[k].c]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),
+    byDept:DK.filter(k=>k!=='REC').map(k=>[dn(k),inD.filter(d=>d.depts.includes(k)).length,DC(k)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),
     sexe:[['Femmes',P.filter(p=>p.sexe==='F').length,'#db2777'],['Hommes',P.filter(p=>p.sexe!=='F').length,'#0b4f6c']],ages,adm:adm.length,dms,nightsR,lits,occ,dur,iss:top(iss,8),urg,
     motifs:top(groupSum(inD,d=>normDx(d.orient?.[0]?.motif)||null,()=>1),10)}}
 function anPat(X){const{inD}=X,m={},disp={},bd={};
@@ -1636,16 +1637,20 @@ function anRH(X){const{B,R,D}=X,M=X.M||S.meta.members,inv=Object.keys(S.meta.inv
     for(const c of Object.values(d.clin||{})){if(inR(c.at,R)&&c.diagnostic!==undefined)bump(c.par,'clin');for(const n of c.notes||[])if(inR(n.at,R))bump(n.par,'clin')}}
   const cats=groupSum(Object.keys(M).map(u=>B.staff?.[u]?.cat||'Non renseignée'),x=>x,()=>1);
   return{n:Object.keys(M).length,adm:Object.values(M).filter(x=>x.admin).length,med:Object.values(M).filter(x=>x.med).length,inv,
-    byDept:DK.map(k=>[dn(k),Object.values(M).filter(x=>x.depts?.includes(k)).length,DEPTS[k].c]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),cats:top(cats,12),
+    byDept:DK.map(k=>[dn(k),Object.values(M).filter(x=>x.depts?.includes(k)).length,DC(k)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),cats:top(cats,12),
     act:Object.entries(act).filter(([u])=>M[u]).sort((a,b)=>(b[1].act+b[1].dos+b[1].clin)-(a[1].act+a[1].dos+a[1].clin)),prof:Object.keys(M).filter(u=>B.staff?.[u]).length}}
 function anSat(X){const{D,R}=X,av=D.filter(d=>d.satis&&inR(d.satis.at,R)),n=av.length,moy=n?av.reduce((s,d)=>s+d.satis.note,0)/n:0,reco=av.filter(d=>d.satis.reco==='Oui').length;
   const miss=D.filter(d=>d.statut==='clos'&&!d.satis&&inR(d.clotAdm?.at,R)).sort((a,b)=>b.clotAdm.at.localeCompare(a.clotAdm.at));
-  const byDept=DK.filter(k=>k!=='REC').map(k=>{const l=av.filter(d=>d.depts.includes(k));return[dn(k),l.length?l.reduce((s,d)=>s+d.satis.note,0)/l.length:0,DEPTS[k].c,l.length]}).filter(x=>x[3]);
-  return{n,moy,reco,dist:[5,4,3,2,1].map(k=>[k+' étoile'+(k>1?'s':''),av.filter(d=>d.satis.note===k).length,k>=4?'#0b7a75':k===3?'#d97706':'#c62828']),
+  const byDept=DK.filter(k=>k!=='REC').map(k=>{const l=av.filter(d=>d.depts.includes(k));return[dn(k),l.length?l.reduce((s,d)=>s+d.satis.note,0)/l.length:0,DC(k),l.length]}).filter(x=>x[3]);
+  return{n,moy,reco,dist:[5,4,3,2,1].map(k=>[k+' étoile'+(k>1?'s':''),av.filter(d=>d.satis.note===k).length,k>=4?'#0aac23':k===3?'#fbb315':'#dc3c3d']),
     com:av.filter(d=>d.satis.com).sort((a,b)=>b.satis.at.localeCompare(a.satis.at)).slice(0,6),miss,closN:D.filter(d=>d.clotAdm&&inR(d.clotAdm.at,R)).length,byDept}}
 const stars=n=>'★★★★★'.slice(0,Math.round(n))+'☆☆☆☆☆'.slice(0,5-Math.round(n));
 /* ---------- visuels des analyses (SVG/HTML, sans bibliothèque : fonctionnent hors ligne) ---------- */
-const PAL=['#0b7a75','#d97706','#c62828','#0b4f6c','#7c3aed','#db2777','#15803d','#475569','#0891b2','#a16207'];
+/* palette des graphiques : 8 teintes vérifiées (lisibilité daltonisme et contraste), avec des teintes propres au mode sombre */
+const PALL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'],PALD=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
+const isDark=()=>document.documentElement.dataset.theme==='dark',SLOT=n=>(isDark()?PALD:PALL)[n],GRAYC=()=>isDark()?'#8a9ba2':'#7b8a91';
+const DCM={REC:0,CON:2,URG:7,MAT:4,LAB:6,PHA:5,HOS:3,IMG:1},DCX={DEN:'#a0703c',OPH:'#3f9c9a',ORL:'#5b8def',BLO:'#9a5b34',REA:'#c2417e',MOR:null,INF:'#8b74e8',DIS:null},DC=k=>k in DCM?SLOT(DCM[k]):DCX[k]||GRAYC();
+const PAL=new Proxy(PALL,{get:(t,k)=>typeof k==='string'&&/^\d+$/.test(k)?(isDark()?PALD:PALL)[k]??GRAYC():t[k]});
 const bkMode=R=>R.days<=31?'d':R.days<=200?'w':'m';
 const bkOf=(iso,m)=>{if(m==='d')return iso.slice(0,10);if(m==='m')return iso.slice(0,7);const t=new Date(iso.slice(0,10)+'T12:00'),wd=(t.getDay()+6)%7;return dIso(t.getTime()-wd*dayMs)};
 const bkKeys=(R,m)=>{const ks=[];for(let t=Date.parse(R.from+'T12:00');t<=Date.parse(R.to+'T12:00');t+=dayMs){const k=bkOf(dIso(t),m);if(ks.at(-1)!==k)ks.push(k)}return ks};
@@ -1661,32 +1666,32 @@ function combo(R,items,groups,o={}){const m=bkMode(R),K=bkKeys(R,m),W=660,H=200,
   const bars=K.map((k,i)=>{let acc=0;return groups.map(([g,l,c],j)=>{const v=M[i][j];if(!v)return'';const y0=y(acc+v),h=y(acc)-y0;acc+=v;return`<rect x="${(pl+i*cw+cw*.14).toFixed(1)}" y="${y0.toFixed(1)}" width="${(cw*.72).toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"><title>${esc(bkLab(k,m))} · ${esc(l)} : ${vfmt(v,o)}</title></rect>`}).join('')}).join('');
   const pts=K.map((k,i)=>`${(pl+i*cw+cw/2).toFixed(1)},${yc(cum[i]).toFixed(1)}`).join(' ');
   return`<figure class="tch"><svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="${esc(o.title||'')}"><line x1="${pl}" x2="${W-pr}" y1="${H}" y2="${H}" stroke="var(--line)"/>${[.5,1].map(f=>`<line x1="${pl}" x2="${W-pr}" y1="${y(max*f)}" y2="${y(max*f)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${pl+2}" y="${y(max*f)-3}" font-size="10" fill="var(--mute)">${vfmt(max*f,o)}</text>`).join('')}
-   ${bars}${o.cum===false?'':`<polyline points="${pts}" fill="none" stroke="#0b2f3a" stroke-width="2"/><text x="${W-pr+4}" y="${yc(cmax)+4}" font-size="10.5" fill="#0b2f3a" font-weight="600">cumul</text><text x="${W-pr+4}" y="${yc(cmax)+16}" font-size="10.5" fill="#0b2f3a">${vfmt(cmax,o)}</text>`}
+   ${bars}${o.cum===false?'':`<polyline points="${pts}" fill="none" style="stroke:var(--ink)" stroke-width="2"/><text x="${W-pr+4}" y="${yc(cmax)+4}" font-size="10.5" style="fill:var(--ink)" font-weight="600">cumul</text><text x="${W-pr+4}" y="${yc(cmax)+16}" font-size="10.5" style="fill:var(--ink)">${vfmt(cmax,o)}</text>`}
    ${K.map((k,i)=>i%step?'':`<text x="${(pl+i*cw+cw/2).toFixed(1)}" y="${H+15}" font-size="10.5" text-anchor="middle" fill="var(--mute)">${esc(bkLab(k,m))}</text>`).join('')}</svg>
-   ${legend(groups.map(([,l,c])=>[l,c]).concat(o.cum===false?[]:[['Cumul (échelle de droite)','#0b2f3a']]))}<figcaption>Barres ${bkName(m)}${o.note?' · '+o.note:''}</figcaption></figure>`}
+   ${legend(groups.map(([,l,c])=>[l,c]).concat(o.cum===false?[]:[['Cumul (échelle de droite)',isDark()?'#e2edef':'#0b2f3a']]))}<figcaption>Barres ${bkName(m)}${o.note?' · '+o.note:''}</figcaption></figure>`}
 /* anneau avec chiffre central */
 function donut(rows,center,sub,o={}){rows=rows.filter(r=>r[1]>0);const T=rows.reduce((s,r)=>s+r[1],0);if(!T)return`<p class="empty">${o.empty||'Pas de données sur la période.'}</p>`;
   const r=54,C=2*Math.PI*r;let off=0;
-  return`<div class="donut"><svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="${esc(o.title||'')}"><circle cx="70" cy="70" r="${r}" fill="none" stroke="#eef3f4" stroke-width="20"/>
-   ${rows.map(([l,v,c])=>{const len=v/T*C,s=`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"><title>${esc(l)} : ${vfmt(v,o)} (${Math.round(v/T*100)} %)</title></circle>`;off+=len;return s}).join('')}
+  return`<div class="donut"><svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="${esc(o.title||'')}"><circle cx="70" cy="70" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="20"/>
+   ${rows.map(([l,v,c])=>{const len=v/T*C,g=rows.length>1?Math.min(1.6,len/3):0,s=`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${c||GRAYC()}" stroke-width="20" stroke-dasharray="${(len-g).toFixed(2)} ${(C-len+g).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"><title>${esc(l)} : ${vfmt(v,o)} (${Math.round(v/T*100)} %)</title></circle>`;off+=len;return s}).join('')}
    <text x="70" y="70" text-anchor="middle" font-size="${String(center).length>6?17:22}" font-weight="700" fill="var(--ink)" font-family="Outfit,Inter,sans-serif">${esc(center)}</text><text x="70" y="88" text-anchor="middle" font-size="10.5" fill="var(--mute)">${esc(sub||'')}</text></svg>
-   <ul class="dl">${rows.map(([l,v,c])=>`<li><i style="background:${c}"></i><span>${esc(l)}</span><b>${vfmt(v,o)}</b><small>${Math.round(v/T*100)} %</small></li>`).join('')}</ul></div>`}
+   <ul class="dl">${rows.map(([l,v,c])=>`<li><i style="background:${c||GRAYC()}"></i><span>${esc(l)}</span><b>${vfmt(v,o)}</b><small>${Math.round(v/T*100)} %</small></li>`).join('')}</ul></div>`}
 /* jauge semi-circulaire */
-function gauge(f,big,sub,o={}){f=Math.max(0,Math.min(1,f||0));const c=o.color||(f>=(o.good??.8)?'#0b7a75':f>=(o.mid??.5)?'#d97706':'#c62828'),r=70,L=Math.PI*r;
+function gauge(f,big,sub,o={}){f=Math.max(0,Math.min(1,f||0));const c=o.color||(f>=(o.good??.8)?'#0aac23':f>=(o.mid??.5)?'#fbb315':'#dc3c3d'),r=70,L=Math.PI*r;
   return`<div class="gauge"><svg viewBox="0 0 180 104" role="img" aria-label="${esc(o.title||'')} : ${esc(big)}"><path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="#eef3f4" stroke-width="18" stroke-linecap="round"/>
    <path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="${c}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(L*f).toFixed(1)} ${L.toFixed(1)}"/>
    <text x="90" y="82" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)" font-family="Outfit,Inter,sans-serif">${esc(big)}</text></svg><div class="gl"><b>${esc(o.title||'')}</b><small>${sub||''}</small></div></div>`}
 /* pyramide des âges */
 function pyramid(rows){const max=Math.max(1,...rows.flatMap(r=>[r[1],r[2]]));
-  return`<div class="pyr"><div class="pyh"><span style="color:#0b4f6c">Hommes</span><span></span><span style="color:#db2777">Femmes</span></div>${[...rows].reverse().map(([l,h,f])=>`<div class="pyrw"><span class="pb l"><i style="width:${h/max*100}%"></i><b>${h||''}</b></span><span class="pyl">${esc(l)}</span><span class="pb r"><i style="width:${f/max*100}%"></i><b>${f||''}</b></span></div>`).join('')}</div>`}
+  return`<div class="pyr"><div class="pyh"><span style="color:${SLOT(0)}">Hommes</span><span></span><span style="color:${SLOT(4)}">Femmes</span></div>${[...rows].reverse().map(([l,h,f])=>`<div class="pyrw"><span class="pb l"><i style="width:${h/max*100}%"></i><b>${h||''}</b></span><span class="pyl">${esc(l)}</span><span class="pb r"><i style="width:${f/max*100}%"></i><b>${f||''}</b></span></div>`).join('')}</div>`}
 /* carte de chaleur */
 function heat(rowL,colL,M,o={}){const max=Math.max(1,...M.flat()),base=o.color||[11,122,117];
-  return`<div class="scroll"><table class="heat"><thead><tr><th></th>${colL.map(c=>`<th>${esc(c)}</th>`).join('')}${o.total?'<th class="m">Total</th>':''}</tr></thead><tbody>${rowL.map((r,i)=>`<tr><th scope="row">${esc(r)}</th>${M[i].map((v,j)=>{const a=v?.12+.88*v/max:0;return`<td style="background:${v?`rgba(${base.join(',')},${a.toFixed(2)})`:'#f6f9f9'};color:${a>.55?'#fff':'var(--ink)'}" title="${esc(r)} · ${esc(colL[j])} : ${v}">${v||''}</td>`}).join('')}${o.total?`<td class="m"><b>${M[i].reduce((a,b)=>a+b,0)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+  return`<div class="scroll"><table class="heat"><thead><tr><th></th>${colL.map(c=>`<th>${esc(c)}</th>`).join('')}${o.total?'<th class="m">Total</th>':''}</tr></thead><tbody>${rowL.map((r,i)=>`<tr><th scope="row">${esc(r)}</th>${M[i].map((v,j)=>{const a=v?.12+.88*v/max:0;return`<td style="background:${v?`rgba(${base.join(',')},${a.toFixed(2)})`:'var(--hz)'};color:${a>.55?'#fff':'var(--ink)'}" title="${esc(r)} · ${esc(colL[j])} : ${v}">${v||''}</td>`}).join('')}${o.total?`<td class="m"><b>${M[i].reduce((a,b)=>a+b,0)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>`}
 /* gaufre : 100 carrés */
 function waffle(rows,o={}){rows=rows.filter(r=>r[1]>0);const T=rows.reduce((s,r)=>s+r[1],0);if(!T)return'<p class="empty">Pas de données.</p>';
   let cells=rows.map(([l,v,c])=>({l,c,n:Math.round(v/T*100)}));let diff=100-cells.reduce((s,x)=>s+x.n,0);cells[0].n+=diff;
   const sq=cells.flatMap(x=>Array(Math.max(0,x.n)).fill(x));
-  return`<div class="waf"><div class="wg" role="img" aria-label="${esc(o.title||'')}">${sq.map(x=>`<i style="background:${x.c}" title="${esc(x.l)}"></i>`).join('')}</div><ul class="dl">${rows.map(([l,v,c])=>`<li><i style="background:${c}"></i><span>${esc(l)}</span><b>${nf0.format(v)}</b><small>${Math.round(v/T*100)} %</small></li>`).join('')}</ul></div><p class="muted" style="font-size:12px;margin:6px 0 0">1 carré = 1 %</p>`}
+  return`<div class="waf"><div class="wg" role="img" aria-label="${esc(o.title||'')}">${sq.map(x=>`<i style="background:${x.c}" title="${esc(x.l)}"></i>`).join('')}</div><ul class="dl">${rows.map(([l,v,c])=>`<li><i style="background:${c||GRAYC()}"></i><span>${esc(l)}</span><b>${nf0.format(v)}</b><small>${Math.round(v/T*100)} %</small></li>`).join('')}</ul></div><p class="muted" style="font-size:12px;margin:6px 0 0">1 carré = 1 %</p>`}
 /* barres 100 % empilées */
 function stack100(rows,segs){if(!rows.length)return'<p class="empty">Pas de données.</p>';
   return`${legend(segs.map(([,l,c])=>[l,c]))}<div class="s1">${rows.map(([l,vals,n])=>{const T=vals.reduce((a,b)=>a+b,0)||1;return`<div class="s1r"><span class="hbl" title="${esc(l)}">${esc(l)}</span><span class="s1b">${vals.map((v,i)=>v?`<i style="width:${v/T*100}%;background:${segs[i][2]}" title="${esc(segs[i][1])} : ${v} (${Math.round(v/T*100)} %)">${v/T>=.12?Math.round(v/T*100)+' %':''}</i>`:'').join('')}</span><span class="hbv">${n??T}</span></div>`}).join('')}</div>`}
@@ -1706,9 +1711,9 @@ function barTable(head,rows,o={}){const mx=head.map((_,j)=>Math.max(1,...rows.ma
   return`<div class="scroll"><table class="btab"><thead><tr><th>${esc(o.first||'')}</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${head.map((h,j)=>{const v=r[j+1];return`<td><span class="ib"><i style="width:${(v/mx[j]*100).toFixed(0)}%;background:${PAL[j%PAL.length]}"></i></span><b>${o.money?.[j]?fmt(v):nf0.format(v)}</b></td>`}).join('')}</tr>`).join('')||`<tr><td colspan="${head.length+1}" class="empty">Aucune donnée sur la période.</td></tr>`}</tbody></table></div>`}
 /* ---------- tableau de bord (visuels variés) ---------- */
 const kpiA=(l,v,sub,acc,m)=>`<div class="card kpi${m?' m':''}"${acc&&!m?` style="border-top:4px solid ${acc}"`:''}><div class="l">${l}</div><div class="v${kvC(v)}">${v}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
-const ISSC={'Guéri':'#0b7a75','Amélioré':'#15803d','Transféré':'#d97706','Référé':'#d97706','Sorti contre avis médical':'#a16207','Évadé':'#a16207','Décédé':'#475569'};
+const ISSC=new Proxy({},{get:(t,k)=>({'Guéri':SLOT(2),'Amélioré':SLOT(0),'Transféré':SLOT(1),'Référé':SLOT(1),'Sorti contre avis médical':SLOT(3),'Évadé':SLOT(3),'Décédé':GRAYC()})[k]});
 const topGroups=(items,n=6)=>{const m=groupSum(items,x=>x.g,x=>x.v),ks=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k])=>k),keep=ks.slice(0,n);
-  const out=keep.map(k=>[k,dn(k),DEPTS[k]?.c||PAL[keep.indexOf(k)%PAL.length]]);if(ks.length>n){for(const x of items)if(!keep.includes(x.g))x.g='_';out.push(['_','Autres','#94a3b8'])}return out};
+  const out=keep.map(k=>[k,dn(k),DC(k)||PAL[keep.indexOf(k)%PAL.length]]);if(ks.length>n){for(const x of items)if(!keep.includes(x.g))x.g='_';out.push(['_','Autres',GRAYC()])}return out};
 function anPat2(X){const M={};for(const d of X.inD){const seen=new Set(),p=pat(d.pid);for(const[k,c]of Object.entries(d.clin||{}))for(const dx of[c.diagnostic,...(c.notes||[]).map(n=>n.diagnostic)]){const v=normDx(dx);if(!v)continue;const key=v.toLowerCase();if(seen.has(key))continue;seen.add(key);
   const e=M[key]??={label:v[0].toUpperCase()+v.slice(1),total:0,cells:{},dos:[]};e.total++;e.cells[k]=(e.cells[k]||0)+1;e.dos.push({d,p})}}
   return Object.values(M).sort((a,b)=>b.total-a.total)}
@@ -1723,14 +1728,14 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
   let body='';
   if(isOff()&&['syn','fre','prod','presc'].includes(s))body=anOff(s,X,R,card,hm);
   if(s==='syn'&&!isOff()){const f=anFin(X),q=anFre(X),sa=anSat(X),pa=anPat2(X),it=X.inD.map(d=>({at:d.ouvert,g:d.orient?.[0]?.dept||'REC',v:1})),gr=topGroups(it,5),rec=f.fact?(f.enc-f.rmb)/f.fact:0;
-    body=`<div class="kpis">${kpiA('Dossiers ouverts',nf0.format(q.n),`${nf0.format(q.pat)} patients, dont ${nf0.format(q.newP)} nouveaux`,null,1)}${kpiA('Facturé',fmt(f.fact),fc(f.fact),'#0b4f6c')}${kpiA('Encaissé net',fmt(f.enc-f.rmb),fc(f.enc-f.rmb),'#0b7a75')}${kpiA('Reste à encaisser',fmt(f.due),'dossiers en cours','#d97706')}</div>
+    body=`<div class="kpis">${kpiA('Dossiers ouverts',nf0.format(q.n),`${nf0.format(q.pat)} patients, dont ${nf0.format(q.newP)} nouveaux`,null,1)}${kpiA('Facturé',fmt(f.fact),fc(f.fact),SLOT(0))}${kpiA('Encaissé net',fmt(f.enc-f.rmb),fc(f.enc-f.rmb),SLOT(2))}${kpiA('Reste à encaisser',fmt(f.due),'dossiers en cours',SLOT(1))}</div>
      <div class="grid2 g21">${card('Fréquentation et cumul des dossiers',combo(R,it,gr,{title:'Dossiers ouverts'}),'Par service d’entrée')}
-      <section class="card"><h2>Indicateurs clés</h2><div class="gauges">${gauge(rec,pct(f.enc-f.rmb,f.fact),'encaissé net ÷ facturé',{title:'Recouvrement'})}${gauge(sa.moy/5,sa.n?nf2.format(sa.moy)+'/5':'—',sa.n?`${sa.n} avis`:'aucun avis',{title:'Satisfaction'})}${q.occ!=null?gauge(q.occ,Math.round(q.occ*100)+' %',`${q.lits} lits`,{title:'Occupation des lits',good:.85,mid:.4,color:'#0b4f6c'}):''}</div></section></div>
+      <section class="card"><h2>Indicateurs clés</h2><div class="gauges">${gauge(rec,pct(f.enc-f.rmb,f.fact),'encaissé net ÷ facturé',{title:'Recouvrement'})}${gauge(sa.moy/5,sa.n?nf2.format(sa.moy)+'/5':'—',sa.n?`${sa.n} avis`:'aucun avis',{title:'Satisfaction'})}${q.occ!=null?gauge(q.occ,Math.round(q.occ*100)+' %',`${q.lits} lits`,{title:'Occupation des lits',good:.85,mid:.4,color:SLOT(0)}):''}</div></section></div>
      <div class="grid2">${card('Issue des prises en charge',donut(q.iss.map(([l,v],i)=>[l,v,ISSC[l]||PAL[i]]),nf0.format(q.iss.reduce((a,b)=>a+b[1],0)),'clôtures',{empty:'Aucune clôture médicale sur la période.'}))}
-      ${card('Pathologies les plus fréquentes',hbars(pa.slice(0,6).map(e=>[e.label,e.total,'#0b7a75',Object.entries(e.cells).sort((a,b)=>b[1]-a[1]).map(([k])=>dn(k))[0]]),{empty:'Aucun diagnostic sur la période.'}))}</div>`}
+      ${card('Pathologies les plus fréquentes',hbars(pa.slice(0,6).map(e=>[e.label,e.total,SLOT(2),Object.entries(e.cells).sort((a,b)=>b[1]-a[1]).map(([k])=>dn(k))[0]]),{empty:'Aucun diagnostic sur la période.'}))}</div>`}
   if(s==='fin'){const f=anFin(X),it=X.revR.map(x=>({at:x.at,g:x.dept,v:x.v})),gr=topGroups(it,6),rec=f.fact?(f.enc-f.rmb)/f.fact:0,tot=f.byDept.reduce((s,r)=>s+r[1],0)||1;
     const acts=f.topActs.map(([l,v])=>[esc(l),v,f.topQty[l]||0]);
-    body=`<div class="kpis">${kpiA('Facturé',fmt(f.fact),fc(f.fact),null,1)}${kpiA('Encaissé',fmt(f.enc),fc(f.enc),'#0b7a75')}${kpiA('Remboursé',fmt(f.rmb),`net ${fmt(f.enc-f.rmb)}`,'#7c3aed')}${kpiA('Impayés à la clôture',fmt(f.imp),'dossiers clôturés sur la période','#c62828')}</div>
+    body=`<div class="kpis">${kpiA('Facturé',fmt(f.fact),fc(f.fact),null,1)}${kpiA('Encaissé',fmt(f.enc),fc(f.enc),SLOT(2))}${kpiA('Remboursé',fmt(f.rmb),`net ${fmt(f.enc-f.rmb)}`,SLOT(6))}${kpiA('Impayés à la clôture',fmt(f.imp),'dossiers clôturés sur la période',SLOT(7))}</div>
      <div class="grid2 g21">${card('Facturation par département et cumul',combo(R,it,gr,{money:1,title:'Facturé'}))}<section class="card"><h2>Recouvrement</h2>${gauge(rec,pct(f.enc-f.rmb,f.fact),`${fmt(f.enc-f.rmb)} sur ${fmt(f.fact)}`,{title:'Taux de recouvrement'})}
       <dl class="kv" style="margin-top:12px"><dt>Reste à encaisser</dt><dd>${fmt(f.due)}</dd><dt>Annulations</dt><dd>${nf0.format(f.annN)} · ${fmt(f.annV)}</dd><dt>Recette moyenne / dossier</dt><dd>${fmt(f.fact/Math.max(1,X.inD.length))}</dd></dl></section></div>
      <div class="grid2">${card('Modes de paiement',donut(f.modes.map(([l,v],i)=>[l,v,PAL[i]]),fmt(f.enc).replace(/,\d\d\s/,' '),'encaissé',{money:1}))}
@@ -1741,17 +1746,17 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
     const pyr=AGES.map(([l,a,b])=>[l,P.filter(p=>p.sexe!=='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length,P.filter(p=>p.sexe==='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length]);
     const K=bkKeys(R,hm),HD=DK.filter(k=>k!=='REC'&&X.inD.some(d=>d.depts.includes(k))),HM=HD.map(k=>K.map(b=>X.inD.filter(d=>d.depts.includes(k)&&bkOf(d.ouvert,hm)===b).length));
     const entry=groupSum(X.inD,d=>d.orient?.[0]?.dept||'REC',()=>1);
-    body=`<div class="kpis">${kpiA('Dossiers ouverts',nf0.format(q.n),`${nf0.format(q.n/R.days*(R.days>=7?7:1))} par ${R.days>=7?'semaine':'jour'} en moyenne`,null,1)}${kpiA('Patients reçus',nf0.format(q.pat),`dont ${nf0.format(q.newP)} nouveaux`,'#0b4f6c')}${kpiA('Durée moyenne de séjour',q.dms?nf2.format(q.dms)+' j':'—',`${nf0.format(q.adm)} hospitalisation(s)`,'#7c3aed')}${kpiA('Dossiers en cours',nf0.format(q.open),'à ce jour','#d97706')}</div>
+    body=`<div class="kpis">${kpiA('Dossiers ouverts',nf0.format(q.n),`${nf0.format(q.n/R.days*(R.days>=7?7:1))} par ${R.days>=7?'semaine':'jour'} en moyenne`,null,1)}${kpiA('Patients reçus',nf0.format(q.pat),`dont ${nf0.format(q.newP)} nouveaux`,SLOT(0))}${kpiA('Durée moyenne de séjour',q.dms?nf2.format(q.dms)+' j':'—',`${nf0.format(q.adm)} hospitalisation(s)`,SLOT(6))}${kpiA('Dossiers en cours',nf0.format(q.open),'à ce jour',SLOT(1))}</div>
      ${card('Arrivées et cumul',combo(R,it,gr,{title:'Arrivées'}),'Par service d’entrée')}
-     <div class="grid2" style="margin-top:14px">${card('Pyramide des âges des patients',pyramid(pyr))}<section class="card"><h2>Porte d’entrée et lits</h2>${donut(Object.entries(entry).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[dn(k),v,DEPTS[k]?.c||'#94a3b8']),nf0.format(q.n),'dossiers')}
-      <div style="margin-top:10px">${q.occ!=null?gauge(q.occ,Math.round(q.occ*100)+' %',`${nf0.format(q.nightsR)} nuitées · ${q.lits} lits`,{title:'Taux d’occupation des lits',good:.85,mid:.4,color:'#0b4f6c'}):'<p class="muted" style="font-size:13px">Renseignez le nombre de lits (Réception et facturation › Administration) pour suivre l’occupation.</p>'}</div></section></div>
+     <div class="grid2" style="margin-top:14px">${card('Pyramide des âges des patients',pyramid(pyr))}<section class="card"><h2>Porte d’entrée et lits</h2>${donut(Object.entries(entry).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[dn(k),v,DC(k)||GRAYC()]),nf0.format(q.n),'dossiers')}
+      <div style="margin-top:10px">${q.occ!=null?gauge(q.occ,Math.round(q.occ*100)+' %',`${nf0.format(q.nightsR)} nuitées · ${q.lits} lits`,{title:'Taux d’occupation des lits',good:.85,mid:.4,color:SLOT(0)}):'<p class="muted" style="font-size:13px">Renseignez le nombre de lits (Réception et facturation › Administration) pour suivre l’occupation.</p>'}</div></section></div>
      ${card(`Activité des départements ${bkName(hm)}`,HD.length?heat(HD.map(dn),K.map(k=>bkLab(k,hm)),HM,{total:1}):'<p class="empty">Pas de données.</p>','Nombre de dossiers passés par chaque département : plus la case est foncée, plus l’activité est forte')}
      <div class="grid2" style="margin-top:14px">${card('Motifs de venue les plus fréquents',hbars(q.motifs))}${card('Issue des prises en charge',donut(q.iss.map(([l,v],i)=>[l,v,ISSC[l]||PAL[i]]),nf0.format(q.iss.reduce((a,b)=>a+b[1],0)),'clôtures',{empty:'Aucune clôture médicale sur la période.'}))}</div>`}
   if(s==='pat'){const L=anPat2(X).filter(e=>!X.F.q||norm0(e.label).includes(norm0(X.F.q))),top=L.slice(0,12),withDx=X.inD.filter(d=>Object.values(d.clin||{}).some(c=>normDx(c.diagnostic))).length;
-    const cols=Object.entries(groupSum(top.flatMap(e=>Object.entries(e.cells).map(([k,v])=>({k,v}))),x=>x.k,x=>x.v)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>[k,dn(k),DEPTS[k]?.c||'#94a3b8']);
+    const cols=Object.entries(groupSum(top.flatMap(e=>Object.entries(e.cells).map(([k,v])=>({k,v}))),x=>x.k,x=>x.v)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>[k,dn(k),DC(k)||GRAYC()]);
     const K=bkKeys(R,hm==='d'?'w':hm),t8=L.slice(0,8),PM=t8.map(e=>K.map(b=>e.dos.filter(({d})=>bkOf(d.ouvert,hm==='d'?'w':hm)===b).length));
-    const AG=[['Moins de 15 ans','#0891b2',0,14],['15 – 49 ans','#0b7a75',15,49],['50 ans et plus','#a16207',50,200]];
-    body=`<div class="kpis">${kpiA('Dossiers avec diagnostic',nf0.format(withDx),`sur ${nf0.format(X.inD.length)} ouverts (${pct(withDx,X.inD.length)})`,null,1)}${kpiA('Diagnostics différents',nf0.format(L.length),'sur la période','#7c3aed')}${kpiA('Pathologie n° 1',top[0]?esc(top[0].label):'—',top[0]?`${top[0].total} cas · ${pct(top[0].total,withDx)} des dossiers`:'','#c62828')}</div>
+    const AG=[['Moins de 15 ans',SLOT(3),0,14],['15 – 49 ans',SLOT(2),15,49],['50 ans et plus','#a16207',50,200]];
+    body=`<div class="kpis">${kpiA('Dossiers avec diagnostic',nf0.format(withDx),`sur ${nf0.format(X.inD.length)} ouverts (${pct(withDx,X.inD.length)})`,null,1)}${kpiA('Diagnostics différents',nf0.format(L.length),'sur la période',SLOT(6))}${kpiA('Pathologie n° 1',top[0]?esc(top[0].label):'—',top[0]?`${top[0].total} cas · ${pct(top[0].total,withDx)} des dossiers`:'',SLOT(7))}</div>
      ${card('Classement des pathologies',top.length?rankBub(top,cols):'<p class="empty">Aucun diagnostic enregistré sur la période.</p>','Nombre de dossiers par pathologie et par département de prise en charge (taille des bulles = nombre de cas)')}
      <div class="grid2" style="margin-top:14px">${card(`Évolution ${bkName(hm==='d'?'w':hm)}`,t8.length?heat(t8.map(e=>e.label),K.map(k=>bkLab(k,hm==='d'?'w':hm)),PM,{total:1,color:[198,40,40]}):'<p class="empty">Pas de données.</p>')}
       ${card('Âge des patients par pathologie',stack100(t8.map(e=>[e.label,AG.map(([,,a,b])=>e.dos.filter(({p})=>(y=>y!=null&&y>=a&&y<=b)(yrs(p?.naissance))).length),e.total]),AG.map(([l,c])=>[l,l,c])))}</div>
@@ -1759,15 +1764,15 @@ function vAnalyses(){S.an=S.an||{p:'30',s:'syn'};const X=anApply(anData()),R=X.R
   if(s==='rh'){const h=anRH(X),M=X.M,inf={};for(const d of X.D)for(const l of Object.values(d.inf||{}))for(const x of l)if(inR(x.at,R)&&M[x.par])inf[x.par]=(inf[x.par]||0)+1;
     const DD=DK.map(k=>[dn(k),[Object.values(M).filter(x=>x.depts?.includes(k)&&x.med).length,Object.values(M).filter(x=>x.depts?.includes(k)&&!x.med).length]]).filter(r=>r[1][0]+r[1][1]);
     const users=[...new Set([...h.act.map(([u])=>u),...Object.keys(inf)])];
-    body=`<div class="kpis">${kpiA('Membres du personnel',nf0.format(h.n),`${h.inv} invitation(s) en attente`,null,1)}${kpiA('Médecins',nf0.format(h.med),pct(h.med,h.n)+' de l’effectif','#0b7a75')}${kpiA('Administrateurs',nf0.format(h.adm),'','#0b4f6c')}${kpiA('Profils prestataires renseignés',`${h.prof} / ${h.n}`,pct(h.prof,h.n),'#7c3aed')}</div>
-     <div class="grid2">${card('Catégories professionnelles',waffle(h.cats.map(([l,v],i)=>[l,v,l==='Non renseignée'?'#cbd5e1':PAL[i%PAL.length]])))}${card('Effectif par département',stack100(DD.map(([l,v])=>[l,v]),[['m','Médecins','#0b7a75'],['a','Autres membres','#94c9c4']]))}</div>
+    body=`<div class="kpis">${kpiA('Membres du personnel',nf0.format(h.n),`${h.inv} invitation(s) en attente`,null,1)}${kpiA('Médecins',nf0.format(h.med),pct(h.med,h.n)+' de l’effectif',SLOT(2))}${kpiA('Administrateurs',nf0.format(h.adm),'',SLOT(0))}${kpiA('Profils prestataires renseignés',`${h.prof} / ${h.n}`,pct(h.prof,h.n),SLOT(6))}</div>
+     <div class="grid2">${card('Catégories professionnelles',waffle(h.cats.map(([l,v],i)=>[l,v,l==='Non renseignée'?'#cbd5e1':PAL[i%PAL.length]])))}${card('Effectif par département',stack100(DD.map(([l,v])=>[l,v]),[['m','Médecins',SLOT(2)],['a','Autres membres','#94c9c4']]))}</div>
      <section class="card" style="margin-top:14px"><h2>Activité du personnel sur la période</h2>${barTable(['Dossiers ouverts','Actes saisis','Notes cliniques','Passages infirmiers','Encaissé'],users.map(u=>{const a=(h.act.find(x=>x[0]===u)||[,{dos:0,act:0,clin:0,enc:0}])[1];return[`<b>${esc(nameOf(u))}</b><br><small class="muted">${esc(S.B.staff?.[u]?.cat||u)}</small>`,a.dos,a.act,a.clin,inf[u]||0,a.enc]}),{first:'Membre',money:[0,0,0,0,1]})}</section>`}
   if(s==='sat'){const a=anSat(X),av=X.D.filter(d=>d.satis&&inR(d.satis.at,R)),sat=av.filter(d=>d.satis.note>=4).length;
-    const NC=['#c62828','#ef6c00','#d97706','#4d9e6a','#0b7a75'];
+    const NC=['#dc3c3d','#f18a59','#fbb315','#6cc06c','#0aac23'];
     const byD=DK.filter(k=>k!=='REC').map(k=>{const l=av.filter(d=>d.depts.includes(k));return[dn(k),[l.filter(d=>d.satis.note<=2).length,l.filter(d=>d.satis.note===3).length,l.filter(d=>d.satis.note>=4).length],l.length]}).filter(r=>r[2]);
     body=`<div class="grid2 g12"><section class="card"><h2>Note moyenne</h2>${gauge(a.moy/5,a.n?nf2.format(a.moy)+' / 5':'—',a.n?`<span class="stars">${stars(a.moy)}</span> · ${a.n} avis`:'aucun avis recueilli',{title:'Satisfaction globale'})}</section>
-      ${card((isOff()?'De la vente à la recommandation':'Du dossier clôturé à la recommandation'),funnel([['Dossiers clôturés',a.closN,'#0b4f6c'],['Avis recueillis',a.n,'#0891b2'],['Satisfaits (4–5 ★)',sat,'#0b7a75'],['Recommanderaient',a.reco,'#15803d']]))}</div>
-     <div class="grid2" style="margin-top:14px">${card('Répartition des notes',vcols([1,2,3,4,5].map((k,i)=>[k+' ★',av.filter(d=>d.satis.note===k).length,NC[i]])))}${card('Satisfaction par département',stack100(byD,[['b','Insatisfaits (1–2 ★)','#c62828'],['m','Moyens (3 ★)','#d97706'],['s','Satisfaits (4–5 ★)','#0b7a75']]))}</div>
+      ${card((isOff()?'De la vente à la recommandation':'Du dossier clôturé à la recommandation'),funnel([['Dossiers clôturés',a.closN,'#0e3d7e'],['Avis recueillis',a.n,'#1757ac'],['Satisfaits (4–5 ★)',sat,'#2370cd'],['Recommanderaient',a.reco,'#257de0']]))}</div>
+     <div class="grid2" style="margin-top:14px">${card('Répartition des notes',vcols([1,2,3,4,5].map((k,i)=>[k+' ★',av.filter(d=>d.satis.note===k).length,NC[i]])))}${card('Satisfaction par département',stack100(byD,[['b','Insatisfaits (1–2 ★)','#dc3c3d'],['m','Moyens (3 ★)','#fbb315'],['s','Satisfaits (4–5 ★)','#0aac23']]))}</div>
      <section class="card" style="margin-top:14px"><h2>Derniers commentaires</h2>${a.com.length?`<div class="list">${a.com.map(d=>`<div class="it" style="cursor:default"><span class="av">${d.satis.note}★</span><span><b>${esc(d.satis.com)}</b><small>${esc(pname(pat(d.pid)))} · ${esc(dD(d.satis.at))}${d.satis.reco?' · recommande : '+esc(d.satis.reco.toLowerCase()):''}</small></span></div>`).join('')}</div>`:'<p class="empty">Aucun commentaire sur la période.</p>'}</section>
      ${a.miss.length?`<section class="card" data-norep="1" style="margin-top:14px"><h2>${isOff()?'Recueillir l’avis des clients':'Recueillir l’avis des patients'}</h2><p class="muted" style="margin-top:0">${isOff()?'Ordonnances clôturées':'Dossiers clôturés'} sans avis : appelez le patient ou demandez-lui son avis à la sortie.</p>${sqBox('sat',sqF('sat',a.miss).length)}<div class="list">${sqF('sat',a.miss).slice(0,12).map(d=>`<div class="it" style="cursor:default">${patAv(pat(d.pid))}<span><b>${esc(pname(pat(d.pid)))}</b><small>${esc(d.id)} · clôturé le ${esc(dD(d.clotAdm.at))}${pat(d.pid)?.tel?' · '+esc(pat(d.pid).tel):''}</small></span><button class="btn s" data-a="satis" data-did="${esc(d.id)}">Saisir l’avis</button></div>`).join('')}</div></section>`:''}`}
   return head+demo+`<div class="anb">${body}</div>`}
@@ -1943,11 +1948,11 @@ function infCurve(L){const P=L.filter(x=>x.v?.t||x.v?.fc);if(P.length<2)return''
   const line=(k,y,c)=>{const pts=P.map((x,i)=>x.v?.[k]?[X(i),y(+x.v[k])]:null).filter(Boolean);return pts.length?`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${pts.map(p=>p.map(z=>z.toFixed(1)).join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="${c}"/>`).join('')}`:''};
   return`<figure class="tch icurve"><svg viewBox="0 0 ${W} ${H+18}" role="img" aria-label="Courbe de température et de pouls">
    <rect x="${pl}" y="${yT(42)}" width="${W-pl-pr}" height="${yT(38)-yT(42)}" fill="#fee2e2" opacity=".55"/>
-   ${[36,37,38,39,40].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yT(v)}" y2="${yT(v)}" stroke="var(--line)" stroke-dasharray="${v===38?'':'3 4'}"/><text x="${pl-6}" y="${yT(v)+4}" font-size="11" text-anchor="end" fill="#c62828">${v}°</text>`).join('')}
-   ${[60,100,140].map(v=>`<text x="${W-pr+6}" y="${yF(v)+4}" font-size="11" fill="#0b4f6c">${v}</text>`).join('')}
-   ${line('t',yT,'#c62828')}${line('fc',yF,'#0b4f6c')}
+   ${[36,37,38,39,40].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yT(v)}" y2="${yT(v)}" stroke="var(--line)" stroke-dasharray="${v===38?'':'3 4'}"/><text x="${pl-6}" y="${yT(v)+4}" font-size="11" text-anchor="end" fill="${SLOT(7)}">${v}°</text>`).join('')}
+   ${[60,100,140].map(v=>`<text x="${W-pr+6}" y="${yF(v)+4}" font-size="11" fill="${SLOT(0)}">${v}</text>`).join('')}
+   ${line('t',yT,SLOT(7))}${line('fc',yF,SLOT(0))}
    ${P.map((x,i)=>i%Math.ceil(n/8)?'':`<text x="${X(i).toFixed(1)}" y="${H+14}" font-size="10.5" text-anchor="middle" fill="var(--mute)">${new Date(x.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} ${x.at.slice(11,16)}</text>`).join('')}</svg>
-   <figcaption><span style="color:#c62828">●</span> Température (°C, échelle de gauche) · <span style="color:#0b4f6c">●</span> Pouls (bpm, échelle de droite) · bande rose : fièvre (≥ 38 °C)</figcaption></figure>`}
+   <figcaption><span style="color:${SLOT(7)}">●</span> Température (°C, échelle de gauche) · <span style="color:${SLOT(0)}">●</span> Pouls (bpm, échelle de droite) · bande rose : fièvre (≥ 38 °C)</figcaption></figure>`}
 function infTable(d,L,ALL){ALL=ALL||L;const d0=Date.parse(ALL[0].at.slice(0,10)+'T12:00'),day=x=>Math.round((Date.parse(x.at.slice(0,10)+'T12:00')-d0)/864e5)+1,groups=[];
   for(const x of L){const j=day(x),g=groups.at(-1);if(g&&g.j===j)g.n++;else groups.push({j,n:1,date:x.at.slice(0,10)})}
   const meds=[...new Map(L.flatMap(x=>(x.ttt||[]).filter(t=>t.m).map(t=>[t.m.trim().toLowerCase(),t.m.trim()]))).values()];
@@ -2054,7 +2059,7 @@ function vcRow(lbl,val){return val?`<div class="vcr"><span>${esc(lbl)}</span><b>
 function vcPerson(u){const pub=db.peek(anP.pre(u))||{},mine=u===S.u,mem=S.meta?.members?.[u],st=S.B?.staff?.[u]||{},pf=mine?(S.pfSaved||{}):{},pre=pf.pre||{},cli=pf.cli||{};
   const nom=pub.nomAff||(mine?myName():'')||idName(st)||mem?.nom||nameOf(u),photo=pub.photo||(mine?myPhoto():'')||mem?.ph||'';
   const cat=pub.cat||st.cat||pre.cat||'',spec=pub.spec||st.spec||pre.spec||'',d=pub.dispo||{};
-  const tel=pub.tel||(mem?st.tel:'')||(mine?pre.tel||cli.tel:'')||'',email=pub.email||(mem?st.email:'')||(mine?pre.email||cli.email:'')||'';
+  /* vitrine publiée : seuls les contacts que la personne a choisi d’afficher */const hasV=!!(pub.nomAff||pub.maj),tel=hasV?pub.tel||'':(mem?st.tel:'')||(mine?pre.tel||cli.tel:'')||'',email=hasV?pub.email||'':(mem?st.email:'')||(mine?pre.email||cli.email:'')||'';
   const roleHere=mem?[mem.admin?'Administrateur':'',mem.med?(isOff()?'Pharmacien':'Médecin'):''].filter(Boolean).join(' · ')||'Membre du personnel':'',svc=mem?(mem.depts||[]).map(k=>DEPTS[k]?.s||k).join(', '):'';
   const loc=where(pub.pays?pub:{...pre,...st}),profils=mine?[pf.roles?.cli&&'Client des soins de santé',pf.roles?.pre&&'Prestataire',pf.roles?.pro&&'Promoteur d’établissement'].filter(Boolean).join(' · '):'';
   return`<div class="vcard"><div class="vch">${avHtml(photo,nom,'av xl')}<div style="min-width:0"><h2 style="margin:0">${esc(nom)}</h2><p class="muted" style="margin:4px 0 0">${[cat,spec].filter(Boolean).map(esc).join(' · ')||(mine?'Votre profil':'Utilisateur SB4L')}</p>
@@ -2328,7 +2333,7 @@ async function efRequest(){const bad=pfCheck('etab');if(bad.length){toast('Fiche
   toast('Demande envoyée : la fiche sera mise à jour après autorisation (Leadership › Autorisations).')}
 async function vitEPushFor(eid,B){const V=B.vitrine,e=B.etab;if(!V||!e)return;if(!V.pub){await db.doc(anP.etab(eid)).delete();return}
   await db.doc(anP.etab(eid)).set({eid,...(B.logo?{photo:B.logo.data}:{}),nomE:e.nomE,sigle:e.sigle||'',typeE:e.typeE||'',aut:e.aut||'',confes:e.confes||'',pays:e.pays||'',prov:e.prov||'',zs:e.zs||'',aire:e.aire||'',ville:e.ville||'',commune:e.commune||'',adr:e.adr||'',gps:e.gps||'',lits:e.lits||'',services:e.services||'',
-    tel:V.showTel?e.tel||'':'',email:V.showTel?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:B.type==='officine',maj:now()})}
+    tel:V.showTel?e.tel||'':'',email:(V.showMail??V.showTel)?e.email||'':'',web:e.web||'',desc:V.desc,horaires:V.horaires,urg:V.urg,rdv:V.rdv,off:B.type==='officine',maj:now()})}
 async function metaNom(eid,nom){const m=db.peek(mP(eid));if(m&&nom&&m.nom!==nom){m.nom=nom;await db.doc(mP(eid)).set(m);if(eid===S.eid)S.meta=m}}
 async function fiDecide(id,ok){const r=(S.B.ficheReq||[]).find(x=>x.id===id);if(!r||r.statut!=='demandé')return;let motif='';
   if(ok){if(!await ask('Autoriser la modification ?',`La fiche de l’établissement sera mise à jour (${r.ch.length} rubrique(s)) et synchronisée avec le profil du propriétaire et la vitrine publique.`))return}
@@ -2643,7 +2648,7 @@ const CAT_OFF=[
 const PQUAL=['Médecin','Médecin spécialiste','Chirurgien-dentiste','Sage-femme','Infirmier(ère) titulaire','Autre prescripteur'];
 const AVIS=[['Conforme','g'],['Conforme avec réserves','o'],['Non conforme : délivrance refusée','r']];
 const ISS_OFF=['Délivrée en totalité','Délivrée partiellement','Non délivrée : rupture de stock','Non délivrée : refus pharmaceutique','Non délivrée : désistement du client'];
-const ISSC_OFF={'Délivrée en totalité':'#0b7a75','Délivrée partiellement':'#d97706','Non délivrée : rupture de stock':'#c62828','Non délivrée : refus pharmaceutique':'#7c3aed','Non délivrée : désistement du client':'#475569'};
+const ISSC_OFF=new Proxy({},{get:(t,k)=>({'Délivrée en totalité':SLOT(2),'Délivrée partiellement':SLOT(0),'Non délivrée : rupture de stock':SLOT(1),'Non délivrée : refus pharmaceutique':SLOT(4),'Non délivrée : désistement du client':GRAYC()})[k]});
 const CTRL=['Identité du patient et du prescripteur','Posologies et durées de traitement','Interactions médicamenteuses','Contre-indications et allergies','Doublons thérapeutiques'];
 /* base de produits préenregistrés (export fourni par l'officine, prix convertis en $ au taux de 2 360 FC) :
    code|libellé|prix de vente $|sur ordonnance|prix d'achat $|laboratoire ou fournisseur — prix 0 = prix variable, à fixer dans Tarifs */
@@ -4184,38 +4189,38 @@ const AN_S_OFF=[['syn','Synthèse'],['fin','Finances'],['fre','Activité'],['pro
 const AN_FILT_OFF={syn:['otype','sexe','age'],fin:['otype','type','mode'],fre:['otype','sexe','age'],prod:['pcat','otype'],presc:['q2','pq'],rh:['dept','role','cat'],sat:['otype','note','reco','sexe']};
 const anTabs=()=>isOff()?AN_S_OFF:AN_S;
 const anFilt=s=>(isOff()?AN_FILT_OFF:AN_FILT)[s]||[];
-const OTC=[['ord','Avec ordonnance','#0b7a75'],['libre','Sans ordonnance','#d97706']];
+const OTC=[['ord','Avec ordonnance',SLOT(2)],['libre','Sans ordonnance',SLOT(1)]];
 function anOff(s,X,R,card,hm){const f=anFin(X),inD=X.inD,P=[...new Set(inD.map(d=>d.pid))].map(id=>S.B.patients[id]).filter(Boolean);
   const it=inD.map(d=>({at:d.ouvert,g:d.ord?.type||'ord',v:1})),n=inD.length,nO=inD.filter(d=>!isLibre(d)).length;
   const presc=inD.filter(d=>!isLibre(d)),pres=presc.flatMap(d=>d.ord.lignes.map(o=>({d,o}))),pq=pres.reduce((s,x)=>s+(+x.o.qte||0),0),dq=pres.reduce((s,x)=>s+Math.min(+x.o.qte||0,delivQ(x.d,x.o.id)),0);
   const items=inD.flatMap(d=>(d.disp||[]).flatMap(x=>x.items)),sub=items.filter(x=>x.subst).length;
   const prodRev=X.revR.filter(x=>tracked(cat(x.code))),byProd=groupSum(prodRev,x=>x.code,x=>x.v),byQ=groupSum(prodRev,x=>x.code,x=>x.qty),top=Object.entries(byProd).sort((a,b)=>b[1]-a[1]);
   const sat=anSat(X),rec=f.fact?(f.enc-f.rmb)/f.fact:0,iss=groupSum(inD.filter(d=>d.clotMed),d=>d.clotMed.issue,()=>1);
-  if(s==='syn')return`<div class="kpis">${kpiA('Ordonnances et ventes',nf0.format(n),`${nf0.format(nO)} avec ordonnance · ${nf0.format(n-nO)} sans`,null,1)}${kpiA('Facturé',fmt(f.fact),fc(f.fact),'#0b4f6c')}${kpiA('Encaissé net',fmt(f.enc-f.rmb),fc(f.enc-f.rmb),'#0b7a75')}${kpiA('Panier moyen',fmt(f.fact/Math.max(1,n)),'par passage','#d97706')}</div>
+  if(s==='syn')return`<div class="kpis">${kpiA('Ordonnances et ventes',nf0.format(n),`${nf0.format(nO)} avec ordonnance · ${nf0.format(n-nO)} sans`,null,1)}${kpiA('Facturé',fmt(f.fact),fc(f.fact),SLOT(0))}${kpiA('Encaissé net',fmt(f.enc-f.rmb),fc(f.enc-f.rmb),SLOT(2))}${kpiA('Panier moyen',fmt(f.fact/Math.max(1,n)),'par passage',SLOT(1))}</div>
      <div class="grid2 g21">${card('Ordonnances, ventes et cumul',combo(R,it,OTC,{title:'Passages'}),'Avec ou sans ordonnance')}
-      <section class="card"><h2>Indicateurs clés</h2><div class="gauges">${gauge(rec,pct(f.enc-f.rmb,f.fact),'encaissé net ÷ facturé',{title:'Recouvrement'})}${gauge(pq?dq/pq:0,pct(dq,pq),`${nf0.format(dq)} boîtes sur ${nf0.format(pq)} prescrites`,{title:'Taux de service',good:.95,mid:.8,color:'#0b4f6c'})}${gauge(sat.moy/5,sat.n?nf2.format(sat.moy)+'/5':'—',sat.n?`${sat.n} avis`:'aucun avis',{title:'Satisfaction'})}</div></section></div>
+      <section class="card"><h2>Indicateurs clés</h2><div class="gauges">${gauge(rec,pct(f.enc-f.rmb,f.fact),'encaissé net ÷ facturé',{title:'Recouvrement'})}${gauge(pq?dq/pq:0,pct(dq,pq),`${nf0.format(dq)} boîtes sur ${nf0.format(pq)} prescrites`,{title:'Taux de service',good:.95,mid:.8,color:SLOT(0)})}${gauge(sat.moy/5,sat.n?nf2.format(sat.moy)+'/5':'—',sat.n?`${sat.n} avis`:'aucun avis',{title:'Satisfaction'})}</div></section></div>
      <div class="grid2">${card('Issue des dispensations',donut(Object.entries(iss).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>[l,v,ISSC_OFF[l]||PAL[i]]),nf0.format(Object.values(iss).reduce((a,b)=>a+b,0)),'clôturées',{empty:'Aucune dispensation clôturée sur la période.'}))}
-      ${card('Produits les plus vendus',hbars(Object.entries(byQ).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,q])=>[cat(c)?.lib||c,q,'#0b7a75',fmt(byProd[c])]),{empty:'Aucune vente sur la période.'}),'En unités, avec le chiffre d’affaires')}</div>`;
+      ${card('Produits les plus vendus',hbars(Object.entries(byQ).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,q])=>[cat(c)?.lib||c,q,SLOT(2),fmt(byProd[c])]),{empty:'Aucune vente sur la période.'}),'En unités, avec le chiffre d’affaires')}</div>`;
   if(s==='fre'){const pyr=AGES.map(([l,a,b])=>[l,P.filter(p=>p.sexe!=='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length,P.filter(p=>p.sexe==='F'&&(y=>y!=null&&y>=a&&y<=b)(yrs(p.naissance))).length]);
     const J=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],HH=['7 h','9 h','11 h','13 h','15 h','17 h','19 h','21 h'],M=J.map(()=>HH.map(()=>0));for(const d of inD){const t=new Date(d.ouvert),j=(t.getDay()+6)%7,h=Math.min(7,Math.max(0,Math.floor((t.getHours()-7)/2)));M[j][h]++}
     const newP=P.filter(p=>!p.passage&&inR((p.cree||'').slice(0,10),R)).length;
-    return`<div class="kpis">${kpiA('Passages',nf0.format(n),`${nf0.format(n/R.days*(R.days>=7?7:1))} par ${R.days>=7?'semaine':'jour'} en moyenne`,null,1)}${kpiA('Clients servis',nf0.format(P.filter(p=>!p.passage).length),`dont ${nf0.format(newP)} nouveaux`,'#0b4f6c')}${kpiA('Part avec ordonnance',pct(nO,n),`${nf0.format(nO)} ordonnances`,'#0b7a75')}${kpiA('En cours',nf0.format(openDos().length),'à ce jour','#d97706')}</div>
+    return`<div class="kpis">${kpiA('Passages',nf0.format(n),`${nf0.format(n/R.days*(R.days>=7?7:1))} par ${R.days>=7?'semaine':'jour'} en moyenne`,null,1)}${kpiA('Clients servis',nf0.format(P.filter(p=>!p.passage).length),`dont ${nf0.format(newP)} nouveaux`,SLOT(0))}${kpiA('Part avec ordonnance',pct(nO,n),`${nf0.format(nO)} ordonnances`,SLOT(2))}${kpiA('En cours',nf0.format(openDos().length),'à ce jour',SLOT(1))}</div>
      ${card('Passages et cumul',combo(R,it,OTC,{title:'Passages'}),'Avec ou sans ordonnance')}
      <div class="grid2" style="margin-top:14px">${card('Affluence par jour et par heure',heat(J,HH,M,{total:1}),'Nombre de passages selon l’heure d’arrivée')}${card('Pyramide des âges des clients',pyramid(pyr))}</div>`}
   if(s==='prod'){const SR=stkRows(),A=stkAlerts(),t=today(),mo=[...Array(6)].map((_,i)=>{const dd=new Date();dd.setDate(1);dd.setMonth(dd.getMonth()+i);return isoD(dd).slice(0,7)});
-    const perV=mo.map(m=>[new Date(m+'-15').toLocaleDateString('fr-FR',{month:'short'}),Math.round(SR.reduce((s,r)=>s+r.s.lots.filter(l=>l.qte>0&&(l.per||'').slice(0,7)===m).reduce((a,l)=>a+l.qte*r.c.prix,0),0)),'#d97706']);
+    const perV=mo.map(m=>[new Date(m+'-15').toLocaleDateString('fr-FR',{month:'short'}),Math.round(SR.reduce((s,r)=>s+r.s.lots.filter(l=>l.qte>0&&(l.per||'').slice(0,7)===m).reduce((a,l)=>a+l.qte*r.c.prix,0),0)),SLOT(1)]);
     const byCat=groupSum(X.revR,x=>cat(x.code)?.dept==='DIS'?'Médicaments':tracked(cat(x.code))?'Parapharmacie et dispositifs':'Services et livraison',x=>x.v);
     const subs=groupSum(items.filter(x=>x.subst),x=>x.med||x.lib,()=>1);
-    return`<div class="kpis">${kpiA('Valeur du stock',fmt(SR.reduce((s,r)=>s+r.val,0)),'au prix de vente',null,1)}${kpiA('Ruptures',nf0.format(A.rup.length),'références à 0','#c62828')}${kpiA('Sous le seuil',nf0.format(A.low.length),'à commander','#d97706')}${kpiA('Péremption sous 90 jours',nf0.format(A.soon.length),'lots à écouler','#7c3aed')}</div>
+    return`<div class="kpis">${kpiA('Valeur du stock',fmt(SR.reduce((s,r)=>s+r.val,0)),'au prix de vente',null,1)}${kpiA('Ruptures',nf0.format(A.rup.length),'références à 0',SLOT(7))}${kpiA('Sous le seuil',nf0.format(A.low.length),'à commander',SLOT(1))}${kpiA('Péremption sous 90 jours',nf0.format(A.soon.length),'lots à écouler',SLOT(6))}</div>
      <section class="card"><h2>Les 10 produits qui rapportent le plus</h2>${barTable(['Montant','Quantité'],top.slice(0,10).map(([c,v])=>[esc(cat(c)?.lib||c),v,byQ[c]||0]),{first:'Produit',money:[1,0]})}</section>
      <div class="grid2" style="margin-top:14px">${card('Chiffre d’affaires par catégorie',donut(Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>[l,v,PAL[i]]),fmt(f.fact).replace(/,\d\d\s/,' '),'facturé',{money:1}))}${card('Valeur des lots qui périment dans les 6 mois',vcols(perV,{title:'Péremptions à venir'}),'Au prix de vente, pour anticiper les promotions ou retours fournisseurs')}</div>
-     <div class="grid2">${card('Produits les plus substitués',hbars(Object.entries(subs).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([l,v])=>[l,v,'#7c3aed']),{empty:'Aucune substitution sur la période.'}))}${card('Stock sous le seuil',hbars(A.low.concat(A.rup).slice(0,8).map(r=>[r.c.lib,r.ok,r.ok?'#d97706':'#c62828','seuil '+r.s.seuil]),{empty:'Aucun produit sous le seuil.'}))}</div>`}
+     <div class="grid2">${card('Produits les plus substitués',hbars(Object.entries(subs).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([l,v])=>[l,v,SLOT(6)]),{empty:'Aucune substitution sur la période.'}))}${card('Stock sous le seuil',hbars(A.low.concat(A.rup).slice(0,8).map(r=>[r.c.lib,r.ok,r.ok?SLOT(1):SLOT(7),'seuil '+r.s.seuil]),{empty:'Aucun produit sous le seuil.'}))}</div>`}
   if(s==='presc'){const F=anF(),q=norm0(F.q2||''),PQ=presc.filter(d=>(!q||norm0(d.ord.presc?.nom+' '+d.ord.presc?.etab).includes(q))&&(!F.pq||d.ord.presc?.qual===F.pq));
     const byP=groupSum(PQ,d=>d.ord.presc?.nom||'Inconnu',()=>1),byE=groupSum(PQ,d=>d.ord.presc?.etab||'Non précisée',()=>1),av=groupSum(PQ.filter(d=>d.valid),d=>d.valid.avis,()=>1);
     const meds=groupSum(PQ.flatMap(d=>d.ord.lignes),o=>o.med.replace(/\s+\d.*$/,''),()=>1),nc=PQ.filter(d=>d.valid&&d.valid.avis!=='Conforme').length,its=PQ.flatMap(d=>(d.disp||[]).flatMap(x=>x.items)),sb=its.filter(x=>x.subst).length;
-    return`<div class="kpis">${kpiA('Ordonnances reçues',nf0.format(PQ.length),`${nf0.format(Object.keys(byP).length)} prescripteurs`,null,1)}${kpiA('Structures d’origine',nf0.format(Object.keys(byE).length),'hôpitaux, cliniques, cabinets','#0b4f6c')}${kpiA('Avis avec réserve ou refus',nf0.format(nc),pct(nc,PQ.filter(d=>d.valid).length)+' des ordonnances validées','#c62828')}${kpiA('Taux de substitution',pct(sb,its.length),`${nf0.format(sb)} produit(s) substitué(s)`,'#7c3aed')}</div>
-     <div class="grid2">${card('Prescripteurs les plus fréquents',hbars(Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([l,v])=>[l,v,'#0b7a75']),{empty:'Aucune ordonnance sur la période.'}))}${card('Structures d’origine des ordonnances',donut(Object.entries(byE).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([l,v],i)=>[l,v,PAL[i]]),nf0.format(PQ.length),'ordonnances'))}</div>
-     <div class="grid2">${card('Médicaments les plus prescrits',hbars(Object.entries(meds).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([l,v])=>[l,v,'#0b4f6c']),{empty:'Aucun médicament prescrit.'}))}${card('Avis pharmaceutiques',waffle(AVIS.map(([a],i)=>[a,av[a]||0,['#0b7a75','#d97706','#c62828'][i]]),{title:'Avis pharmaceutiques'}))}</div>`}
+    return`<div class="kpis">${kpiA('Ordonnances reçues',nf0.format(PQ.length),`${nf0.format(Object.keys(byP).length)} prescripteurs`,null,1)}${kpiA('Structures d’origine',nf0.format(Object.keys(byE).length),'hôpitaux, cliniques, cabinets',SLOT(0))}${kpiA('Avis avec réserve ou refus',nf0.format(nc),pct(nc,PQ.filter(d=>d.valid).length)+' des ordonnances validées',SLOT(7))}${kpiA('Taux de substitution',pct(sb,its.length),`${nf0.format(sb)} produit(s) substitué(s)`,SLOT(6))}</div>
+     <div class="grid2">${card('Prescripteurs les plus fréquents',hbars(Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([l,v])=>[l,v,SLOT(2)]),{empty:'Aucune ordonnance sur la période.'}))}${card('Structures d’origine des ordonnances',donut(Object.entries(byE).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([l,v],i)=>[l,v,PAL[i]]),nf0.format(PQ.length),'ordonnances'))}</div>
+     <div class="grid2">${card('Médicaments les plus prescrits',hbars(Object.entries(meds).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([l,v])=>[l,v,SLOT(0)]),{empty:'Aucun médicament prescrit.'}))}${card('Avis pharmaceutiques',waffle(AVIS.map(([a],i)=>[a,av[a]||0,[SLOT(2),SLOT(1),SLOT(7)][i]]),{title:'Avis pharmaceutiques'}))}</div>`}
   return''}
 
 Object.assign(ICO,{file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/>',bag:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><path d="M12 11v5"/><path d="M9.5 13.5h5"/>',download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>'});

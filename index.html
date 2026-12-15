@@ -369,7 +369,7 @@ main>.grid2+.grid2,main>.grid2+section,main>section+.grid2,main>section.card+sec
 .top .r>.hme,.hhead .r>.hme{flex:none}
 .pill.ic{padding:0;width:40px;height:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .pill .lg2{display:inline}@media(max-width:440px){.pill .lg2{display:none}}.pill .sm3{display:none}@media(max-width:400px){.pill .lg3{display:none}.pill .sm3{display:inline}}
-.pset h3{font-family:Outfit,Inter,system-ui,sans-serif;margin:18px 0 8px;font-size:17px}.pset h3:first-child{margin-top:4px}
+.lxc{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--card2,transparent)}.lxh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.pset h3{font-family:Outfit,Inter,system-ui,sans-serif;margin:18px 0 8px;font-size:17px}.pset h3:first-child{margin-top:4px}
 .pset .card{box-shadow:none;margin:0!important;padding:0;border:0;background:transparent!important}.pset .card h2{display:none}
 .thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thm button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .thm button[aria-pressed=true]{border-color:var(--pri2);box-shadow:0 0 0 3px rgb(19 168 158/.2)}.thm i{width:46px;height:30px;border-radius:8px;border:1px solid #8aa}
@@ -1127,7 +1127,7 @@ const PF={
  pre:[['h','Identité'],...ID_F,
   ['h','Profession'],['cat','Catégorie professionnelle',{cat:1}],['spec','Spécialité'],['dipl','Diplôme / qualification'],['annee','Année d’obtention du diplôme',{type:'number'}],['ordre','N° d’inscription à l’Ordre professionnel',{ph:'CNOM, ONIC, ONP…'}],['matr','Matricule / N° d’agent'],
   ['statut','Statut',{sel:['Fonctionnaire de l’État','Salarié(e) du privé','Contractuel(le)','Libéral(e) / indépendant(e)','Stagiaire','Bénévole']}],['exp','Années d’expérience',{type:'number'}],['lang','Langues parlées',{ph:'français, lingala, swahili…'}],
-  ['h','Lieu d’exercice'],['loc','Pays d’exercice'],['etabE','Établissement d’exercice'],
+  ['h','Lieux d’exercice'],['lieux','Lieux d’exercice'],
   ['h','Contacts'],...CT_F],
  pro:[['h','Identification'],['nomE','Nom de l’établissement',{req:1}],['sigle','Sigle'],['typeE','Type d’établissement',{sel:['Hôpital général de référence','Hôpital','Centre hospitalier','Polyclinique','Clinique','Centre de santé de référence','Centre de santé','Poste de santé','Dispensaire','Maternité','Centre médical','Laboratoire d’analyses médicales','Centre d’imagerie médicale','Pharmacie / officine','Cabinet médical','Cabinet dentaire','Centre ophtalmologique','Autre']}],
   ['aut','Autorité de l’établissement',{sel:['Public','Privé','Confessionnel','Communautaire']}],['confes','Confession ou organisme gestionnaire',{ph:'ex. : CBCO, BDOM, ECC, Armée du Salut…',when:['aut',v=>v==='Confessionnel']}],
@@ -1149,8 +1149,30 @@ function pfLoc(sec,l,o){const d=pfData(sec),id=k=>`pf_${sec}_${k}`,a=k=>`id="${i
    <div><label for="${id('prov')}">${rdc?'Province':'Province / État / Région'}</label>${rdc?`<select ${a('prov')}>${opt(Object.keys(RDC_ZS),d.prov,'Choisir la province')}</select>`:`<input ${a('prov')} value="${esc(d.prov||'')}">`}</div>
    <div><label for="${id('zs')}">${rdc?'Zone de santé':'Zone / district sanitaire'}</label>${rdc?`<select ${a('zs')} ${zs?'':'disabled'}>${zs?opt(zs,d.zs,`Choisir parmi ${zs.length} zones`):'<option value="">Choisissez d’abord la province</option>'}</select>`:`<input ${a('zs')} value="${esc(d.zs||'')}">`}</div>
    ${o.aire?`<div><label for="${id('aire')}">Aire de santé</label><input id="${id('aire')}" data-pf="${sec}.aire" value="${esc(d.aire||'')}"></div>`:''}`}
+/* un prestataire peut exercer dans plusieurs établissements, éventuellement dans des villes ou provinces différentes */
+const lxOf=d=>Array.isArray(d?.lieux)&&d.lieux.length?d.lieux:[{pays:d?.pays||'',prov:d?.prov||'',zs:d?.zs||'',etab:d?.etabE||''}];
+const lxTxt=l=>[l.etab,[l.zs&&'ZS '+l.zs,l.ville,l.prov,l.pays&&l.pays!=='CD'?paysN(l.pays):''].filter(Boolean).join(', ')].filter(Boolean).join(' — ');
+function lxSync(d){const L=(d.lieux||[]).filter(x=>Object.values(x).some(v=>String(v||'').trim())),a=L[0]||{};d.pays=a.pays||'';d.prov=a.prov||'';d.zs=a.zs||'';d.etabE=L.map(x=>x.etab).filter(Boolean).join(' ; ')}
+function pfLieux(sec){const d=pfData(sec);if(!Array.isArray(d.lieux)||!d.lieux.length)d.lieux=lxOf(d).map(x=>({...x}));
+  const kn=[...new Set([...myEstabs().map(x=>x.m.nom),...db.list('annu/etab').map(k=>db.peek(k)?.nom)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const opt=(arr,v,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+  return`<div class="pfw"><p class="pfnote" style="margin:0 0 8px">Indiquez chaque établissement où vous exercez, même dans des villes ou provinces différentes. Le premier est votre lieu principal.</p><datalist id="lxDL_${sec}">${kn.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   ${d.lieux.map((x,i)=>{const id=k=>`pf_${sec}_lx${i}_${k}`,a=k=>`id="${id(k)}" data-pf="${sec}.__lx" data-lx="${i}.${k}"`,rdc=(x.pays||'')==='CD',zs=rdc&&RDC_ZS[x.prov]?RDC_ZS[x.prov].split('|'):null;
+     return`<div class="lxc"><div class="lxh"><b>${i?`Lieu d’exercice ${i+1}`:'Lieu d’exercice principal'}</b>${d.lieux.length>1?`<button type="button" class="btn s dz" data-a="lxDel" data-s="${sec}" data-i="${i}">Retirer</button>`:''}</div><div class="pfgrid">
+      <div class="pfw"><label for="${id('etab')}">Établissement d’exercice</label><input ${a('etab')} list="lxDL_${sec}" value="${esc(x.etab||'')}" placeholder="Ex. : Cliniques Maternelles de Kinshasa"></div>
+      <div><label for="${id('pays')}">Pays</label><select ${a('pays')}>${paysOpts(x.pays||'')}</select></div>
+      <div><label for="${id('prov')}">${rdc?'Province':'Province / État / Région'}</label>${rdc?`<select ${a('prov')}>${opt(Object.keys(RDC_ZS),x.prov,'Choisir la province')}</select>`:`<input ${a('prov')} value="${esc(x.prov||'')}">`}</div>
+      <div><label for="${id('zs')}">${rdc?'Zone de santé':'Zone / district sanitaire'}</label>${rdc?`<select ${a('zs')} ${zs?'':'disabled'}>${zs?opt(zs,x.zs,`Choisir parmi ${zs.length} zones`):'<option value="">Choisissez d’abord la province</option>'}</select>`:`<input ${a('zs')} value="${esc(x.zs||'')}">`}</div>
+      <div><label for="${id('ville')}">Ville / Commune</label><input ${a('ville')} value="${esc(x.ville||'')}"></div></div></div>`}).join('')}
+   <button type="button" class="btn s" data-a="lxAdd" data-s="${sec}">+ Ajouter un autre lieu d’exercice</button></div>`}
+function lxOn(t,chg){const sec=t.dataset.pf.split('.')[0],[i,k]=t.dataset.lx.split('.'),d=pfData(sec),x=d.lieux[+i];x[k]=t.value;
+  if(chg&&k==='pays'){x.prov='';x.zs=''}if(chg&&k==='prov')x.zs='';lxSync(d);pfDirty();
+  if(chg&&(k==='pays'||k==='prov')){pfRefresh(sec);$(`#pf_${sec}_lx${i}_${k==='pays'?'prov':'zs'}`)?.focus()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="lxAdd"],[data-a="lxDel"]');if(!b)return;e.preventDefault();e.stopPropagation();const sec=b.dataset.s,d=pfData(sec);d.lieux=lxOf(d).map(x=>({...x}));
+  if(b.dataset.a==='lxAdd'){d.lieux.push({pays:d.lieux[0]?.pays||'CD',prov:'',zs:'',etab:'',ville:''});pfDirty();pfRefresh(sec);$(`#pf_${sec}_lx${d.lieux.length-1}_etab`)?.focus()}
+  else{d.lieux.splice(+b.dataset.i,1);lxSync(d);pfDirty();pfRefresh(sec)}},true);
 function pfField(sec,f){const[k,l,o={}]=f,d=pfData(sec),v=d[k]??'',id=`pf_${sec}_${k}`;
-  if(k==='h')return`<h3 class="pfh3">${esc(l)}</h3>`;if(k==='loc')return pfLoc(sec,l,o);if(o.when&&!o.when[1](d[o.when[0]]))return'';
+  if(k==='h')return`<h3 class="pfh3">${esc(l)}</h3>`;if(k==='loc')return pfLoc(sec,l,o);if(k==='lieux')return pfLieux(sec);if(o.when&&!o.when[1](d[o.when[0]]))return'';
   const lab=`<label for="${id}">${o.req?pfReq(l):esc(l)}</label>`,a=`id="${id}" data-pf="${sec}.${k}"${o.req?' aria-required="true"':''}${o.ph?` placeholder="${esc(o.ph)}"`:''}`;
   if(o.ta)return`<div class="pfw">${lab}<textarea ${a} rows="2">${esc(v)}</textarea></div>`;
   if(o.sel)return`<div>${lab}<select ${a}><option value="">—</option>${o.sel.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
@@ -1178,8 +1200,8 @@ function pfRefresh(sec){const el=$('#pfsec_'+sec);if(el)el.outerHTML=pfBody(sec)
 function pfSet(sec,k,v){const d=pfData(sec);d[k]=v;
   if(sec!=='etab'&&SYNC.has(k)&&S.pf.roles.cli&&S.pf.roles.pre){const o=sec==='cli'?'pre':'cli';S.pf[o][k]=v;const el=$(`#pf_${o}_${k}`);if(el&&el.value!==v)el.value=v}
   if(sec==='etab')S.efDirty=true;else pfDirty()}
-function pfOnInput(t){const[sec,k]=t.dataset.pf.split('.');pfSet(sec,k,t.value);t.classList.remove('bad')}
-function pfOnChange(t){if(t.dataset.pfr){const r=t.dataset.pfr;S.pf.roles[r]=t.checked;
+function pfOnInput(t){if(t.dataset.lx)return lxOn(t,false);const[sec,k]=t.dataset.pf.split('.');pfSet(sec,k,t.value);t.classList.remove('bad')}
+function pfOnChange(t){if(t.dataset.lx)return lxOn(t,true);if(t.dataset.pfr){const r=t.dataset.pfr;S.pf.roles[r]=t.checked;
     if(t.checked&&(r==='cli'||r==='pre')){const o=r==='cli'?'pre':'cli';if(S.pf.roles[o])for(const k of SYNC)if(!S.pf[r][k]&&S.pf[o][k])S.pf[r][k]=S.pf[o][k]}
     pfDirty();$('#pfCard').innerHTML=pfCard();if(t.checked)$(`#pfsec_${r}`)?.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const[sec,k]=t.dataset.pf.split('.');
@@ -1188,14 +1210,14 @@ function pfOnChange(t){if(t.dataset.pfr){const r=t.dataset.pfr;S.pf.roles[r]=t.c
   if(t.dataset.loc){const d=pfData(sec);if(k==='pays'){d.prov='';d.zs=''}if(k==='prov')d.zs='';pfRefresh(sec);$(`#pf_${sec}_${k==='pays'?'prov':'zs'}`)?.focus();return}
   if(pfSchema(sec).some(f=>f[2]?.when?.[0]===k))pfRefresh(sec)}
 function pfCheck(sec){const d=pfData(sec),bad=[];
-  for(const[k,l,o={}]of pfSchema(sec)){if(k==='h'||k==='loc'||(o.when&&!o.when[1](d[o.when[0]])))continue;const v=String(d[k]??'').trim();
+  for(const[k,l,o={}]of pfSchema(sec)){if(k==='h'||k==='loc'||k==='lieux'||(o.when&&!o.when[1](d[o.when[0]])))continue;const v=String(d[k]??'').trim();
     if(o.req&&!v)bad.push([k,l+' : obligatoire']);
     else if(v&&o.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))bad.push([k,l+' : adresse invalide']);
     else if(v&&o.type==='date'&&k==='naiss'&&v>today())bad.push([k,l+' : date dans le futur']);
     else if(v&&o.type==='number'&&!(Number(v)>=0))bad.push([k,l+' : nombre invalide']);
     else if(v&&o.gps&&!/^-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?$/.test(v))bad.push([k,l+' : format « latitude, longitude »'])}
   document.querySelectorAll(`[id^="pf_${sec}_"]`).forEach(e=>e.classList.remove('bad'));for(const[k]of bad)$(`#pf_${sec}_${k}`)?.classList.add('bad');return bad}
-const pfClean=d=>{const o={};for(const[k,v]of Object.entries(d||{}))if(!k.startsWith('_')&&String(v??'').trim()!=='')o[k]=typeof v==='string'?v.trim():v;return o};
+const pfClean=d=>{const o={};for(const[k,v]of Object.entries(d||{})){if(k==='lieux'){const L=(Array.isArray(v)?v:[]).map(x=>Object.fromEntries(Object.entries(x).map(([a,b])=>[a,String(b??'').trim()]).filter(([,b])=>b))).filter(x=>Object.keys(x).length);if(L.length)o.lieux=L;continue}if(!k.startsWith('_')&&String(v??'').trim()!=='')o[k]=typeof v==='string'?v.trim():v}return o};
 async function pfSave(){const P=S.pf,bad=[];for(const r of['cli','pre','pro'])if(P.roles[r])for(const b of pfCheck(r))bad.push([r,b]);
   if(bad.length){const[r,[k,msg]]=bad[0];toast(`${ROLES.find(x=>x[0]===r)[1]} — ${msg}${bad.length>1?` (et ${bad.length-1} autre${bad.length>2?'s':''})`:''}`);const el=$(`#pf_${r}_${k}`);el?.scrollIntoView({block:'center'});el?.focus();return false}
   const out={v:1,roles:{...P.roles},cli:pfClean(P.cli),pre:pfClean(P.pre),pro:pfClean(P.pro),etabs:P.etabs||S.pfSaved?.etabs||{},maj:new Date().toISOString()};if(S.pfSaved?.photo)out.photo=S.pfSaved.photo;
@@ -1230,7 +1252,7 @@ function vCatsCard(){const ed=isEd('cats'),L=ed?S.catBuf:proCats(),adm=isAdmin()
 const catAdd=async v=>{v=String(v||'').trim();if(!v)return toast('Saisissez le nom de la catégorie.');if(proCats().some(c=>c.toLowerCase()===v.toLowerCase()))return toast('Cette catégorie existe déjà.');
   await mutate(B=>{B.proCats=[...(B.proCats||PROCATS0),v].sort((a,b)=>a.localeCompare(b,'fr'))});toast('Catégorie ajoutée.')};
 function staffDlg(u){const x=S.B.staff?.[u],m=S.meta.members[u];
-  const rows=x?PF.pre.filter(f=>f[0]!=='h').flatMap(([k,l])=>k==='loc'?[['Pays d’exercice',paysN(x.pays)],['Province',x.prov],['Zone de santé',x.zs]]:[[l,k==='nat'?paysN(x[k]):k==='naiss'&&x[k]?new Date(x[k]+'T12:00').toLocaleDateString('fr-FR'):x[k]]]).filter(r=>r[1]):[];
+  const rows=x?PF.pre.filter(f=>f[0]!=='h').flatMap(([k,l])=>k==='lieux'?lxOf(x).map((L,i)=>[lxOf(x).length>1?`Lieu d’exercice ${i+1}`:'Lieu d’exercice',lxTxt(L)]):k==='loc'?[['Pays d’exercice',paysN(x.pays)],['Province',x.prov],['Zone de santé',x.zs]]:[[l,k==='nat'?paysN(x[k]):k==='naiss'&&x[k]?new Date(x[k]+'T12:00').toLocaleDateString('fr-FR'):x[k]]]).filter(r=>r[1]):[];
   openD(`<h2>${esc(m?.nom||u)}</h2><p class="muted" style="margin-top:0">${esc(u)} · profil prestataire</p>
    ${x?`<div class="scroll" style="max-height:60vh"><table><tbody>${rows.map(([l,v])=>`<tr><td class="muted" style="width:42%">${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:13px">Renseigné par la personne elle-même, le ${esc(new Date(x.maj).toLocaleDateString('fr-FR'))}.</p>`
      :'<p>Cette personne n’a pas encore renseigné son profil prestataire. Elle peut le faire dans Leadership › Mon compte.</p>'}
@@ -1300,7 +1322,7 @@ function hHome(){const R=S.pf.roles,inv=metas().filter(x=>x.m.invites?.[S.u]),es
   ${jobs.length&&any?`<h2 class="hsec">${ico('brief',20)} Dernières offres d’emploi</h2><div class="rlist">${jobs.sort((a,b)=>b.cree.localeCompare(a.cree)).slice(0,3).map(jobCard).join('')}</div>`:''}
   ${!nE&&!nP?`<section class="card note" style="margin-top:16px"><b>L’annuaire est encore vide sur cet appareil.</b> <span class="muted">Publiez votre vitrine ou celle de votre établissement, ou</span> <button class="lnk" data-a="hubDemo">ajoutez des exemples pour essayer</button>.</section>`:''}
   ${anyDemo()?`<p class="muted" style="font-size:13px;margin-top:16px">L’annuaire contient des exemples fictifs. <button class="lnk" data-a="hubDemoOff">Retirer les exemples</button></p>`:''}
-  <p class="muted lim">Annuaire et demandes enregistrés sur cet appareil. Le partage entre téléphones et ordinateurs arrivera avec le serveur en ligne SB4L.</p>`}
+`}
 const anyDemo=()=>db.keys().some(k=>k.startsWith('annu/')&&db.peek(k)?.demo);
 /* annuaire */
 function hAnnu(){const H=S.hub,f=H.f,isE=H.an==='etab',zs=f.prov&&RDC_ZS[f.prov]?RDC_ZS[f.prov].split('|'):null;
@@ -1317,7 +1339,7 @@ function hAnnu(){const H=S.hub,f=H.f,isE=H.an==='etab',zs=f.prov&&RDC_ZS[f.prov]
   <div id="hRes">${annuRes()}</div>`}
 function annuRes(){const H=S.hub,f=H.f,isE=H.an==='etab',q=norm0(f.q||'');
   let L=anList(isE?'annu/etab/':'annu/pre/').filter(x=>isE||x.pub);
-  L=L.filter(x=>(!f.prov||x.prov===f.prov)&&(!f.zs||x.zs===f.zs)&&(!q||norm0(JSON.stringify(x)).includes(q)));
+  L=L.filter(x=>{const P=x.lieux?.length?x.lieux:[x];return(!f.prov||P.some(l=>l.prov===f.prov))&&(!f.zs||P.some(l=>l.zs===f.zs&&(!f.prov||l.prov===f.prov)))}).filter(x=>(!q||norm0(JSON.stringify(x)).includes(q)));
   if(isE)L=L.filter(x=>(!f.type||x.typeE===f.type)&&(!f.urg||x.urg)&&(!f.rdv||x.rdv));
   else L=L.filter(x=>(!f.cat||x.cat===f.cat)&&DISPO.every(([k])=>!f['d_'+k]||x.dispo?.[k]));
   L.sort((a,b)=>(a.u===S.u||myEstabs().some(e=>e.eid===a.eid)?1:0)-(b.u===S.u||myEstabs().some(e=>e.eid===b.eid)?1:0)||(b.maj||'').localeCompare(a.maj||''));
@@ -1333,7 +1355,7 @@ function etabCard(x){const mine=myEstabs().some(e=>e.eid===x.eid);
 function preCard(x){const mine=x.u===S.u,own=myAdminEstabs().length,d=x.dispo||{};
   return`<article class="rcard"><div class="rhd"><span class="vcl" ${vcAttr('U:'+x.u)}>${avHtml(x.photo,x.nomAff)}</span><div><h3><span class="vcl" ${vcAttr('U:'+x.u)}>${esc(x.nomAff)}</span>${x.demo?' <span class="tag dm">Exemple</span>':''}${mine?' <span class="tag">Vous</span>':''}</h3>
     <p class="muted">${[x.cat,x.spec].filter(Boolean).map(esc).join(' · ')}</p></div></div>
-   <p class="loc">${esc(where(x))}${x.etabE?`<br><span class="muted">Exerce à ${esc(x.etabE)}</span>`:''}</p>
+   ${x.lieux?.length>1?`<div class="loc"><span class="muted">Exerce dans ${x.lieux.length} établissements :</span><ul style="margin:4px 0 0;padding-left:18px">${x.lieux.map(l=>`<li>${esc(lxTxt(l))}</li>`).join('')}</ul></div>`:`<p class="loc">${esc(where(x))}${x.etabE?`<br><span class="muted">Exerce à ${esc(x.etabE)}</span>`:''}</p>`}
    <div class="chips">${DISPO.filter(([k])=>d[k]).map(([,l])=>`<span class="tag">${l}</span>`).join('')}${x.exp?`<span class="tag gr">${esc(x.exp)} an${x.exp>1?'s':''} d’expérience</span>`:''}${x.tarif?`<span class="tag gr">Consultation : ${esc(x.tarif)} $</span>`:''}</div>
    ${x.bio?`<p class="desc">${esc(x.bio)}</p>`:''}${x.lang?`<p class="desc muted">Langues : ${esc(x.lang)}</p>`:''}${x.horaires?`<p class="desc muted">Disponibilités : ${esc(x.horaires)}</p>`:''}
    ${contactRow(x)}${mine?'':`<div class="act" style="justify-content:flex-start">${d.cons||d.dom||d.tele?`<button class="btn p s" data-a="hubReq" data-ty="rdv" data-to="U:${x.u}">Demander un rendez-vous</button>`:''}${own&&(d.emploi||d.garde)?`<button class="btn s" data-a="hubReq" data-ty="poste" data-to="U:${x.u}">Proposer un poste</button>`:''}<button class="btn s" data-a="hubReq" data-ty="contact" data-to="U:${x.u}">Envoyer un message</button></div>`}</article>`}
@@ -1451,7 +1473,7 @@ function vitCard(){vitInit();const V=S.vit,pre=S.pf.pre||{};
    </fieldset><div class="act" style="justify-content:flex-start;align-items:center">${edBtns('vit',!!db.peek(anP.pre(S.u)),{save:'Enregistrer ma vitrine'})}${db.peek(anP.pre(S.u))?.pub?`<button class="btn s" data-a="hubGo" data-t="annu" data-k="pre">Voir dans l’annuaire</button>`:''}</div>`}
 async function vitSave(quiet){vitInit();const V=S.vit,pre=pfClean(S.pf.pre);if(V.pub&&!(S.pfSaved?.roles?.pre&&pre.nom&&pre.postnom)){toast('Enregistrez d’abord votre profil prestataire (nom et post-nom au minimum).');$('#pfCard').scrollIntoView({behavior:'smooth'});return false}
   if(V.pub&&!pre.cat){toast('Choisissez votre catégorie professionnelle dans le profil prestataire, puis enregistrez-le.');return false}
-  const card={u:S.u,...(myPhoto()?{photo:myPhoto()}:{}),pub:!!V.pub,nomAff:[pre.prenom,pre.nom,pre.postnom].filter(Boolean).join(' '),cat:pre.cat||'',spec:pre.spec||'',exp:pre.exp||'',lang:pre.lang||'',dipl:pre.dipl||'',pays:pre.pays||'',prov:pre.prov||'',zs:pre.zs||'',etabE:pre.etabE||'',
+  const card={u:S.u,...(myPhoto()?{photo:myPhoto()}:{}),pub:!!V.pub,nomAff:[pre.prenom,pre.nom,pre.postnom].filter(Boolean).join(' '),cat:pre.cat||'',spec:pre.spec||'',exp:pre.exp||'',lang:pre.lang||'',dipl:pre.dipl||'',pays:pre.pays||'',prov:pre.prov||'',zs:pre.zs||'',etabE:pre.etabE||'',lieux:lxOf(pre).filter(l=>l.etab||l.prov||l.zs||l.ville),
     bio:(V.bio||'').trim(),dispo:V.dispo||{},tarif:(V.tarif||'').trim(),horaires:(V.horaires||'').trim(),showTel:!!V.showTel,showMail:!!V.showMail,tel:V.showTel?pre.tel||'':'',email:V.showMail?pre.email||'':'',maj:now()};
   await db.doc(anP.pre(S.u)).set(card);S.vit=null;if(quiet)return;toast(card.pub?'Vitrine publiée dans l’annuaire.':'Vitrine enregistrée (non publiée).');renderHub()}
 /* établissements */
@@ -1463,7 +1485,7 @@ function hEtab(){const E=myEstabs(),inv=metas().filter(x=>x.m.invites?.[S.u]),pr
   ${inv.length?`<p class="card note" style="margin-top:14px">Vous avez ${inv.length} invitation(s) en attente : <button class="lnk" data-a="hubTab" data-t="home">la ou les accepter</button>.</p>`:''}
   <section class="card" style="margin-top:14px"><h2>${E.length?'Créer un autre établissement':'Créer mon établissement'}</h2><p class="muted" style="margin-top:0">Vous en deviendrez l’administrateur : dossiers patients, facturation, personnel et vitrine publique.${pro.nomE?' Les renseignements de votre profil propriétaire seront repris dans la fiche.':''}</p>
    <form id="fEst"><fieldset class="etypes"><legend>Type d’établissement <span class="req">*</span></legend>${Object.entries(ETYPES).map(([k,t],i)=>`<label class="etc"><input type="radio" name="etyp" value="${k}"${(S.hub.etyp||(/pharmacie|officine/i.test(pro.typeE||'')?'officine':'sante'))===k?' checked':''}><span>${ico(k==='officine'?'bag':'hosp',22)}<b>${t.n}</b><small>${t.ex}</small><small class="pc">Pièce maîtresse : ${t.piece}</small></span></label>`).join('')}</fieldset>
-    <label for="en">Nom de l’établissement <span class="req">*</span></label><input id="en" value="${esc(E.some(x=>x.m.nom===pro.nomE)?'':pro.nomE||'')}" placeholder="Ex. : Hôpital Saint-Luc de Lubumbashi" required>
+    <label for="en">Nom de l’établissement <span class="req">*</span></label><input id="en" value="${esc(E.some(x=>x.m.nom===pro.nomE)?'':pro.nomE||'')}" placeholder="${(S.hub.etyp||(/pharmacie|officine/i.test(pro.typeE||'')?'officine':'sante'))==='officine'?'Ex. : Pharmacie Doctus Pharma de Kinshasa':'Ex. : Cliniques Maternelles de Kinshasa'}" required>
     <label class="chk"><input type="checkbox" id="edemo"> Ajouter des données de démonstration (3 patients ou clients)</label><div class="err" id="eerr"></div><button class="btn p">Créer l’établissement</button></form></section>`}
 async function hubVit(eid){await openEstab(eid);S.dept='ADM';S.tab='autor';S.view={n:'home'};render();setTimeout(()=>$('#vitE')?.scrollIntoView({behavior:'smooth',block:'start'}),80)}
 /* vitrine d'établissement (onglet Administration) */
@@ -4264,7 +4286,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.anf){anF()[t
   if(t.id==='stF'){S.stf=t.value;render();return}if(t.id==='tRx'){S.trx=t.value;render();return}if(t.id==='mvF'){S.mvf=t.value;render();return}
   if(t.id==='qP'){S.q=t.value;const qq=S.q.trim().toLowerCase(),ps=Object.values(S.B.patients).filter(p=>!p.passage);$('#pList').innerHTML=patList(qq?ps.filter(p=>(p.id+' '+pname(p)+' '+(p.tel||'')).toLowerCase().includes(qq)).slice(0,30):ps.slice(-8).reverse())}
   if(t.id==='tQ'){S.tq=t.value;clearTimeout(t._t);t._t=setTimeout(()=>{const pos=t.selectionStart;render();const n=$('#tQ');n.focus();n.setSelectionRange(pos,pos)},250)}});
-document.addEventListener('change',e=>{const t=e.target;keepDraft(t);if(t.dataset.pf||t.dataset.pfr){pfOnChange(t);return}
+document.addEventListener('change',e=>{const t=e.target;keepDraft(t);if(t.name==='etyp'){S.hub.etyp=t.value;const n=$('#en');if(n)n.placeholder=t.value==='officine'?'Ex. : Pharmacie Doctus Pharma de Kinshasa':'Ex. : Cliniques Maternelles de Kinshasa'}if(t.dataset.pf||t.dataset.pfr){pfOnChange(t);return}
   if(t.id==='tDep'){S.tdep=t.value;render();return}
   if(t.id==='dTo'){S.view.dest=t.value;const it=$('#dIt');it.innerHTML=S.B.cat.filter(x=>x.dept===t.value&&x.actif).map(x=>`<option value="${x.code}">${esc(x.lib)}</option>`).join('');it.previousElementSibling.textContent=t.value==='PHA'?'Produit':'Examen';$('#dN').previousElementSibling.textContent=t.value==='PHA'?'Posologie':'Renseignements cliniques';return}
   if(t.dataset.cat){if(!isEd('tar'))return;const code=t.dataset.cat,f=t.dataset.f;let v=f==='actif'||f==='rx'?t.checked:f==='prix'?num(t.value):t.value.trim();if(f==='prix'&&!(v>=0))return toast('Prix invalide.');if(f==='lib'&&!v)return toast('Le libellé ne peut pas être vide.');
